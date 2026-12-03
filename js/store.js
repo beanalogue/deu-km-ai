@@ -63,7 +63,7 @@ export function resetLocal() {
   writeLocal();
 }
 
-export function getState() { return state; }
+export function getState() { if (!state) state = readLocal(); return state; }
 export function getMode() { return mode; }
 
 /* ---------- network ---------- */

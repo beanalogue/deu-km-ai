@@ -5,6 +5,8 @@
  * 스크립트 속성: SPREADSHEET_ID, ADMIN_PIN
  */
 
+var DEFAULT_SHEET_ID = '1CXHXOQR4dLOGli15LGb0umhB9xDfk_bQ9OTpYop68K0';
+
 var TABS = {
   Gems: ['id', 'title', 'tagline', 'author', 'role', 'category', 'aiStage', 'official', 'link', 'prompt', 'usage', 'tags', 'likes', 'createdAt'],
   Likes: ['id', 'gemId', 'device', 'createdAt'],
@@ -22,7 +24,7 @@ var TABS = {
 
 function props_() { return PropertiesService.getScriptProperties(); }
 function sheetId_() {
-  var id = props_().getProperty('SPREADSHEET_ID');
+  var id = props_().getProperty('SPREADSHEET_ID') || DEFAULT_SHEET_ID;
   if (!id) throw new Error('SPREADSHEET_ID 스크립트 속성이 없습니다');
   return id;
 }
