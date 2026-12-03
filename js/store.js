@@ -63,6 +63,16 @@ export function resetLocal() {
   writeLocal();
 }
 
+/* 서버(Apps Script)가 questions 칸을 아직 돌려주지 않는 동안, 앱에 내장한 추천 질문을 채워 넣습니다.
+   서버가 questions를 주면 그 값이 우선합니다. */
+function mergeQuestions(gems) {
+  (gems || []).forEach((g) => {
+    if (g.questions) return;
+    const seed = SEED.gems.find((x) => x.id === g.id);
+    if (seed && seed.questions) g.questions = seed.questions;
+  });
+}
+
 export function getState() { if (!state) state = readLocal(); return state; }
 export function getMode() { return mode; }
 
@@ -88,6 +98,7 @@ export async function load() {
       state = Object.assign(emptyState(), d);
       if (!state.myLikes) state.myLikes = {};
       if (!state.myVotes) state.myVotes = {};
+      mergeQuestions(state.gems);
       return state;
     } catch (e) {
       console.warn('API 연결 실패, 체험 모드로 전환:', e.message);

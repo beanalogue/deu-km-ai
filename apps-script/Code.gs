@@ -8,7 +8,7 @@
 var DEFAULT_SHEET_ID = '1CXHXOQR4dLOGli15LGb0umhB9xDfk_bQ9OTpYop68K0';
 
 var TABS = {
-  Gems: ['id', 'title', 'tagline', 'author', 'role', 'category', 'aiStage', 'official', 'link', 'prompt', 'usage', 'tags', 'likes', 'createdAt'],
+  Gems: ['id', 'title', 'tagline', 'author', 'role', 'category', 'aiStage', 'official', 'link', 'prompt', 'usage', 'tags', 'likes', 'createdAt', 'questions'],
   Likes: ['id', 'gemId', 'device', 'createdAt'],
   Materials: ['id', 'room', 'title', 'type', 'author', 'url', 'note', 'createdAt'],
   Posts: ['id', 'grade', 'author', 'title', 'body', 'createdAt'],
@@ -163,7 +163,7 @@ function bootstrap_(p) {
       category: g.category, aiStage: Number(g.aiStage) || 3, official: bool_(g.official),
       link: g.link, prompt: g.prompt, usage: g.usage,
       tags: g.tags ? String(g.tags).split(',').filter(String) : [],
-      likes: Number(g.likes) || 0, createdAt: g.createdAt
+      likes: Number(g.likes) || 0, createdAt: g.createdAt, questions: g.questions || ''
     };
   });
 
