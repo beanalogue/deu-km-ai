@@ -3,10 +3,10 @@
 동의대학교 한의과대학의 **AI 앱스토어 & 스마트 캠퍼스** 1단계 프로토타입입니다.
 학생·교원이 만든 Gemini Gem을 등록·검색·좋아요로 공유하고, 교실 자료실·학년 라운지·동아리 신청·한의학관 호실 예약(조교 승인)·기능 제안 투표를 한 화면에서 다룹니다.
 
-- 사이트(예정): <https://beanalogue.github.io/deu-km-ai/>
-- 미리보기(지금 바로 열 수 있음): <https://raw.githack.com/beanalogue/deu-km-ai/main/hub-preview.html>
+- 지금 열 수 있는 주소(실데이터 연결 완료): <https://raw.githack.com/beanalogue/deu-km-ai/main/hub.html>
+- 정식 주소(예정): <https://beanalogue.github.io/deu-km-ai/> — 저장소 소유자 계정으로 GitHub Pages만 켜면 됩니다
 - 데이터: `beanalogue@g.deu.ac.kr` 드라이브 → `동의대_한의과대학_AI_플랫폼/01_DB시트/DEU_KM_AI_Hub_DB`
-- 백엔드: Google Apps Script 웹 앱 (`apps-script/Code.gs`)
+- 백엔드(배포 완료 2026-12-04): Google Apps Script 웹 앱 `DEU_KM_AI_Hub_API` — <https://script.google.com/macros/s/AKfycbwY8b4wsyv2ZX1Pvg5I1kPeIPrXSMKCpbm10ABiRwrZfJUqhZXVNgumT_SWoolj2GA_YQ/exec>
 
 ## 1단계 기능
 
