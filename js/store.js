@@ -1,0 +1,232 @@
+import { SEED } from './seed.js';
+import { API_URL, DEMO_ADMIN_PIN } from './config.js';
+
+const LS_STATE = 'deu.km.hub.state.v1';
+const LS_ME = 'deu.km.hub.me.v1';
+const SS_PIN = 'deu.km.hub.pin';
+const LS_DEV = 'deu.km.hub.device.v1';
+
+let state = null;
+let mode = API_URL ? 'live' : 'local';
+let busy = false;
+
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+export function deviceId() {
+  let d = localStorage.getItem(LS_DEV);
+  if (!d) {
+    d = 'dev-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    localStorage.setItem(LS_DEV, d);
+  }
+  return d;
+}
+
+export function getMe() {
+  try { return JSON.parse(localStorage.getItem(LS_ME)) || { name: '', role: 'student', grade: '본3' }; }
+  catch (e) { return { name: '', role: 'student', grade: '본3' }; }
+}
+export function setMe(me) { localStorage.setItem(LS_ME, JSON.stringify(me)); }
+
+export function getPin() { return sessionStorage.getItem(SS_PIN) || ''; }
+export function setPin(pin) {
+  if (pin) sessionStorage.setItem(SS_PIN, pin);
+  else sessionStorage.removeItem(SS_PIN);
+}
+export function isAdmin() { return !!getPin(); }
+
+function emptyState() {
+  const s = clone(SEED);
+  s.myLikes = {};
+  s.myVotes = {};
+  s.clubApps = s.clubApps || [];
+  s.meta = { updatedAt: new Date().toISOString() };
+  return s;
+}
+
+function readLocal() {
+  const raw = localStorage.getItem(LS_STATE);
+  if (!raw) return emptyState();
+  try {
+    const s = JSON.parse(raw);
+    const base = emptyState();
+    return Object.assign(base, s, { meta: s.meta || base.meta });
+  } catch (e) { return emptyState(); }
+}
+function writeLocal() {
+  state.meta = { updatedAt: new Date().toISOString() };
+  localStorage.setItem(LS_STATE, JSON.stringify(state));
+}
+
+export function resetLocal() {
+  localStorage.removeItem(LS_STATE);
+  state = readLocal();
+  writeLocal();
+}
+
+export function getState() { return state; }
+export function getMode() { return mode; }
+
+/* ---------- network ---------- */
+async function call(action, payload = {}) {
+  const body = JSON.stringify({ action, payload, device: deviceId(), pin: getPin() });
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body,
+    redirect: 'follow',
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const json = await res.json();
+  if (!json || json.ok === false) throw new Error((json && json.error) || '요청을 처리하지 못했습니다');
+  return json.data;
+}
+
+export async function load() {
+  if (mode === 'live') {
+    try {
+      const d = await call('bootstrap');
+      state = Object.assign(emptyState(), d);
+      if (!state.myLikes) state.myLikes = {};
+      if (!state.myVotes) state.myVotes = {};
+      return state;
+    } catch (e) {
+      console.warn('API 연결 실패, 체험 모드로 전환:', e.message);
+      mode = 'local';
+      state = readLocal();
+      state.offline = true;
+      return state;
+    }
+  }
+  state = readLocal();
+  return state;
+}
+
+/* ---------- helpers ---------- */
+const uid = (p) => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const nowISO = () => new Date().toISOString();
+
+function overlaps(a, b) {
+  return a.date === b.date && a.start < b.end && b.start < a.end;
+}
+
+function localMutate(action, p) {
+  const s = state;
+  switch (action) {
+    case 'like': {
+      const g = s.gems.find((x) => x.id === p.gemId);
+      if (!g) throw new Error('Gem을 찾을 수 없습니다');
+      if (s.myLikes[p.gemId]) { g.likes = Math.max(0, g.likes - 1); delete s.myLikes[p.gemId]; }
+      else { g.likes += 1; s.myLikes[p.gemId] = true; }
+      return { gem: g, liked: !!s.myLikes[p.gemId] };
+    }
+    case 'gem.create': {
+      if (!p.title || !p.prompt) throw new Error('이름과 프롬프트는 필요합니다');
+      const g = {
+        id: uid('gem'), title: p.title.trim(), tagline: (p.tagline || '').trim(),
+        author: (p.author || '익명').trim(), role: p.role || 'student', category: p.category || '강의·학습',
+        aiStage: Number(p.aiStage) || 3, official: false, link: (p.link || '').trim(),
+        prompt: p.prompt, usage: (p.usage || '').trim(), tags: (p.tags || []).slice(0, 4),
+        likes: 0, createdAt: nowISO(),
+      };
+      s.gems.unshift(g);
+      return { gem: g };
+    }
+    case 'material.create': {
+      const m = { id: uid('mat'), room: p.room, type: p.type || '참고자료', title: p.title, author: p.author || '익명', url: p.url || '', note: p.note || '', createdAt: nowISO() };
+      s.materials.unshift(m);
+      return { material: m };
+    }
+    case 'post.create': {
+      const post = { id: uid('p'), grade: p.grade, author: p.author || '익명', title: p.title, body: p.body, createdAt: nowISO(), comments: [] };
+      s.posts.unshift(post);
+      return { post };
+    }
+    case 'comment.create': {
+      const post = s.posts.find((x) => x.id === p.postId);
+      if (!post) throw new Error('글을 찾을 수 없습니다');
+      const c = { id: uid('c'), author: p.author || '익명', body: p.body, createdAt: nowISO() };
+      (post.comments = post.comments || []).push(c);
+      return { comment: c, post };
+    }
+    case 'club.apply': {
+      if (!p.name || !p.motivation) throw new Error('이름과 지원 동기는 필요합니다');
+      const a = { id: uid('app'), clubId: p.clubId, name: p.name, studentId: p.studentId || '', grade: p.grade || '', motivation: p.motivation, status: 'received', createdAt: nowISO() };
+      s.clubApps.push(a);
+      return { application: a };
+    }
+    case 'idea.create': {
+      const i = { id: uid('idea'), title: p.title, body: p.body || '', author: p.author || '익명', createdAt: nowISO(), votes: 0 };
+      s.ideas.unshift(i);
+      return { idea: i };
+    }
+    case 'idea.vote': {
+      const i = s.ideas.find((x) => x.id === p.ideaId);
+      if (!i) throw new Error('제안을 찾을 수 없습니다');
+      if (s.myVotes[p.ideaId]) { i.votes = Math.max(0, i.votes - 1); delete s.myVotes[p.ideaId]; }
+      else { i.votes += 1; s.myVotes[p.ideaId] = true; }
+      return { idea: i, voted: !!s.myVotes[p.ideaId] };
+    }
+    case 'reserve.create': {
+      if (!p.name || !p.purpose) throw new Error('신청자와 사용 목적은 필요합니다');
+      const req = { id: uid('res'), roomId: p.roomId, date: p.date, start: p.start, end: p.end, purpose: p.purpose.trim(), applicant: p.name.trim(), dept: (p.dept || '').trim(), phone: (p.phone || '').trim(), status: 'pending', createdAt: nowISO(), memo: '' };
+      const hit = s.reservations.find((r) => r.roomId === req.roomId && r.status !== 'rejected' && overlaps(r, req));
+      if (hit) throw new Error('이미 신청된 시간과 겹칩니다');
+      s.reservations.push(req);
+      return { reservation: req };
+    }
+    case 'admin.decide': {
+      if (p.pin !== (getPin() || DEMO_ADMIN_PIN)) throw new Error('조교 PIN이 맞지 않습니다');
+      const r = s.reservations.find((x) => x.id === p.id);
+      if (!r) throw new Error('예약을 찾을 수 없습니다');
+      r.status = p.status;
+      r.memo = p.memo || '';
+      r.decidedAt = nowISO();
+      return { reservation: r };
+    }
+    case 'admin.room.save': {
+      if (p.pin !== (getPin() || DEMO_ADMIN_PIN)) throw new Error('조교 PIN이 맞지 않습니다');
+      const cur = s.rooms.find((x) => x.id === p.room.id);
+      if (cur) Object.assign(cur, p.room);
+      else s.rooms.push(Object.assign({ id: uid('room') }, p.room));
+      return { room: p.room };
+    }
+    default:
+      throw new Error('알 수 없는 요청: ' + action);
+  }
+}
+
+export async function act(action, payload = {}) {
+  if (busy) throw new Error('처리 중입니다');
+  busy = true;
+  try {
+    if (mode === 'live') {
+      const d = await call(action, payload);
+      await load();
+      return d;
+    }
+    const out = localMutate(action, payload);
+    writeLocal();
+    return out;
+  } finally {
+    busy = false;
+  }
+}
+
+export async function adminLogin(pin) {
+  if (mode === 'live') {
+    const d = await call('admin.login', { pin });
+    if (d && d.ok) { setPin(pin); return true; }
+    return false;
+  }
+  if (pin === DEMO_ADMIN_PIN) { setPin(pin); return true; }
+  return false;
+}
+
+export function publicStats() {
+  const s = state;
+  const today = new Date().toISOString().slice(0, 10);
+  const todayRes = s.reservations.filter((r) => r.date === today && r.status !== 'rejected').length;
+  const weekPosts = s.posts.filter((p) => (Date.now() - new Date(p.createdAt).getTime()) < 7 * 864e5).length;
+  const likes = s.gems.reduce((a, g) => a + (g.likes || 0), 0);
+  return { gems: s.gems.length, todayRes, weekPosts, likes, rooms: s.rooms.filter((r) => r.active).length };
+}
