@@ -28,7 +28,7 @@ function sheetId_() {
   if (!id) throw new Error('SPREADSHEET_ID 스크립트 속성이 없습니다');
   return id;
 }
-function adminPin_() { return props_().getProperty('ADMIN_PIN') || '2026'; }
+function adminPin_() { return props_().getProperty('ADMIN_PIN') || '3305'; }
 
 function ss_() { return SpreadsheetApp.openById(sheetId_()); }
 
@@ -448,6 +448,6 @@ function setup() {
   });
   var def = ss_().getSheetByName('Sheet1');
   if (def && def.getLastRow() === 0) ss_().deleteSheet(def);
-  if (!props_().getProperty('ADMIN_PIN')) props_().setProperty('ADMIN_PIN', '2026');
+  if (!props_().getProperty('ADMIN_PIN')) props_().setProperty('ADMIN_PIN', '3305');
   return 'setup done';
 }
