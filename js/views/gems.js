@@ -1,7 +1,8 @@
 import { act, getState, getMe, isAdmin, adminLogin, setPin } from '../store.js';
 import { CATEGORIES } from '../seed.js';
 import { gemCard } from '../cards.js';
-import { esc, attr, icon, toast, openSheet, closeSheet, copyText, aiBadge, roleBadge, catIcon, refresh, fmtDate } from '../ui.js';
+import { openLauncher } from '../launcher.js';
+import { esc, attr, icon, toast, openSheet, closeSheet, catIcon, refresh } from '../ui.js';
 
 const F = { q: '', cat: '전체', stage: '', sort: 'popular' };
 
@@ -43,7 +44,7 @@ export function render(root, params) {
     (list.length
       ? '<div class="gem-grid">' + list.map(gemCard).join('') + '</div>'
       : '<div class="empty"><strong>조건에 맞는 Gem이 없습니다</strong>검색어를 줄이거나 필터를 풀어 보세요.</div>') +
-    '<p class="small-note" style="margin-top:18px">Gem 링크 없이 프롬프트만으로도 쓸 수 있습니다. 상세 화면에서 프롬프트를 복사해 Gemini에 붙여 넣으세요.</p>';
+    '<p class="small-note" style="margin-top:18px">Gem 카드를 누르면 우하단 런처가 열립니다. 추천 질문을 눌러 복사하고, <strong>Gemini Gem 바로 실행</strong>으로 실제 Gem을 열어 바로 물어보세요.</p>';
 
   const q = root.querySelector('#q');
   if (q) {
@@ -64,62 +65,7 @@ export function render(root, params) {
 export function openGem(id) {
   const g = getState().gems.find((x) => x.id === id);
   if (!g) return;
-  const vars = Array.from(new Set((g.prompt.match(/\{\{([^}]+)\}\}/g) || []).map((v) => v.slice(2, -2))));
-  const promptHtml = g.prompt
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/\{\{([^}]+)\}\}/g, '<span style="color:#ffd79a">{{$1}}</span>');
-
-  const body =
-    '<p class="desc" style="margin-top:0">' + esc(g.tagline || '') + '</p>' +
-    '<div class="gd-meta" style="margin-top:12px"><span class="badge gray">' + esc(g.category) + '</span>' + aiBadge(g.aiStage) +
-      (g.official ? '<span class="badge green">공식 인증</span>' : '') +
-      '<button class="badge' + (getState().myLikes[g.id] ? ' red' : '') + '" data-like="' + esc(g.id) + '" style="cursor:pointer">' +
-      icon('heart') + ' 좋아요 ' + (g.likes || 0) + '</button></div>' +
-    '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 8px">' +
-      '<h4 class="sec" style="margin:0">프롬프트</h4>' +
-      '<button class="btn sm" data-copy-prompt>' + icon('copy') + '복사</button></div>' +
-    '<div class="prompt-box" id="pb">' + promptHtml + '</div>' +
-    (vars.length
-      ? '<div class="vars"><div class="small-note" style="margin-bottom:2px">변수에 값을 넣으면 채워서 복사할 수 있습니다.</div>' +
-        vars.map((v) => '<div class="field"><label>' + esc(v) + '</label><input class="input" data-var="' + attr(v) + '" placeholder="' + esc(v) + '" /></div>').join('') +
-        '<button class="btn sm primary" data-copy-filled>값 채워 복사</button></div>'
-      : '') +
-    '<h4 class="sec">사용법</h4><p class="desc">' + esc(g.usage || 'Gemini에서 새 Gem을 만들고 지침에 프롬프트를 붙여 넣으세요.') + '</p>' +
-    '<h4 class="sec">시작하기</h4>' +
-    '<div class="gd-actions">' +
-      '<a class="btn primary" href="https://gemini.google.com/app" target="_blank" rel="noopener">' + icon('spark') + 'Gemini에서 열기</a>' +
-      (g.link ? '<a class="btn" href="' + attr(g.link) + '" target="_blank" rel="noopener">' + icon('external') + 'Gem 링크</a>' : '') +
-    '</div>' +
-    (g.tags && g.tags.length ? '<h4 class="sec">태그</h4><div class="chips">' + g.tags.map((t) => '<span class="chip">#' + esc(t) + '</span>').join('') + '</div>' : '') +
-    '<p class="small-note" style="margin-top:18px">등록 ' + fmtDate(g.createdAt) + ' · ' + esc(g.author) + '</p>';
-
-  const sheet = openSheet({ title: g.title, sub: g.category + ' · ' + g.author + (g.official ? ' · 공식 인증' : ''), body });
-
-  const doCopy = async (text) => {
-    const ok = await copyText(text);
-    toast(ok ? '프롬프트를 복사했습니다' : '복사하지 못했습니다. 길게 눌러 선택해 주세요');
-  };
-  sheet.querySelector('[data-copy-prompt]').addEventListener('click', () => doCopy(g.prompt));
-  const filled = sheet.querySelector('[data-copy-filled]');
-  if (filled) {
-    filled.addEventListener('click', () => {
-      let text = g.prompt;
-      sheet.querySelectorAll('[data-var]').forEach((inp) => {
-        const k = '{{' + inp.dataset.var + '}}';
-        text = text.split(k).join(inp.value.trim() || k);
-      });
-      doCopy(text);
-    });
-  }
-  sheet.querySelectorAll('[data-like]').forEach((b) => b.addEventListener('click', async () => {
-    try {
-      const d = await act('like', { gemId: g.id });
-      b.classList.toggle('red', !!d.liked);
-      const n = (getState().gems.find((x) => x.id === g.id) || {}).likes || 0;
-      b.innerHTML = icon('heart') + ' 좋아요 ' + n;
-      refresh();
-    } catch (e) { toast(e.message); }
-  }));
+  openLauncher(g.id);
 }
 
 export function openGemForm() {

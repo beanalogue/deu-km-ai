@@ -487,6 +487,53 @@ table.aias tr:hover td{background:#fbfaf7}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+/* ---------- Gem 런처 (우하단 플로팅) ---------- */
+.gl{position:fixed;right:22px;bottom:22px;z-index:58;width:404px;max-width:calc(100vw - 32px);max-height:min(82vh,720px);display:flex;flex-direction:column;
+  background:#fbfaf7;border:1px solid var(--line);border-radius:20px;overflow:hidden;
+  box-shadow:0 30px 70px -28px rgba(15,29,36,.5), 0 2px 8px rgba(15,29,36,.06);
+  animation:glIn .22s cubic-bezier(.2,.8,.3,1)}
+@keyframes glIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.gl-head{display:flex;gap:11px;padding:16px 14px 12px 16px;border-bottom:1px solid var(--line-soft);background:linear-gradient(180deg,#fff,#fbfaf7)}
+.gl-ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--brand-soft);font-size:19px;flex:none}
+.gl-headmain{min-width:0;flex:1}
+.gl-badges{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px}
+.gl-head h3{margin:0;font-size:15.5px;font-weight:700;letter-spacing:-.03em;line-height:1.35}
+.gl-head p{margin:3px 0 0;font-size:12.3px;color:var(--muted);line-height:1.45}
+.gl-x{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--muted);flex:none;margin:-2px -2px 0 0}
+.gl-x:hover{background:#eae6dd;color:var(--ink)}
+.gl-body{padding:14px 16px 15px;overflow:auto;overscroll-behavior:contain}
+.gl-run{width:100%;height:46px;font-size:14.5px;gap:8px;border-radius:13px}
+.gl-run svg{width:17px;height:17px}
+.gl-hint{margin:8px 2px 0;font-size:11.4px;color:var(--faint);line-height:1.55}
+.gl-sub{margin:16px 0 8px;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.gl-q{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:10px 11px;border:1px solid var(--line);background:#fff;border-radius:12px;font-size:12.7px;line-height:1.45;margin-bottom:7px;color:var(--ink-2);transition:.14s}
+.gl-q:hover{border-color:#cfc8b9;background:#fdfcf9;color:var(--ink)}
+.gl-q:last-of-type{margin-bottom:0}
+.gl-q span{flex:1}
+.gl-q svg{width:14px;height:14px;color:var(--faint);flex:none}
+.gl-prompt{margin-top:14px;border-top:1px solid var(--line-soft);padding-top:11px}
+.gl-prompt summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;font-size:12.4px;font-weight:600;color:var(--ink-2)}
+.gl-prompt summary::-webkit-details-marker{display:none}
+.gl-prompt summary svg{width:14px;height:14px;color:var(--faint);transition:.18s}
+.gl-prompt[open] summary svg{transform:rotate(180deg)}
+.gl-count{margin-left:auto;font-size:11px;color:var(--faint);font-weight:500}
+.gl-prompt-body{margin-top:10px}
+.gl-prompt .prompt-box{max-height:220px;font-size:11.5px}
+.gl-var{color:#ffd79a}
+.gl-vars{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+.gl-vars label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted)}
+.gl-vars .input{height:34px;border-radius:9px;font-size:12.5px}
+.gl-prompt-foot{display:flex;gap:7px;margin-top:9px}
+.gl-prompt-foot .btn{flex:1;height:36px}
+.gl-usage{margin:9px 0 0;font-size:11.6px;color:var(--muted);line-height:1.55}
+.gl-foot{display:flex;align-items:center;gap:8px;margin-top:13px;padding-top:10px;border-top:1px solid var(--line-soft);font-size:11.5px;color:var(--faint)}
+.gl-like{margin-left:auto;cursor:pointer}
+@media(max-width:700px){
+  .gl{right:10px;left:10px;bottom:72px;width:auto;max-width:none;max-height:74vh;border-radius:18px}
+  .gl-head{padding:14px 12px 11px 14px}
+  .gl-body{padding:13px 14px 14px}
+}
+
 </style>
 </head>
 <body>
@@ -602,11 +649,16 @@ const SEED = {
       category: '학사·규정',
       aiStage: 2,
       official: true,
-      link: '',
+      link: 'https://gemini.google.com/gem/e1ead7ac8cfc',
       likes: 24,
       createdAt: '2026-11-25T09:10:00+09:00',
       tags: ['학칙', '규정', '공식'],
       usage: 'Gemini에서 새 Gem 만들기 → 지침에 아래 프롬프트를 붙여넣고 저장합니다. 질문 예: "12주차 이후 휴학하면 등록금 반환은 어떻게 되나요?"',
+      questions: [
+        '12주차 이후에 휴학하면 등록금은 어떻게 되나요?',
+        '수강신청 정정은 언제까지, 몇 과목까지 할 수 있나요?',
+        '시험에 결시하면 성적은 어떻게 처리되나요?',
+      ],
       prompt: [
         '너는 동의대학교 한의과대학 학사 안내 도우미다. 학생의 질문에 아래 규정 체계를 근거로 답한다.',
         '',
@@ -639,6 +691,11 @@ const SEED = {
       createdAt: '2026-11-26T14:20:00+09:00',
       tags: ['요약', '본과', '시험'],
       usage: '과목과 강의자료(PDF 내용·필기)를 함께 붙여 넣습니다. 자료가 길면 단원별로 나눠 넣는 편이 정확합니다.',
+      questions: [
+        '소화기계 약리 강의자료를 시험 대비 노트로 정리해 줘',
+        '헷갈리는 개념 두 개를 비교표로 만들어 줘',
+        '이 강의자료에서 시험에 나올 핵심만 뽑아 줘',
+      ],
       prompt: [
         '너는 동의대 한의과대학 본과 학생의 강의 요약 도우미다.',
         '',
@@ -671,6 +728,11 @@ const SEED = {
       createdAt: '2026-11-26T14:35:00+09:00',
       tags: ['논문', '연구', '번역'],
       usage: '초록이나 전문을 붙여 넣습니다. 수치가 중요하면 표까지 함께 넣으세요.',
+      questions: [
+        '이 초록의 연구 설계와 핵심 결과를 정리해 줘',
+        '이 논문의 한계와 읽는 사람이 확인할 점은?',
+        '관찰연구와 무작위배정 연구를 어떻게 구분해야 하나?',
+      ],
       prompt: [
         '너는 한의학 논문을 읽는 임상의를 돕는 연구 요약 도우미다.',
         '',
@@ -703,6 +765,11 @@ const SEED = {
       createdAt: '2026-11-28T10:05:00+09:00',
       tags: ['퀴즈', '기말', '반복학습'],
       usage: '범위를 좁게 넣을수록 좋습니다. 틀린 문항만 다시 요청하면 오답 노트가 됩니다.',
+      questions: [
+        '본초학 기말 범위로 5지선다 10문항 만들어 줘',
+        '틀린 문항만 다시 출제해 줘',
+        '해설에 근거 개념을 한 줄씩 붙여 줘',
+      ],
       prompt: [
         '너는 동의대 한의과대학 시험 대비 퀴즈 출제자다.',
         '',
@@ -735,6 +802,11 @@ const SEED = {
       createdAt: '2026-11-27T16:40:00+09:00',
       tags: ['CPX', '국시', '실습'],
       usage: '증례와 학년을 넣고 대화를 시작합니다. 끝나면 "피드백"이라고 입력하면 평가로 돌아옵니다.',
+      questions: [
+        '40대 여성 불면증 증례로 병력청취를 연습하고 싶어',
+        '연습을 마쳤으니 피드백해 줘',
+        '증례에서 응급 신호가 나오면 어떻게 해야 하나?',
+      ],
       prompt: [
         '너는 한의대 CPX(임상수행평가) 연습 상대역이다.',
         '',
@@ -770,6 +842,11 @@ const SEED = {
       createdAt: '2026-11-27T09:30:00+09:00',
       tags: ['시간표', '공강', '공식'],
       usage: '"월 09:00-10:30 한의학개론" 형식으로 시간표를 붙여 넣습니다. 팀 회의 시간을 잡을 때 유용합니다.',
+      questions: [
+        '내 시간표에서 팀 회의가 가능한 공통 공강을 찾아 줘',
+        '이동이 빡빡한 연강 구간을 표시해 줘',
+        '시험 기간에 비는 시간을 정리해 줘',
+      ],
       prompt: [
         '너는 동의대 한의과대학 시간표 도우미다.',
         '',
@@ -800,6 +877,11 @@ const SEED = {
       createdAt: '2026-11-30T11:15:00+09:00',
       tags: ['NotebookLM', '소스', '정리'],
       usage: 'NotebookLM에 이번 단원 자료를 올린 뒤, 아래 지침을 채팅에 붙여 넣습니다.',
+      questions: [
+        '이 소스들로 시험 범위 개념 지도를 만들어 줘',
+        '소스에 없는 내용은 표시해 줘',
+        '10문항 자체 퀴즈와 정답을 만들어 줘',
+      ],
       prompt: [
         '[NotebookLM 채팅에 붙여 넣을 지침]',
         '이 소스들만 근거로 답해라.',
@@ -828,6 +910,11 @@ const SEED = {
       createdAt: '2026-12-01T08:50:00+09:00',
       tags: ['AI 윤리', '시험', 'AIAS'],
       usage: '과제·시험 안내문을 붙여 넣으면 AIAS 단계와 허용 범위를 정리해 줍니다.',
+      questions: [
+        '이 과제에서 AI를 어디까지 써도 되는지 판단해 줘',
+        '이 과제는 AIAS 몇 단계로 봐야 하나?',
+        'AI 사용을 표시하는 문장 예시를 만들어 줘',
+      ],
       prompt: [
         '너는 동의대학교 AI 활용 윤리 점검 도우미다. 2026학년도 2학기 기말고사부터 적용되는 「AI·디지털기기 부정 사용 방지를 위한 시험 운영 안내」와 AIAS 5단계를 기준으로 답한다.',
         '',
@@ -1457,6 +1544,174 @@ function publicStats() {
 
 return {deviceId, getMe, setMe, getPin, setPin, isAdmin, resetLocal, getState, getMode, load, act, adminLogin, publicStats};
 })();
+__mods['launcher'] = (function(){
+const {esc, attr, icon, toast, copyText, aiBadge, fmtDate, catIcon, refresh} = __mods['ui'];
+const {getState, act} = __mods['store'];
+const GEM_URL = /^https:\/\/gemini\.google\.com\/(?:u\/\d+\/)?gem\//;
+const GEMINI_HOME = 'https://gemini.google.com/app';
+
+let hostEl = null;
+let openId = null;
+let escHandler = null;
+
+function varsOf(prompt) {
+  return Array.from(new Set((prompt.match(/\{\{([^}]+)\}\}/g) || []).map((v) => v.slice(2, -2))));
+}
+
+function questionsOf(g) {
+  const raw = Array.isArray(g.questions) ? g.questions : String(g.questions || '').split(/\n+/);
+  const list = raw.map((q) => String(q).trim()).filter(Boolean);
+  if (list.length) return list.slice(0, 3);
+  const vars = varsOf(g.prompt || '');
+  const out = [];
+  if (vars.length) out.push(vars[0] + '에 맞춰 예시로 한 번 보여 주세요');
+  out.push('이 Gem을 처음 씁니다. 무엇을 넣으면 되는지 예시로 알려 주세요');
+  out.push('결과를 표로 정리해 주세요');
+  out.push('이 Gem으로 할 수 있는 일과 할 수 없는 일을 알려 주세요');
+  return out.slice(0, 3);
+}
+
+function runLabelFor(g) {
+  if (GEM_URL.test(g.link || '')) return 'Gemini Gem 바로 실행';
+  if (g.link) return 'Gem 링크 열기';
+  return '프롬프트 복사하고 Gemini 열기';
+}
+
+function hintFor(g) {
+  if (GEM_URL.test(g.link || '')) return '@g.deu.ac.kr 계정으로 로그인되어 있어야 열립니다. 처음이면 새 창에서 Gemini가 열리고, Gem 대화창에 질문을 붙여 넣으세요.';
+  if (g.link) return '이 Gem은 Gemini 밖의 도구로 연결됩니다. 새 창에서 열립니다.';
+  return '아직 공식 Gem 링크가 없는 시연용 Gem입니다. 프롬프트를 자동으로 복사해 드리고 Gemini를 엽니다. Gemini에서 새 Gem을 만들고 지침 칸에 붙여 넣으세요.';
+}
+
+function closeLauncher() {
+  if (hostEl) { hostEl.remove(); hostEl = null; }
+  if (escHandler) { document.removeEventListener('keydown', escHandler); escHandler = null; }
+  openId = null;
+}
+
+function openLauncher(id) {
+  const g = getState().gems.find((x) => x.id === id);
+  if (!g) return;
+  if (openId === id && hostEl) { closeLauncher(); return; }
+  closeLauncher();
+  openId = id;
+
+  const vars = varsOf(g.prompt || '');
+  const qs = questionsOf(g);
+  const isGem = GEM_URL.test(g.link || '');
+  const promptHtml = esc(g.prompt || '').replace(/\{\{([^}]+)\}\}/g, '<span class="gl-var">{{$1}}</span>');
+
+  hostEl = document.createElement('div');
+  hostEl.id = 'gemLauncher';
+  hostEl.innerHTML =
+    '<aside class="gl" role="dialog" aria-modal="false" aria-label="' + attr(g.title) + ' 실행 패널">' +
+      '<div class="gl-head">' +
+        '<span class="gl-ico" aria-hidden="true">' + catIcon(g.category) + '</span>' +
+        '<div class="gl-headmain">' +
+          '<div class="gl-badges">' +
+            (g.official ? '<span class="badge green">공식 인증</span>' : '<span class="badge gray">' + esc(g.category) + '</span>') +
+            aiBadge(g.aiStage) +
+            (isGem ? '<span class="badge line">실제 Gem 연결</span>' : '') +
+          '</div>' +
+          '<h3>' + esc(g.title) + '</h3>' +
+          '<p>' + esc(g.tagline || '') + '</p>' +
+        '</div>' +
+        '<button class="gl-x" data-gl-close aria-label="닫기">' + icon('close') + '</button>' +
+      '</div>' +
+      '<div class="gl-body">' +
+        '<button class="btn primary gl-run" data-gl-run>' + icon('spark') + '<span>' + runLabelFor(g) + '</span>' + (g.link ? icon('external') : '') + '</button>' +
+        '<p class="gl-hint">' + esc(hintFor(g)) + '</p>' +
+        '<h4 class="gl-sub">추천 질문</h4>' +
+        qs.map((q) => '<button class="gl-q" data-gl-copy="' + attr(q) + '"><span>' + esc(q) + '</span>' + icon('copy') + '</button>').join('') +
+        '<details class="gl-prompt">' +
+          '<summary>' + icon('down') + '시스템 프롬프트 보기<span class="gl-count">' + (g.prompt || '').length.toLocaleString() + '자</span></summary>' +
+          '<div class="gl-prompt-body">' +
+            '<pre class="prompt-box">' + promptHtml + '</pre>' +
+            (vars.length
+              ? '<div class="gl-vars">' + vars.map((v) => '<label>' + esc(v) + '<input class="input" data-gl-var="' + attr(v) + '" placeholder="' + esc(v) + '" /></label>').join('') + '</div>' +
+                '<div class="gl-prompt-foot"><button class="btn sm" data-gl-copy-prompt>프롬프트 복사</button><button class="btn sm primary" data-gl-copy-filled>값 채워 복사</button></div>'
+              : '<div class="gl-prompt-foot"><button class="btn sm" data-gl-copy-prompt>프롬프트 복사</button></div>') +
+            (g.usage ? '<p class="gl-usage">' + esc(g.usage) + '</p>' : '') +
+          '</div>' +
+        '</details>' +
+        '<div class="gl-foot">' +
+          '<span>' + esc(g.author) + ' · ' + fmtDate(g.createdAt, true) + '</span>' +
+          '<button class="badge' + (getState().myLikes[g.id] ? ' red' : '') + ' gl-like" data-gl-like>' + icon('heart') + ' 좋아요 ' + (g.likes || 0) + '</button>' +
+        '</div>' +
+      '</div>' +
+    '</aside>';
+
+  document.body.appendChild(hostEl);
+
+  const panel = hostEl.querySelector('.gl');
+
+  hostEl.querySelector('[data-gl-close]').addEventListener('click', closeLauncher);
+
+  hostEl.querySelector('[data-gl-run]').addEventListener('click', () => {
+    if (g.link) {
+      const w = window.open(g.link, '_blank', 'noopener');
+      if (!w) toast('새 창이 차단되었습니다. 팝업을 허용한 뒤 다시 눌러 주세요');
+      return;
+    }
+    const w = window.open(GEMINI_HOME, '_blank', 'noopener');
+    copyText(g.prompt || '').then((ok) => {
+      toast(ok ? '프롬프트를 복사했습니다. Gemini 지침 칸에 붙여 넣으세요' : '프롬프트를 복사하지 못했습니다. 아래에서 직접 복사해 주세요');
+    });
+    if (!w) toast('새 창이 차단되었습니다. 팝업을 허용한 뒤 다시 눌러 주세요');
+  });
+
+  hostEl.querySelectorAll('[data-gl-copy]').forEach((b) => b.addEventListener('click', async () => {
+    const ok = await copyText(b.dataset.glCopy);
+    toast(ok ? '질문을 복사했습니다. Gemini 대화창에 붙여 넣으세요' : '복사하지 못했습니다');
+  }));
+
+  hostEl.querySelectorAll('[data-gl-copy-prompt]').forEach((b) => b.addEventListener('click', async () => {
+    const ok = await copyText(g.prompt || '');
+    toast(ok ? '프롬프트를 복사했습니다' : '복사하지 못했습니다');
+  }));
+
+  const filled = hostEl.querySelector('[data-gl-copy-filled]');
+  if (filled) {
+    filled.addEventListener('click', async () => {
+      let text = g.prompt || '';
+      hostEl.querySelectorAll('[data-gl-var]').forEach((inp) => {
+        const k = '{{' + inp.dataset.glVar + '}}';
+        text = text.split(k).join(inp.value.trim() || k);
+      });
+      const ok = await copyText(text);
+      toast(ok ? '값을 채워 복사했습니다' : '복사하지 못했습니다');
+    });
+  }
+
+  const like = hostEl.querySelector('[data-gl-like]');
+  if (like) {
+    like.addEventListener('click', async () => {
+      try {
+        const d = await act('like', { gemId: g.id });
+        like.classList.toggle('red', !!d.liked);
+        const n = (getState().gems.find((x) => x.id === g.id) || {}).likes || 0;
+        like.innerHTML = icon('heart') + ' 좋아요 ' + n;
+        refresh();
+      } catch (e) { toast(e.message); }
+    });
+  }
+
+  escHandler = (e) => { if (e.key === 'Escape') closeLauncher(); };
+  document.addEventListener('keydown', escHandler);
+
+  setTimeout(() => { const b = panel.querySelector('[data-gl-run]'); if (b) b.focus({ preventScroll: true }); }, 40);
+}
+
+document.addEventListener('pointerdown', (e) => {
+  if (!hostEl) return;
+  const t = e.target;
+  if (hostEl.contains(t)) return;
+  if (t.closest && t.closest('[data-open-gem]')) return;
+  closeLauncher();
+});
+
+return {closeLauncher, openLauncher};
+})();
 __mods['views_home'] = (function(){
 const {getState, publicStats, getMode} = __mods['store'];
 const {rankRow, gemCard, materialRow, postRow, statusBadge} = __mods['cards'];
@@ -1579,7 +1834,8 @@ __mods['views_gems'] = (function(){
 const {act, getState, getMe, isAdmin, adminLogin, setPin} = __mods['store'];
 const {CATEGORIES} = __mods['seed'];
 const {gemCard} = __mods['cards'];
-const {esc, attr, icon, toast, openSheet, closeSheet, copyText, aiBadge, roleBadge, catIcon, refresh, fmtDate} = __mods['ui'];
+const {openLauncher} = __mods['launcher'];
+const {esc, attr, icon, toast, openSheet, closeSheet, catIcon, refresh} = __mods['ui'];
 const F = { q: '', cat: '전체', stage: '', sort: 'popular' };
 
 function render(root, params) {
@@ -1620,7 +1876,7 @@ function render(root, params) {
     (list.length
       ? '<div class="gem-grid">' + list.map(gemCard).join('') + '</div>'
       : '<div class="empty"><strong>조건에 맞는 Gem이 없습니다</strong>검색어를 줄이거나 필터를 풀어 보세요.</div>') +
-    '<p class="small-note" style="margin-top:18px">Gem 링크 없이 프롬프트만으로도 쓸 수 있습니다. 상세 화면에서 프롬프트를 복사해 Gemini에 붙여 넣으세요.</p>';
+    '<p class="small-note" style="margin-top:18px">Gem 카드를 누르면 우하단 런처가 열립니다. 추천 질문을 눌러 복사하고, <strong>Gemini Gem 바로 실행</strong>으로 실제 Gem을 열어 바로 물어보세요.</p>';
 
   const q = root.querySelector('#q');
   if (q) {
@@ -1641,62 +1897,7 @@ function render(root, params) {
 function openGem(id) {
   const g = getState().gems.find((x) => x.id === id);
   if (!g) return;
-  const vars = Array.from(new Set((g.prompt.match(/\{\{([^}]+)\}\}/g) || []).map((v) => v.slice(2, -2))));
-  const promptHtml = g.prompt
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/\{\{([^}]+)\}\}/g, '<span style="color:#ffd79a">{{$1}}</span>');
-
-  const body =
-    '<p class="desc" style="margin-top:0">' + esc(g.tagline || '') + '</p>' +
-    '<div class="gd-meta" style="margin-top:12px"><span class="badge gray">' + esc(g.category) + '</span>' + aiBadge(g.aiStage) +
-      (g.official ? '<span class="badge green">공식 인증</span>' : '') +
-      '<button class="badge' + (getState().myLikes[g.id] ? ' red' : '') + '" data-like="' + esc(g.id) + '" style="cursor:pointer">' +
-      icon('heart') + ' 좋아요 ' + (g.likes || 0) + '</button></div>' +
-    '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 8px">' +
-      '<h4 class="sec" style="margin:0">프롬프트</h4>' +
-      '<button class="btn sm" data-copy-prompt>' + icon('copy') + '복사</button></div>' +
-    '<div class="prompt-box" id="pb">' + promptHtml + '</div>' +
-    (vars.length
-      ? '<div class="vars"><div class="small-note" style="margin-bottom:2px">변수에 값을 넣으면 채워서 복사할 수 있습니다.</div>' +
-        vars.map((v) => '<div class="field"><label>' + esc(v) + '</label><input class="input" data-var="' + attr(v) + '" placeholder="' + esc(v) + '" /></div>').join('') +
-        '<button class="btn sm primary" data-copy-filled>값 채워 복사</button></div>'
-      : '') +
-    '<h4 class="sec">사용법</h4><p class="desc">' + esc(g.usage || 'Gemini에서 새 Gem을 만들고 지침에 프롬프트를 붙여 넣으세요.') + '</p>' +
-    '<h4 class="sec">시작하기</h4>' +
-    '<div class="gd-actions">' +
-      '<a class="btn primary" href="https://gemini.google.com/app" target="_blank" rel="noopener">' + icon('spark') + 'Gemini에서 열기</a>' +
-      (g.link ? '<a class="btn" href="' + attr(g.link) + '" target="_blank" rel="noopener">' + icon('external') + 'Gem 링크</a>' : '') +
-    '</div>' +
-    (g.tags && g.tags.length ? '<h4 class="sec">태그</h4><div class="chips">' + g.tags.map((t) => '<span class="chip">#' + esc(t) + '</span>').join('') + '</div>' : '') +
-    '<p class="small-note" style="margin-top:18px">등록 ' + fmtDate(g.createdAt) + ' · ' + esc(g.author) + '</p>';
-
-  const sheet = openSheet({ title: g.title, sub: g.category + ' · ' + g.author + (g.official ? ' · 공식 인증' : ''), body });
-
-  const doCopy = async (text) => {
-    const ok = await copyText(text);
-    toast(ok ? '프롬프트를 복사했습니다' : '복사하지 못했습니다. 길게 눌러 선택해 주세요');
-  };
-  sheet.querySelector('[data-copy-prompt]').addEventListener('click', () => doCopy(g.prompt));
-  const filled = sheet.querySelector('[data-copy-filled]');
-  if (filled) {
-    filled.addEventListener('click', () => {
-      let text = g.prompt;
-      sheet.querySelectorAll('[data-var]').forEach((inp) => {
-        const k = '{{' + inp.dataset.var + '}}';
-        text = text.split(k).join(inp.value.trim() || k);
-      });
-      doCopy(text);
-    });
-  }
-  sheet.querySelectorAll('[data-like]').forEach((b) => b.addEventListener('click', async () => {
-    try {
-      const d = await act('like', { gemId: g.id });
-      b.classList.toggle('red', !!d.liked);
-      const n = (getState().gems.find((x) => x.id === g.id) || {}).likes || 0;
-      b.innerHTML = icon('heart') + ' 좋아요 ' + n;
-      refresh();
-    } catch (e) { toast(e.message); }
-  }));
+  openLauncher(g.id);
 }
 
 function openGemForm() {
