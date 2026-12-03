@@ -32,9 +32,20 @@ function runLabelFor(g) {
 }
 
 function hintFor(g) {
-  if (GEM_URL.test(g.link || '')) return '@g.deu.ac.kr 계정으로 로그인되어 있어야 열립니다. 처음이면 새 창에서 Gemini가 열리고, Gem 대화창에 질문을 붙여 넣으세요.';
+  if (GEM_URL.test(g.link || '')) return '@g.deu.ac.kr 계정으로 로그인되어 있어야 열립니다. 추천 질문은 복사해 대화창에 붙여 넣으면 됩니다.';
   if (g.link) return '이 Gem은 Gemini 밖의 도구로 연결됩니다. 새 창에서 열립니다.';
   return '아직 공식 Gem 링크가 없는 시연용 Gem입니다. 프롬프트를 자동으로 복사해 드리고 Gemini를 엽니다. Gemini에서 새 Gem을 만들고 지침 칸에 붙여 넣으세요.';
+}
+
+function openTab(url) {
+  const a = document.createElement('a');
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => a.remove(), 0);
 }
 
 export function closeLauncher() {
@@ -103,15 +114,13 @@ export function openLauncher(id) {
 
   hostEl.querySelector('[data-gl-run]').addEventListener('click', () => {
     if (g.link) {
-      const w = window.open(g.link, '_blank', 'noopener');
-      if (!w) toast('새 창이 차단되었습니다. 팝업을 허용한 뒤 다시 눌러 주세요');
+      openTab(g.link);
       return;
     }
-    const w = window.open(GEMINI_HOME, '_blank', 'noopener');
+    openTab(GEMINI_HOME);
     copyText(g.prompt || '').then((ok) => {
       toast(ok ? '프롬프트를 복사했습니다. Gemini 지침 칸에 붙여 넣으세요' : '프롬프트를 복사하지 못했습니다. 아래에서 직접 복사해 주세요');
     });
-    if (!w) toast('새 창이 차단되었습니다. 팝업을 허용한 뒤 다시 눌러 주세요');
   });
 
   hostEl.querySelectorAll('[data-gl-copy]').forEach((b) => b.addEventListener('click', async () => {
