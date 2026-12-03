@@ -1,1 +1,69 @@
-# deu-km-ai
+# 동의대 한의대 AI 허브 (DEU KM AI HUB)
+
+동의대학교 한의과대학의 **AI 앱스토어 & 스마트 캠퍼스** 1단계 프로토타입입니다.
+학생·교원이 만든 Gemini Gem을 등록·검색·좋아요로 공유하고, 교실 자료실·학년 라운지·동아리 신청·한의학관 호실 예약(조교 승인)·기능 제안 투표를 한 화면에서 다룹니다.
+
+- 사이트(예정): <https://beanalogue.github.io/deu-km-ai/>
+- 미리보기(지금 바로 열 수 있음): <https://raw.githack.com/beanalogue/deu-km-ai/main/hub-preview.html>
+- 데이터: `beanalogue@g.deu.ac.kr` 드라이브 → `동의대_한의과대학_AI_플랫폼/01_DB시트/DEU_KM_AI_Hub_DB`
+- 백엔드: Google Apps Script 웹 앱 (`apps-script/Code.gs`)
+
+## 1단계 기능
+
+| 메뉴 | 내용 |
+| --- | --- |
+| 홈 | 히어로·시험기간 AI 윤리 배너·**한의학관 미니 스테이지(2D)**·인기 TOP5·신규 Gem·공식 인증·교실 자료·라운지·오늘의 호실 |
+| 앱스토어 | Gem 등록/검색(카테고리·AIAS 단계·정렬), 상세에서 **프롬프트 복사·`{{변수}}` 채워 복사**·좋아요·Gemini 열기 |
+| 캠퍼스 | 교실별 자료실(강의안·NotebookLM·참고자료) / 학년별 라운지(예1~본4, 글·댓글) / 동아리 안내·신청 |
+| 호실 예약 | 14일 날짜 선택, 1시간 단위 시간표, 중복 자동 차단, 내 예약 상태 / **조교 모드**: 승인·반려·호실 추가·수정 |
+| 기능 제안 | 제안 등록, 기기당 1회 투표, 득표순 정렬 |
+| AI 가이드 | AX교육센터 「AI·디지털기기 부정 사용 방지 시험 운영 안내」·**AIAS 5단계**·시험 전 체크리스트·부정행위 처리 절차·학생 안내 문구·윤리 원칙·문의처 |
+
+## 저장 구조
+
+프론트엔드는 정적 파일(GitHub Pages), 데이터는 Google Sheets 12개 탭입니다.
+
+| 탭 | 쓰는 곳 |
+| --- | --- |
+| `Gems` / `Likes` | 앱스토어 등록·좋아요(기기별 1회) |
+| `Materials` | 교실 자료실 |
+| `Posts` / `Comments` | 학년 라운지 |
+| `Clubs` / `ClubApps` | 동아리 안내·신청 |
+| `Rooms` / `Reservations` | 호실·예약(승인 상태) |
+| `Ideas` / `IdeaVotes` | 기능 제안·투표 |
+| `Meta` | 운영 메모 |
+
+`Likes`·`IdeaVotes`는 기기 토큰으로 중복을 막고, 집계값은 `Gems.likes`·`Ideas.votes`에 함께 기록합니다. 예약은 신청 시 같은 호실·같은 시간의 승인/대기 건과 겹치면 거절합니다(Apps Script `LockService`로 동시성 보호).
+
+## 화면 구성
+
+- `index.html` + `css/app.css` + `js/` (빌드 도구 없는 ES 모듈, Pretendard 자체 호스팅)
+- `js/seed.js` — 첫 화면용 시드 데이터(예시 포함)
+- `js/config.js` — `API_URL`(Apps Script 웹 앱 주소). 비어 있으면 **체험 모드**(브라우저 저장)
+- `apps-script/Code.gs` — API 전체(읽기 `bootstrap`, 쓰기 10종, 조교 3종)
+- `tools/build_preview.py` — 단일 파일 미리보기 빌드(테스트용)
+
+## 배포 (2단계)
+
+자세한 절차는 [`docs/배포가이드.md`](docs/배포가이드.md)를 보세요.
+
+1. **GitHub Pages** — 저장소 `Settings → Pages → Source: Deploy from a branch → main / (root) → Save`
+2. **Apps Script** — 새 프로젝트에 `apps-script/Code.gs` 붙여넣기 → 웹 앱 배포(실행: 나, 액세스: 모든 사용자)
+3. 배포 URL을 `js/config.js`의 `API_URL`에 넣고 push
+
+## 조교 모드
+
+- 상단 자물쇠 아이콘 → PIN 입력. 기본값 `3305`(학과사무실 번호 뒤 4자리).
+- PIN 변경: Apps Script `프로젝트 설정 → 스크립트 속성 → ADMIN_PIN`.
+- 승인 대기 목록에서 승인/반려(사유 입력), `호실 관리`에서 호실 추가·숨김·정원 수정.
+
+## 데이터·개인정보
+
+- 예약 신청 시 이름·소속·연락처를 받습니다. 연락처는 조교 모드에서만 보이고 공개 목록에는 나오지 않습니다.
+- 동아리 지원서의 학번은 조교 모드에서만 보입니다.
+- 시드 데이터의 글·Gem 일부는 **시연용 예시**입니다. 실제 운영하면서 학과 콘텐츠로 교체하세요.
+- 환자 정보·미공개 연구 데이터·저작권 제한 자료는 올리지 않는다는 확인 체크를 등록 폼에 두었습니다.
+
+## 2단계 예고
+
+`@g.deu.ac.kr` Google 로그인과 역할 기반 권한(학생/교원/조교), 학교 공지·학사 규정 실시간 RAG(open-webui·Dify), Gem 실행수 집계, QR 공유.
