@@ -1,6 +1,6 @@
 import { act, getState, getMe } from '../store.js';
 import { materialRow, postRow, clubCard, statusBadge } from '../cards.js';
-import { esc, attr, icon, toast, openSheet, closeSheet, refresh, fmtRel, fmtDate, initials, download, copyText } from '../ui.js';
+import { esc, attr, icon, toast, openSheet, closeSheet, refresh, fmtRel, fmtDate, initials } from '../ui.js';
 import { GRADES } from '../seed.js';
 
 const M = { room: '전체' };
