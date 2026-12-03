@@ -56,7 +56,7 @@ export function render(root, params) {
         return '<div class="room-card"><div class="room-card-head"><span class="room-no">' + esc(room.no) + '</span>' +
           '<span class="room-info"><strong>' + esc(room.name) + '</strong><span>' + esc(room.floor) + ' · ' + esc(room.hours) + '</span></span>' +
           '<span class="badge gray">예약 대상 아님</span></div>' +
-          '<div class="room-card-body"><p class="small-note" style="margin:0">' + esc(room.note || '') + ' 학사·규정 문의 051-890-3305·3306.</p></div></div>';
+          '<div class="room-card-body"><p class="small-note" style="margin:0">' + esc(room.note || '') + '</p></div></div>';
       }
       const slots = START_HOURS.map((h) => {
         const start = pad(h) + ':00';

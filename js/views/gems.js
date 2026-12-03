@@ -70,15 +70,15 @@ export function openGem(id) {
     .replace(/\{\{([^}]+)\}\}/g, '<span style="color:#ffd79a">{{$1}}</span>');
 
   const body =
-    '<div class="gd-head"><div class="gd-ico" aria-hidden="true">' + catIcon(g.category) + '</div>' +
-      '<div><h2>' + esc(g.title) + '</h2><p>' + esc(g.tagline || '') + '</p></div></div>' +
-    '<div class="gd-meta"><span class="badge gray">' + esc(g.category) + '</span>' + aiBadge(g.aiStage) +
+    '<p class="desc" style="margin-top:0">' + esc(g.tagline || '') + '</p>' +
+    '<div class="gd-meta" style="margin-top:12px"><span class="badge gray">' + esc(g.category) + '</span>' + aiBadge(g.aiStage) +
       (g.official ? '<span class="badge green">공식 인증</span>' : '') +
-      '<span class="badge line">' + esc(g.author) + '</span>' +
       '<button class="badge' + (getState().myLikes[g.id] ? ' red' : '') + '" data-like="' + esc(g.id) + '" style="cursor:pointer">' +
       icon('heart') + ' 좋아요 ' + (g.likes || 0) + '</button></div>' +
-    '<div class="prompt-box" id="pb">' + promptHtml +
-      '<button class="copy-btn" data-copy-prompt>' + icon('copy') + '복사</button></div>' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 8px">' +
+      '<h4 class="sec" style="margin:0">프롬프트</h4>' +
+      '<button class="btn sm" data-copy-prompt>' + icon('copy') + '복사</button></div>' +
+    '<div class="prompt-box" id="pb">' + promptHtml + '</div>' +
     (vars.length
       ? '<div class="vars"><div class="small-note" style="margin-bottom:2px">변수에 값을 넣으면 채워서 복사할 수 있습니다.</div>' +
         vars.map((v) => '<div class="field"><label>' + esc(v) + '</label><input class="input" data-var="' + attr(v) + '" placeholder="' + esc(v) + '" /></div>').join('') +
@@ -93,7 +93,7 @@ export function openGem(id) {
     (g.tags && g.tags.length ? '<h4 class="sec">태그</h4><div class="chips">' + g.tags.map((t) => '<span class="chip">#' + esc(t) + '</span>').join('') + '</div>' : '') +
     '<p class="small-note" style="margin-top:18px">등록 ' + fmtDate(g.createdAt) + ' · ' + esc(g.author) + '</p>';
 
-  const sheet = openSheet({ title: 'Gem 상세', sub: '프롬프트를 복사해 바로 쓸 수 있습니다', body });
+  const sheet = openSheet({ title: g.title, sub: g.category + ' · ' + g.author + (g.official ? ' · 공식 인증' : ''), body });
 
   const doCopy = async (text) => {
     const ok = await copyText(text);
