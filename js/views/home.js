@@ -25,7 +25,7 @@ export function render(root) {
       '<div class="hero-in"><div>' +
         '<span class="hero-kicker">' + icon('spark') + ' DEU KM AI HUB · 1단계</span>' +
         '<h1>한의대에서 만든 AI 도구를,<br /><em>한의대가 함께 씁니다.</em></h1>' +
-        '<p>Gem과 프롬프트를 올리고, 교실 자료와 학년 라운지에서 묻고 답하고, 한의학관 호실을 예약하세요.</p>' +
+        '<p>Gem과 프롬프트를 올리고, 교실 자료와 학년 라운지에서 함께 쓰고, 호실을 예약하세요.</p>' +
         '<div class="hero-cta">' +
           '<a class="btn primary" href="#/store">Gem 둘러보기</a>' +
           '<a class="btn" href="#/rooms">호실 예약</a>' +
