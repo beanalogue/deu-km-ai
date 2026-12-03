@@ -37,17 +37,6 @@ function hintFor(g) {
   return '아직 공식 Gem 링크가 없는 시연용 Gem입니다. 프롬프트를 자동으로 복사해 드리고 Gemini를 엽니다. Gemini에서 새 Gem을 만들고 지침 칸에 붙여 넣으세요.';
 }
 
-function openTab(url) {
-  const a = document.createElement('a');
-  a.href = url;
-  a.target = '_blank';
-  a.rel = 'noopener noreferrer';
-  a.style.display = 'none';
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => a.remove(), 0);
-}
-
 export function closeLauncher() {
   if (hostEl) { hostEl.remove(); hostEl = null; }
   if (escHandler) { document.removeEventListener('keydown', escHandler); escHandler = null; }
@@ -84,7 +73,7 @@ export function openLauncher(id) {
         '<button class="gl-x" data-gl-close aria-label="닫기">' + icon('close') + '</button>' +
       '</div>' +
       '<div class="gl-body">' +
-        '<button class="btn primary gl-run" data-gl-run>' + icon('spark') + '<span>' + runLabelFor(g) + '</span>' + (g.link ? icon('external') : '') + '</button>' +
+        '<a class="btn primary gl-run" data-gl-run href="' + attr(g.link || GEMINI_HOME) + '" target="_blank" rel="noopener noreferrer">' + icon('spark') + '<span>' + runLabelFor(g) + '</span>' + icon('external') + '</a>' +
         '<p class="gl-hint">' + esc(hintFor(g)) + '</p>' +
         '<h4 class="gl-sub">추천 질문</h4>' +
         qs.map((q) => '<button class="gl-q" data-gl-copy="' + attr(q) + '"><span>' + esc(q) + '</span>' + icon('copy') + '</button>').join('') +
@@ -113,11 +102,8 @@ export function openLauncher(id) {
   hostEl.querySelector('[data-gl-close]').addEventListener('click', closeLauncher);
 
   hostEl.querySelector('[data-gl-run]').addEventListener('click', () => {
-    if (g.link) {
-      openTab(g.link);
-      return;
-    }
-    openTab(GEMINI_HOME);
+    // 링크 이동은 앵커 기본 동작에 맡기고, 시연용 Gem은 프롬프트를 함께 복사합니다.
+    if (g.link) return;
     copyText(g.prompt || '').then((ok) => {
       toast(ok ? '프롬프트를 복사했습니다. Gemini 지침 칸에 붙여 넣으세요' : '프롬프트를 복사하지 못했습니다. 아래에서 직접 복사해 주세요');
     });
