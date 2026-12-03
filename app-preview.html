@@ -552,7 +552,7 @@ table.aias tr:hover td{background:#fbfaf7}
 <div id="modalRoot"></div>
 <div id="toastRoot" class="toast-root" aria-live="polite"></div>
 
-<script>
+<script>window.addEventListener("error",function(e){var v=document.getElementById("view");v.innerHTML="<pre style=white-space:pre-wrap;color:#b00;font-size:12px>"+(e.message||"")+"\n"+(e.filename||"")+":"+(e.lineno||"")+":"+(e.colno||"")+"\n"+((e.error&&e.error.stack)||"")+"</pre>";});</script><script>
 const __mods = {};
 __mods['config'] = (function(){
 // 배포 후 Apps Script 웹앱 URL을 넣습니다. 비어 있으면 브라우저 저장(체험 모드)으로 동작합니다.

@@ -48,7 +48,8 @@ html = open('index.html').read()
 html = html.replace('<link rel="preload" href="assets/fonts/Pretendard-Regular.woff2" as="font" type="font/woff2" crossorigin />', '')
 html = html.replace('<link rel="preload" href="assets/fonts/Pretendard-SemiBold.woff2" as="font" type="font/woff2" crossorigin />', '')
 html = html.replace('<link rel="stylesheet" href="css/app.css" />', '<style>\n' + css + '\n</style>')
-html = html.replace('<script type="module" src="js/app.js"></script>', '<script>\n' + js_bundle + '\n</script>')
+debug = '<script>window.addEventListener("error",function(e){var v=document.getElementById("view");v.innerHTML="<pre style=white-space:pre-wrap;color:#b00;font-size:12px>"+(e.message||"")+"\\n"+(e.filename||"")+":"+(e.lineno||"")+":"+(e.colno||"")+"\\n"+((e.error&&e.error.stack)||"")+"</pre>";});</script>'
+html = html.replace('<script type="module" src="js/app.js"></script>', debug + '<script>\n' + js_bundle + '\n</script>')
 html = html.replace('<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />', '')
 
 out = sys.argv[1] if len(sys.argv) > 1 else 'app-preview.html'
