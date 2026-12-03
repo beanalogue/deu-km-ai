@@ -20,7 +20,7 @@ import_re = re.compile(r"^import\s+(?:\*\s+as\s+(\w+)|\{([^}]*)\})\s+from\s+'([^
 parts = []
 for path in MODULES:
     src = open(path).read()
-    exports = re.findall(r"export\s+(?:async\s+)?function\s+(\w+)", src) + re.findall(r"export\s+const\s+(\w+)", src)
+    exports = re.findall(r"export\s+(?:async\s+)?function\s+([\w$]+)", src) + re.findall(r"export\s+const\s+([\w$]+)", src)
 
     prelude = []
     def sub(m):
