@@ -169,5 +169,6 @@ document.addEventListener('pointerdown', (e) => {
   const t = e.target;
   if (hostEl.contains(t)) return;
   if (t.closest && t.closest('[data-open-gem]')) return;
+  if (t.closest && t.closest('#modalRoot')) return; // 공유 시트 안을 누를 땐 런처를 유지
   closeLauncher();
 });

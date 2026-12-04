@@ -23,7 +23,7 @@ export function render(root) {
   root.innerHTML =
     '<section class="hero">' +
       '<div class="hero-in"><div>' +
-        '<span class="hero-kicker">' + icon('spark') + ' DEU KM AI HUB · 1단계</span>' +
+        '<span class="hero-kicker">' + icon('spark') + ' DEU KM AI HUB · 2단계</span>' +
         '<h1>한의대에서 만든 AI 도구를,<br /><em>한의대가 함께 씁니다.</em></h1>' +
         '<p>Gem과 프롬프트를 올리고, 교실 자료와 학년 라운지에서 함께 쓰고, 호실을 예약하세요.</p>' +
         '<div class="hero-cta">' +
@@ -102,7 +102,7 @@ export function render(root) {
 
     '<p class="small-note" style="text-align:center;margin-top:26px">' +
       (getMode() === 'local' ? '체험 모드 — 지금 남긴 내용은 이 브라우저에만 저장됩니다. ' : '') +
-      '1단계 프로토타입 · 문의 학과사무실 051-890-3305</p>';
+      '동의대 한의대 AI 허브 · 문의 학과사무실 051-890-3305 · 3306</p>';
 
   root.querySelectorAll('[data-stage-room]').forEach((b) => {
     b.addEventListener('click', () => {
