@@ -535,8 +535,8 @@ table.aias tr:hover td{background:#fbfaf7}
 }
 
 /* ---------- 2단계: 실행수 · QR 공유 · 예시 표시 · 학사 정보 · 학교 계정 ---------- */
-.who[hidden]{display:none}
-.who{width:30px;height:30px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-size:12.5px;font-weight:700;display:grid;place-items:center;border:1px solid #cfe3da}
+.who-chip[hidden]{display:none}
+.who-chip{width:30px;height:30px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-size:12.5px;font-weight:700;display:grid;place-items:center;border:1px solid #cfe3da}
 .gem-card{cursor:pointer}
 .gem-card .who{flex:1}
 .gem-card .runs{display:inline-flex;align-items:center;gap:2px;color:var(--muted)}
@@ -605,7 +605,7 @@ a.mat{color:inherit;text-decoration:none}
       </span>
     </a>
     <div class="top-actions">
-      <button class="who" id="whoBtn" aria-label="로그인한 학교 계정" hidden></button>
+      <button class="who-chip" id="whoBtn" aria-label="로그인한 학교 계정" hidden></button>
       <button class="icon-btn" id="searchBtn" aria-label="검색">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
       </button>
