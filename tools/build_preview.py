@@ -3,7 +3,7 @@ import re, os, base64, posixpath, sys
 ROOT = os.getcwd()
 MODULES = [
     'js/config.js', 'js/seed.js', 'js/ui.js', 'js/cards.js', 'js/store.js', 'js/qr.js', 'js/auth.js', 'js/launcher.js',
-    'js/views/home.js', 'js/views/gems.js', 'js/views/campus.js', 'js/views/notices.js', 'js/views/rooms.js',
+    'js/views/home.js', 'js/views/gems.js', 'js/views/notices.js', 'js/views/campus.js', 'js/views/rooms.js',
     'js/views/ideas.js', 'js/views/guide.js', 'js/views/me.js', 'js/app.js',
 ]
 
