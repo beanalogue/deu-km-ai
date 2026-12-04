@@ -43,7 +43,7 @@ function renderRoute(resetScroll) {
   try {
     if (tab === 'home') home.render(root);
     else if (tab === 'store') gems.render(root, params);
-    else if (tab === 'campus') campus.render(root, params);
+    else if (tab === 'campus') campus.render(root, Object.assign({ tab: parts[1] || 'materials' }, params));
     else if (tab === 'rooms') rooms.render(root, params);
     else if (tab === 'ideas') ideas.render(root, params);
     else if (tab === 'guide') guide.render(root, params);

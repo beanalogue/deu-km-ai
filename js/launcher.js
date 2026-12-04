@@ -114,6 +114,10 @@ export function openLauncher(id) {
     trackGemRun(g.id).then((n) => {
       const el = hostEl && hostEl.querySelector('[data-gl-runs]');
       if (el) el.textContent = '실행 ' + n;
+      // 목록 카드의 실행수도 함께 갱신
+      document.querySelectorAll('[data-runs="' + g.id + '"]').forEach((c) => {
+        c.innerHTML = icon('play') + n;
+      });
     });
     // 링크 이동은 앵커 기본 동작에 맡기고, 시연용 Gem은 프롬프트를 함께 복사합니다.
     if (g.link) return;

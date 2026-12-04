@@ -10,7 +10,7 @@ export function gemCard(g) {
     (g.demo ? '<span class="badge gray" title="1단계 시연용 예시 데이터입니다">예시</span>' : '') + '</div>' +
     '<div class="gem-foot"><span class="who">' + esc(g.author) + '</span>' +
     '<span class="like">' + icon('heart') + esc(g.likes || 0) + '</span>' +
-    '<span class="runs" title="Gem 실행수">' + icon('play') + esc(g.runs || 0) + '</span>' +
+    '<span class="runs" data-runs="' + esc(g.id) + '" title="Gem 실행수">' + icon('play') + esc(g.runs || 0) + '</span>' +
     '<button type="button" class="gem-qr" data-qr-gem="' + esc(g.id) + '" aria-label="' + esc(g.title) + ' QR로 공유">' + icon('qr') + '</button>' +
     '</div>' +
     '</article>';

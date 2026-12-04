@@ -1384,7 +1384,7 @@ function gemCard(g) {
     (g.demo ? '<span class="badge gray" title="1단계 시연용 예시 데이터입니다">예시</span>' : '') + '</div>' +
     '<div class="gem-foot"><span class="who">' + esc(g.author) + '</span>' +
     '<span class="like">' + icon('heart') + esc(g.likes || 0) + '</span>' +
-    '<span class="runs" title="Gem 실행수">' + icon('play') + esc(g.runs || 0) + '</span>' +
+    '<span class="runs" data-runs="' + esc(g.id) + '" title="Gem 실행수">' + icon('play') + esc(g.runs || 0) + '</span>' +
     '<button type="button" class="gem-qr" data-qr-gem="' + esc(g.id) + '" aria-label="' + esc(g.title) + ' QR로 공유">' + icon('qr') + '</button>' +
     '</div>' +
     '</article>';
@@ -2085,6 +2085,10 @@ function openLauncher(id) {
     trackGemRun(g.id).then((n) => {
       const el = hostEl && hostEl.querySelector('[data-gl-runs]');
       if (el) el.textContent = '실행 ' + n;
+      // 목록 카드의 실행수도 함께 갱신
+      document.querySelectorAll('[data-runs="' + g.id + '"]').forEach((c) => {
+        c.innerHTML = icon('play') + n;
+      });
     });
     // 링크 이동은 앵커 기본 동작에 맡기고, 시연용 Gem은 프롬프트를 함께 복사합니다.
     if (g.link) return;
@@ -3302,7 +3306,7 @@ function renderRoute(resetScroll) {
   try {
     if (tab === 'home') home.render(root);
     else if (tab === 'store') gems.render(root, params);
-    else if (tab === 'campus') campus.render(root, params);
+    else if (tab === 'campus') campus.render(root, Object.assign({ tab: parts[1] || 'materials' }, params));
     else if (tab === 'rooms') rooms.render(root, params);
     else if (tab === 'ideas') ideas.render(root, params);
     else if (tab === 'guide') guide.render(root, params);
