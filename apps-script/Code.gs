@@ -8,7 +8,7 @@
 var DEFAULT_SHEET_ID = '1CXHXOQR4dLOGli15LGb0umhB9xDfk_bQ9OTpYop68K0';
 
 var TABS = {
-  Gems: ['id', 'title', 'tagline', 'author', 'role', 'category', 'aiStage', 'official', 'link', 'prompt', 'usage', 'tags', 'likes', 'createdAt', 'questions'],
+  Gems: ['id', 'title', 'tagline', 'author', 'role', 'category', 'aiStage', 'official', 'link', 'prompt', 'usage', 'tags', 'likes', 'createdAt', 'questions', 'runs', 'demo'],
   Likes: ['id', 'gemId', 'device', 'createdAt'],
   Materials: ['id', 'room', 'title', 'type', 'author', 'url', 'note', 'createdAt'],
   Posts: ['id', 'grade', 'author', 'title', 'body', 'createdAt'],
@@ -19,6 +19,7 @@ var TABS = {
   Reservations: ['id', 'roomId', 'date', 'start', 'end', 'purpose', 'applicant', 'dept', 'phone', 'status', 'createdAt', 'memo'],
   Ideas: ['id', 'title', 'body', 'author', 'createdAt', 'votes'],
   IdeaVotes: ['id', 'ideaId', 'device', 'createdAt'],
+  Notices: ['id', 'kind', 'title', 'body', 'url', 'source', 'updatedAt'],
   Meta: ['key', 'value']
 };
 
@@ -42,15 +43,44 @@ function sheet_(name) {
   return s;
 }
 
+/* 시트 머리글을 스키마(TABS)와 맞춥니다.
+   없는 칸은 시트 끝에 덧붙이므로, 새 칸(questions·runs·demo 등)을 쓰기 전에
+   운영자가 시트를 손으로 고치지 않아도 됩니다. 한 실행 안에서는 한 번만 읽습니다. */
+var HEAD_CACHE_ = null;
+
+function header_(name) {
+  if (!HEAD_CACHE_) HEAD_CACHE_ = {};
+  if (HEAD_CACHE_[name]) return HEAD_CACHE_[name];
+  var sh = sheet_(name);
+  var last = sh.getLastColumn();
+  var head = last ? sh.getRange(1, 1, 1, last).getValues()[0].map(function (v) { return String(v).trim(); }) : [];
+  return ensureHead_(name, sh, head);
+}
+
+/* 머리글을 TABS 스키마에 맞추고, 맞춘 머리글을 이 실행 동안 기억합니다. */
+function ensureHead_(name, sh, head) {
+  var changed = false;
+  (TABS[name] || []).forEach(function (k) {
+    if (head.indexOf(k) < 0) { head.push(k); changed = true; }
+  });
+  if (changed && head.length) sh.getRange(1, 1, 1, head.length).setValues([head]);
+  if (!HEAD_CACHE_) HEAD_CACHE_ = {};
+  HEAD_CACHE_[name] = head;
+  return head;
+}
+
+function colIndex_(name, colName) { return header_(name).indexOf(colName) + 1; }
+
 function readTable_(name) {
   var sh = sheet_(name);
   var values = sh.getDataRange().getValues();
+  var head = values.length ? values[0].map(function (v) { return String(v).trim(); }) : [];
+  head = ensureHead_(name, sh, head);
   if (values.length < 2) return [];
-  var head = values[0];
   var out = [];
   for (var r = 1; r < values.length; r++) {
     var row = values[r];
-    if (!row[0] && row.join('') === '') continue;
+    if (String(row[0] || '') === '' && row.join('') === '') continue;
     var o = {};
     for (var c = 0; c < head.length; c++) o[head[c]] = row[c];
     out.push(o);
@@ -60,7 +90,7 @@ function readTable_(name) {
 
 function appendRow_(name, obj) {
   var sh = sheet_(name);
-  var head = TABS[name];
+  var head = header_(name);
   var row = head.map(function (k) { return obj[k] === undefined || obj[k] === null ? '' : obj[k]; });
   sh.appendRow(row);
   return obj;
@@ -75,7 +105,7 @@ function findRow_(name, id) {
 
 function updateCell_(name, id, colName, value) {
   var sh = sheet_(name);
-  var col = TABS[name].indexOf(colName) + 1;
+  var col = colIndex_(name, colName);
   var r = findRow_(name, id);
   if (r < 0 || col < 1) return false;
   sh.getRange(r, col).setValue(value);
@@ -92,6 +122,12 @@ function str_(v, max) {
 }
 
 function bool_(v) { return v === true || v === 'true' || v === 'TRUE' || v === 1 || v === '1'; }
+
+/* demo 칸: TRUE면 1단계 시연용 예시 데이터. 비어 있으면 앱이 기본 예시 목록으로 판단합니다. */
+function demo_(v) {
+  if (v === '' || v === null || v === undefined) return '';
+  return bool_(v) ? true : false;
+}
 
 function num_(v, d) { var n = Number(v); return isNaN(n) ? d : n; }
 
@@ -129,9 +165,10 @@ function err_(msg) { return { ok: false, error: String(msg) }; }
 
 function route(action, p) {
   try {
-    if (action === 'ping') return ok_({ time: new Date().toISOString(), version: '1.0' });
+    if (action === 'ping') return ok_({ time: new Date().toISOString(), version: '2.0' });
     if (action === 'bootstrap') return ok_(bootstrap_(p));
     if (action === 'like') return ok_(like_(p));
+    if (action === 'gem.run') return ok_(gemRun_(p));
     if (action === 'gem.create') return ok_(gemCreate_(p));
     if (action === 'material.create') return ok_(materialCreate_(p));
     if (action === 'post.create') return ok_(postCreate_(p));
@@ -163,7 +200,8 @@ function bootstrap_(p) {
       category: g.category, aiStage: Number(g.aiStage) || 3, official: bool_(g.official),
       link: g.link, prompt: g.prompt, usage: g.usage,
       tags: g.tags ? String(g.tags).split(',').filter(String) : [],
-      likes: Number(g.likes) || 0, createdAt: g.createdAt, questions: g.questions || ''
+      likes: Number(g.likes) || 0, createdAt: g.createdAt, questions: g.questions || '',
+      runs: Number(g.runs) || 0, demo: demo_(g.demo)
     };
   });
 
@@ -205,10 +243,16 @@ function bootstrap_(p) {
   var myVotes = {};
   readTable_('IdeaVotes').forEach(function (v) { if (String(v.device) === device) myVotes[v.ideaId] = true; });
 
+  var notices = readTable_('Notices').filter(function (n) {
+    return String(n.title || '') !== '' || String(n.url || '') !== '';
+  }).map(function (n) {
+    return { id: n.id, kind: n.kind, title: n.title, body: n.body, url: n.url, source: n.source, updatedAt: n.updatedAt };
+  });
+
   var out = {
     gems: gems, myLikes: myLikes, materials: materials, posts: posts, clubs: clubs,
     rooms: rooms, reservations: reservations, ideas: ideas, myVotes: myVotes,
-    clubApps: [], admin: isAdmin,
+    notices: notices, clubApps: [], admin: isAdmin,
     meta: { updatedAt: new Date().toISOString() }
   };
   if (isAdmin) {
@@ -221,6 +265,21 @@ function bootstrap_(p) {
 }
 
 /* ---------------- 쓰기 ---------------- */
+
+/* Gem 실행수 집계 — 런처의 'Gemini Gem 바로 실행'을 누를 때 한 번 호출됩니다. */
+function gemRun_(p) {
+  var gemId = str_(p.gemId, 60);
+  if (!gemId) throw new Error('Gem 정보가 없습니다');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var gem = readTable_('Gems').filter(function (g) { return String(g.id) === gemId; })[0];
+    if (!gem) throw new Error('Gem을 찾을 수 없습니다');
+    var runs = (Number(gem.runs) || 0) + 1;
+    updateCell_('Gems', gemId, 'runs', runs);
+    return { gemId: gemId, runs: runs };
+  } finally { lock.releaseLock(); }
+}
 
 function like_(p) {
   var gemId = str_(p.gemId, 40);
@@ -446,6 +505,8 @@ function setup() {
       sh.setFrozenRows(1);
     }
   });
+  HEAD_CACHE_ = null;
+  Object.keys(TABS).forEach(function (name) { header_(name); });
   var def = ss_().getSheetByName('Sheet1');
   if (def && def.getLastRow() === 0) ss_().deleteSheet(def);
   if (!props_().getProperty('ADMIN_PIN')) props_().setProperty('ADMIN_PIN', '3305');

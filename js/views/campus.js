@@ -2,6 +2,7 @@ import { act, getState, getMe } from '../store.js';
 import { materialRow, postRow, clubCard, statusBadge } from '../cards.js';
 import { esc, attr, icon, toast, openSheet, closeSheet, refresh, fmtRel, fmtDate, initials } from '../ui.js';
 import { GRADES } from '../seed.js';
+import { renderInfo } from './notices.js';
 
 const M = { room: '전체' };
 let loungeGrade = '';
@@ -15,10 +16,12 @@ export function render(root, params) {
       '<a href="#/campus/materials" class="' + (tab === 'materials' ? 'on' : '') + '">교실 자료실</a>' +
       '<a href="#/campus/lounges" class="' + (tab === 'lounges' ? 'on' : '') + '">학년 라운지</a>' +
       '<a href="#/campus/clubs" class="' + (tab === 'clubs' ? 'on' : '') + '">동아리</a>' +
+      '<a href="#/campus/info" class="' + (tab === 'info' ? 'on' : '') + '">학사 정보</a>' +
     '</div>';
 
   if (tab === 'lounges') return renderLounges(root, subtabs);
   if (tab === 'clubs') return renderClubs(root, subtabs);
+  if (tab === 'info') return renderInfo(root, subtabs);
 
   const rooms = ['전체'].concat(Array.from(new Set(s.materials.map((m) => m.room))));
   let list = s.materials.slice();

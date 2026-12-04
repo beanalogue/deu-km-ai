@@ -2,8 +2,8 @@ import re, os, base64, posixpath, sys
 
 ROOT = os.getcwd()
 MODULES = [
-    'js/config.js', 'js/seed.js', 'js/ui.js', 'js/cards.js', 'js/store.js', 'js/launcher.js',
-    'js/views/home.js', 'js/views/gems.js', 'js/views/campus.js', 'js/views/rooms.js',
+    'js/config.js', 'js/seed.js', 'js/ui.js', 'js/cards.js', 'js/store.js', 'js/qr.js', 'js/auth.js', 'js/launcher.js',
+    'js/views/home.js', 'js/views/gems.js', 'js/views/campus.js', 'js/views/notices.js', 'js/views/rooms.js',
     'js/views/ideas.js', 'js/views/guide.js', 'js/views/me.js', 'js/app.js',
 ]
 
@@ -49,6 +49,7 @@ html = html.replace('<link rel="preload" href="assets/fonts/Pretendard-Regular.w
 html = html.replace('<link rel="preload" href="assets/fonts/Pretendard-SemiBold.woff2" as="font" type="font/woff2" crossorigin />', '')
 html = html.replace('<link rel="stylesheet" href="css/app.css" />', '<style>\n' + css + '\n</style>')
 html = html.replace('<script type="module" src="js/app.js"></script>', '<script>\n' + js_bundle + '\n</script>')
+html = html.replace('<script src="js/vendor/qrcode.min.js"></script>', '<script>\n' + open('js/vendor/qrcode.min.js').read() + '\n</script>')
 html = html.replace('<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />', '')
 
 out = sys.argv[1] if len(sys.argv) > 1 else 'app-preview.html'

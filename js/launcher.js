@@ -1,5 +1,6 @@
 import { esc, attr, icon, toast, copyText, aiBadge, fmtDate, catIcon, refresh } from './ui.js';
-import { getState, act } from './store.js';
+import { getState, act, trackGemRun } from './store.js';
+import { openShare } from './qr.js';
 
 const GEM_URL = /^https:\/\/gemini\.google\.com\/(?:u\/\d+\/)?gem\//;
 const GEMINI_HOME = 'https://gemini.google.com/app';
@@ -66,10 +67,13 @@ export function openLauncher(id) {
             (g.official ? '<span class="badge green">공식 인증</span>' : '<span class="badge gray">' + esc(g.category) + '</span>') +
             aiBadge(g.aiStage) +
             (isGem ? '<span class="badge line">실제 Gem 연결</span>' : '') +
+            (g.demo ? '<span class="badge gray">예시</span>' : '') +
+            '<span class="badge line" data-gl-runs>실행 ' + (g.runs || 0) + '</span>' +
           '</div>' +
           '<h3>' + esc(g.title) + '</h3>' +
           '<p>' + esc(g.tagline || '') + '</p>' +
         '</div>' +
+        '<button class="gl-x" data-gl-share aria-label="QR로 공유">' + icon('qr') + '</button>' +
         '<button class="gl-x" data-gl-close aria-label="닫기">' + icon('close') + '</button>' +
       '</div>' +
       '<div class="gl-body">' +
@@ -90,6 +94,7 @@ export function openLauncher(id) {
         '</details>' +
         '<div class="gl-foot">' +
           '<span>' + esc(g.author) + ' · ' + fmtDate(g.createdAt, true) + '</span>' +
+          '<button class="badge line gl-share" data-gl-share2>' + icon('qr') + ' QR 공유</button>' +
           '<button class="badge' + (getState().myLikes[g.id] ? ' red' : '') + ' gl-like" data-gl-like>' + icon('heart') + ' 좋아요 ' + (g.likes || 0) + '</button>' +
         '</div>' +
       '</div>' +
@@ -100,8 +105,16 @@ export function openLauncher(id) {
   const panel = hostEl.querySelector('.gl');
 
   hostEl.querySelector('[data-gl-close]').addEventListener('click', closeLauncher);
+  hostEl.querySelector('[data-gl-share]').addEventListener('click', () => openShare(g.id));
+  const share2 = hostEl.querySelector('[data-gl-share2]');
+  if (share2) share2.addEventListener('click', () => openShare(g.id));
 
   hostEl.querySelector('[data-gl-run]').addEventListener('click', () => {
+    // 실제 Gem이든 시연용이든 실행으로 집계합니다(숫자는 시트 Gems.runs에 남음).
+    trackGemRun(g.id).then((n) => {
+      const el = hostEl && hostEl.querySelector('[data-gl-runs]');
+      if (el) el.textContent = '실행 ' + n;
+    });
     // 링크 이동은 앵커 기본 동작에 맡기고, 시연용 Gem은 프롬프트를 함께 복사합니다.
     if (g.link) return;
     copyText(g.prompt || '').then((ok) => {

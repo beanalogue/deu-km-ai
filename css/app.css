@@ -518,3 +518,58 @@ table.aias tr:hover td{background:#fbfaf7}
   .gl-head{padding:14px 12px 11px 14px}
   .gl-body{padding:13px 14px 14px}
 }
+
+/* ---------- 2단계: 실행수 · QR 공유 · 예시 표시 · 학사 정보 · 학교 계정 ---------- */
+.who{width:30px;height:30px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-size:12.5px;font-weight:700;display:grid;place-items:center;border:1px solid #cfe3da}
+.gem-card{cursor:pointer}
+.gem-card .who{flex:1}
+.gem-card .runs{display:inline-flex;align-items:center;gap:2px;color:var(--muted)}
+.gem-card .runs svg{width:10px;height:10px}
+.gem-qr{margin-left:4px;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:var(--muted);background:#f4f1ea;border:1px solid transparent;transition:.14s;flex:none}
+.gem-qr:hover{background:var(--brand-soft);color:var(--brand);border-color:#cfe3da}
+.gem-qr svg{width:15px;height:15px}
+
+.qr-wrap{display:flex;flex-direction:column;align-items:center;gap:9px;padding:4px 0 14px}
+.qr-box{display:grid;place-items:center;padding:10px;background:#fff;border:1px solid var(--line);border-radius:14px;min-height:120px;min-width:120px}
+.qr-box img,.qr-box canvas{display:block}
+.qr-cap{margin:0;font-size:12px;color:var(--muted);text-align:center;line-height:1.5}
+
+a.mat{color:inherit;text-decoration:none}
+.link-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.link-card{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line-soft);border-radius:14px;background:#fff;transition:.15s;color:inherit}
+.link-card:hover{border-color:#d3ccbd;box-shadow:var(--shadow);transform:translateY(-1px)}
+.link-card strong{font-size:13.8px;letter-spacing:-.02em}
+.link-card>span:last-child{font-size:12px;color:var(--muted)}
+.link-card .badge{align-self:flex-start}
+
+.steps{display:grid;gap:8px}
+.step{display:grid;grid-template-columns:46px 1fr;gap:10px;padding:12px 14px;border:1px solid var(--line-soft);border-radius:12px;background:#fff}
+.step b{font-size:11.5px;color:var(--muted)}
+.step p{margin:0;font-size:12.6px;line-height:1.62;color:var(--ink-2)}
+.step.done b{color:var(--brand)}
+.step.now{border-color:#e2d3b3;background:#fdfaf2}
+.step.next{background:#fbfaf7}
+.step code{font-size:11.5px;background:#f2efe8;padding:1px 4px;border-radius:4px}
+
+.auth-box{border:1px solid var(--line-soft);border-radius:14px;padding:14px;background:#fff}
+.auth-box.on{border-color:#cfe3da;background:var(--brand-tint)}
+.auth-top{display:flex;align-items:center;gap:10px}
+.auth-pic{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#e9e5db;display:grid;place-items:center;color:var(--muted);font-weight:700;flex:none}
+.auth-pic svg{width:17px;height:17px}
+.auth-main{min-width:0;flex:1}
+.auth-main strong{display:block;font-size:13.6px}
+.auth-main span{font-size:12px;color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis}
+.auth-lead{margin:0;font-size:12.6px;color:var(--ink-2);line-height:1.62}
+.auth-how{margin-top:10px}
+.auth-how summary{cursor:pointer;font-size:12.3px;color:var(--brand);font-weight:600;list-style:none;display:flex;align-items:center;gap:4px}
+.auth-how summary::-webkit-details-marker{display:none}
+.auth-how summary svg{width:13px;height:13px}
+.how-list{margin:8px 0 6px;padding-left:18px;font-size:12.2px;color:var(--ink-2);line-height:1.75}
+.how-list code{font-size:11.5px;background:#f2efe8;padding:1px 4px;border-radius:4px}
+.gsi-wrap{margin-top:10px}
+
+.gl-share{cursor:pointer;margin-left:auto;margin-right:6px}
+.gl-foot .gl-like{margin-left:0}
+@media(max-width:700px){
+  .gem-card .runs{display:none}
+}

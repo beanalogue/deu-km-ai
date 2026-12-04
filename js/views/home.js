@@ -34,6 +34,7 @@ export function render(root) {
       '</div>' +
       '<div class="hero-stats">' +
         '<div class="hero-stat"><b>' + st.gems + '</b><span>등록된 Gem</span></div>' +
+        '<div class="hero-stat"><b>' + st.runs + '</b><span>Gem 실행</span></div>' +
         '<div class="hero-stat"><b>' + st.likes + '</b><span>좋아요</span></div>' +
         '<div class="hero-stat"><b>' + st.weekPosts + '</b><span>이번 주 라운지 글</span></div>' +
       '</div></div>' +
@@ -72,6 +73,7 @@ export function render(root) {
     '<section class="section">' +
       '<div class="section-head"><h2>🆕 새로 올라온 Gem</h2><a class="more" href="#/store">앱스토어 →</a></div>' +
       '<div class="rail">' + fresh.map(gemCard).join('') + '</div>' +
+      '<p class="small-note" style="margin-top:8px"><span class="badge gray">예시</span> 표시는 1단계 시연용 데이터입니다. 카드의 QR 버튼으로 휴대폰에 바로 전달할 수 있습니다.</p>' +
     '</section>' +
 
     (official.length ? '<section class="section">' +

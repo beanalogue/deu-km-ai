@@ -36,6 +36,7 @@ export const SEED = {
       link: 'https://gemini.google.com/gem/e1ead7ac8cfc',
       likes: 24,
       createdAt: '2026-11-25T09:10:00+09:00',
+      runs: 31,
       tags: ['학칙', '규정', '공식'],
       usage: 'Gem 카드의 \'Gemini Gem 바로 실행\'을 누르면 @g.deu.ac.kr 계정의 공식 Gem이 열립니다. 질문 예: "12주차 이후 휴학하면 등록금 반환은 어떻게 되나요?"',
       questions: [
@@ -73,6 +74,7 @@ export const SEED = {
       link: '',
       likes: 19,
       createdAt: '2026-11-26T14:20:00+09:00',
+      runs: 18,
       tags: ['요약', '본과', '시험'],
       usage: '과목과 강의자료(PDF 내용·필기)를 함께 붙여 넣습니다. 자료가 길면 단원별로 나눠 넣는 편이 정확합니다.',
       questions: [
@@ -110,6 +112,7 @@ export const SEED = {
       link: '',
       likes: 16,
       createdAt: '2026-11-26T14:35:00+09:00',
+      runs: 12,
       tags: ['논문', '연구', '번역'],
       usage: '초록이나 전문을 붙여 넣습니다. 수치가 중요하면 표까지 함께 넣으세요.',
       questions: [
@@ -147,6 +150,7 @@ export const SEED = {
       link: '',
       likes: 15,
       createdAt: '2026-11-28T10:05:00+09:00',
+      runs: 9,
       tags: ['퀴즈', '기말', '반복학습'],
       usage: '범위를 좁게 넣을수록 좋습니다. 틀린 문항만 다시 요청하면 오답 노트가 됩니다.',
       questions: [
@@ -184,6 +188,7 @@ export const SEED = {
       link: '',
       likes: 13,
       createdAt: '2026-11-27T16:40:00+09:00',
+      runs: 7,
       tags: ['CPX', '국시', '실습'],
       usage: '증례와 학년을 넣고 대화를 시작합니다. 끝나면 "피드백"이라고 입력하면 평가로 돌아옵니다.',
       questions: [
@@ -224,6 +229,7 @@ export const SEED = {
       link: '',
       likes: 11,
       createdAt: '2026-11-27T09:30:00+09:00',
+      runs: 14,
       tags: ['시간표', '공강', '공식'],
       usage: '"월 09:00-10:30 한의학개론" 형식으로 시간표를 붙여 넣습니다. 팀 회의 시간을 잡을 때 유용합니다.',
       questions: [
@@ -259,6 +265,7 @@ export const SEED = {
       link: 'https://notebooklm.google.com/',
       likes: 9,
       createdAt: '2026-11-30T11:15:00+09:00',
+      runs: 5,
       tags: ['NotebookLM', '소스', '정리'],
       usage: 'NotebookLM에 이번 단원 자료를 올린 뒤, 아래 지침을 채팅에 붙여 넣습니다.',
       questions: [
@@ -292,6 +299,7 @@ export const SEED = {
       link: '',
       likes: 8,
       createdAt: '2026-12-01T08:50:00+09:00',
+      runs: 6,
       tags: ['AI 윤리', '시험', 'AIAS'],
       usage: '과제·시험 안내문을 붙여 넣으면 AIAS 단계와 허용 범위를 정리해 줍니다.',
       questions: [
@@ -465,3 +473,41 @@ export const SEED = {
 
   votes: [],
 };
+
+/* ── 2단계: 시연용 예시 표시 ─────────────────────────────────────────
+   아래 목록에 있는 Gem은 1단계 시연용 '예시'입니다. 실제 운영 데이터로 바꾸면
+   시트 Gems 탭의 demo 칸에 FALSE를 넣어 예시 표시를 끕니다(칸이 비어 있으면 이 목록을 따릅니다). */
+export const DEMO_GEM_IDS = ['gem-summerize', 'gem-paper', 'gem-quiz', 'gem-notebooklm'];
+
+/* Notices 탭이 비어 있을 때 보여 줄 기본 안내(예시). 시트에 값을 넣으면 시트가 우선합니다. */
+export const NOTICES_SEED = [
+  {
+    id: 'n-1', kind: '공지', title: '한의예과·한의학과 공지사항은 학과 홈페이지에서 확인',
+    body: '장학금·수련·행사 공지는 학과 홈페이지 공지사항에 먼저 올라옵니다. 시험 기간에는 매주 확인하세요.',
+    url: 'https://www.deu.ac.kr/omc/index.do', source: '동의대 한의예과·한의학과', updatedAt: '2026-11-24', demo: true,
+  },
+  {
+    id: 'n-2', kind: '학사일정', title: '2026-2학기 기말고사 · 성적 입력 일정',
+    body: '기말고사 12/14~12/18, 성적 입력·정정 기간은 학사일정 페이지에서 확인합니다. 수업 결시·공결은 미리 학과사무실에 문의하세요.',
+    url: 'https://www.deu.ac.kr/www/index.do', source: '동의대학교 대표 홈페이지', updatedAt: '2026-12-01', demo: true,
+  },
+  {
+    id: 'n-3', kind: '강의계획서', title: '과목별 강의계획서·강의자료는 DOOR에서',
+    body: '수강 중인 과목의 강의계획서, 평가 비중, 강의자료는 DOOR(학습관리시스템) 과목 화면에서 봅니다. 허브의 Gem은 계획서 요약·일정 계산을 도와줍니다.',
+    url: 'https://door.deu.ac.kr', source: 'DOOR 학습관리시스템', updatedAt: '2026-12-01', demo: true,
+  },
+  {
+    id: 'n-4', kind: '시간표', title: '수강신청·시간표 확인 순서',
+    body: '시간표는 수강신청 확정 뒤 DOOR에서 확인합니다. 내 시간표를 붙여 넣고 공강·이동 구간을 계산하려면 앱스토어의 "시간표·공강 찾기" Gem을 쓰세요.',
+    url: 'https://door.deu.ac.kr', source: 'DOOR 학습관리시스템', updatedAt: '2026-12-01', demo: true,
+  },
+];
+
+/* 학사 정보 탭의 공식 바로가기(주소 확인 완료) */
+export const INFO_LINKS = [
+  { name: '한의예과·한의학과', desc: '학과 공지·학사일정·갤러리', url: 'https://www.deu.ac.kr/omc/index.do', tag: '학과' },
+  { name: '한의과대학', desc: '대학 소개·교육목표·교수진', url: 'https://www.deu.ac.kr/www/deu-college-of-korean-medicine.do', tag: '대학' },
+  { name: 'DOOR 학습관리시스템', desc: '강의계획서·강의자료·과제', url: 'https://door.deu.ac.kr', tag: '수업' },
+  { name: '학사일정·공지', desc: '본교 대표 홈페이지', url: 'https://www.deu.ac.kr/www/index.do', tag: '학사' },
+  { name: '도서관', desc: '자료 검색·열람실', url: 'https://lib.deu.ac.kr', tag: '도서관' },
+];

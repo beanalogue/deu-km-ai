@@ -1,4 +1,4 @@
-import { SEED } from './seed.js';
+import { SEED, DEMO_GEM_IDS, NOTICES_SEED } from './seed.js';
 import { API_URL, DEMO_ADMIN_PIN } from './config.js';
 
 const LS_STATE = 'deu.km.hub.state.v1';
@@ -63,14 +63,28 @@ export function resetLocal() {
   writeLocal();
 }
 
-/* 서버(Apps Script)가 questions 칸을 아직 돌려주지 않는 동안, 앱에 내장한 추천 질문을 채워 넣습니다.
-   서버가 questions를 주면 그 값이 우선합니다. */
+/* 서버가 questions를 주면 그 값이 우선합니다. */
 function mergeQuestions(gems) {
   (gems || []).forEach((g) => {
     if (g.questions) return;
     const seed = SEED.gems.find((x) => x.id === g.id);
     if (seed && seed.questions) g.questions = seed.questions;
   });
+}
+
+/* demo 칸이 비어 있으면 앱 내장 목록으로 '예시'를 판단합니다. */
+function mergeDemo(gems) {
+  (gems || []).forEach((g) => {
+    if (g.demo === '' || g.demo === undefined || g.demo === null) {
+      g.demo = DEMO_GEM_IDS.indexOf(g.id) >= 0;
+    }
+  });
+}
+
+/* 공지 시트가 비어 있으면 앱 내장 안내(예시)를 씁니다. */
+function mergeNotices(notices) {
+  if (Array.isArray(notices) && notices.length) return notices;
+  return NOTICES_SEED.slice();
 }
 
 export function getState() { if (!state) state = readLocal(); return state; }
@@ -99,6 +113,8 @@ export async function load() {
       if (!state.myLikes) state.myLikes = {};
       if (!state.myVotes) state.myVotes = {};
       mergeQuestions(state.gems);
+      mergeDemo(state.gems);
+      state.notices = mergeNotices(d.notices);
       return state;
     } catch (e) {
       console.warn('API 연결 실패, 체험 모드로 전환:', e.message);
@@ -109,6 +125,8 @@ export async function load() {
     }
   }
   state = readLocal();
+  mergeDemo(state.gems);
+  state.notices = mergeNotices(state.notices);
   return state;
 }
 
@@ -129,6 +147,12 @@ function localMutate(action, p) {
       if (s.myLikes[p.gemId]) { g.likes = Math.max(0, g.likes - 1); delete s.myLikes[p.gemId]; }
       else { g.likes += 1; s.myLikes[p.gemId] = true; }
       return { gem: g, liked: !!s.myLikes[p.gemId] };
+    }
+    case 'gem.run': {
+      const g = s.gems.find((x) => x.id === p.gemId);
+      if (!g) throw new Error('Gem을 찾을 수 없습니다');
+      g.runs = (g.runs || 0) + 1;
+      return { gemId: g.id, runs: g.runs };
     }
     case 'gem.create': {
       if (!p.title || !p.prompt) throw new Error('이름과 프롬프트는 필요합니다');
@@ -223,6 +247,27 @@ export async function act(action, payload = {}) {
   }
 }
 
+/* 실행수 집계 — 전체 상태를 다시 불러오지 않고 숫자만 갱신합니다. */
+export async function trackGemRun(gemId) {
+  const s = getState();
+  const g = s.gems.find((x) => x.id === gemId);
+  if (!g) return 0;
+  const before = g.runs || 0;
+  g.runs = before + 1;
+  if (mode === 'live') {
+    try {
+      const d = await call('gem.run', { gemId });
+      if (d && typeof d.runs === 'number') g.runs = d.runs;
+    } catch (e) {
+      g.runs = before;
+      console.warn('실행수 집계 실패:', e.message);
+    }
+  } else {
+    writeLocal();
+  }
+  return g.runs;
+}
+
 export async function adminLogin(pin) {
   if (mode === 'live') {
     const d = await call('admin.login', { pin });
@@ -239,5 +284,6 @@ export function publicStats() {
   const todayRes = s.reservations.filter((r) => r.date === today && r.status !== 'rejected').length;
   const weekPosts = s.posts.filter((p) => (Date.now() - new Date(p.createdAt).getTime()) < 7 * 864e5).length;
   const likes = s.gems.reduce((a, g) => a + (g.likes || 0), 0);
-  return { gems: s.gems.length, todayRes, weekPosts, likes, rooms: s.rooms.filter((r) => r.active).length };
+  const runs = s.gems.reduce((a, g) => a + (g.runs || 0), 0);
+  return { gems: s.gems.length, todayRes, weekPosts, likes, runs, rooms: s.rooms.filter((r) => r.active).length };
 }

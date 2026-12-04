@@ -1,6 +1,8 @@
 import { getMe, setMe, getMode, getState, resetLocal, isAdmin, setPin } from '../store.js';
 import { esc, attr, icon, toast, openSheet, closeSheet, refresh } from '../ui.js';
 import { GRADES } from '../seed.js';
+import { getUser, signOut, authConfigured, renderSignInButton, authBadge, initAuth } from '../auth.js';
+import { GOOGLE_CLIENT_ID } from '../config.js';
 
 export function openMe() {
   const me = getMe();
@@ -23,6 +25,8 @@ export function openMe() {
       '<div class="form-foot"><button class="btn primary">저장</button></div>' +
     '</form>' +
 
+    accountBlock() +
+
     '<h4 class="sec">연결 상태</h4>' +
     '<div class="kv"><span>데이터</span><b>' + (live ? 'Google Sheets 연동' : '이 브라우저에만 저장') + '</b></div>' +
     '<div class="kv"><span>마지막 동기화</span><b>' + (s.meta && s.meta.updatedAt ? new Date(s.meta.updatedAt).toLocaleString('ko-KR') : '-') + '</b></div>' +
@@ -44,6 +48,8 @@ export function openMe() {
     '<p class="small-note" style="margin-top:10px">이름·연락처는 예약 승인과 동아리 안내에만 쓰입니다. 체험 모드에서는 서버로 전송되지 않습니다.</p>';
 
   const sheet = openSheet({ title: '내 정보 · 설정', sub: '이름·학년·연결 상태', body });
+
+  mountAccount(sheet);
 
   sheet.querySelector('#meForm').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -70,4 +76,81 @@ export function openMe() {
   });
   const po = sheet.querySelector('#pinOut');
   if (po) po.addEventListener('click', () => { setPin(''); closeSheet(); toast('조교 모드를 껐습니다'); refresh(); });
+}
+
+/* ── 학교 계정 로그인 블록 (2단계) ───────────────────────────────────
+   클라이언트 ID가 아직 없으면 '준비 중' 상태와 설정 안내를 보여 주고,
+   앱의 나머지 기능(기기 토큰 기반 기록)은 그대로 동작합니다. */
+function accountBlock() {
+  const u = getUser();
+  if (u) {
+    return '<h4 class="sec">학교 계정</h4>' +
+      '<div class="auth-box on">' +
+        '<div class="auth-top">' +
+          (u.picture ? '<img class="auth-pic" src="' + attr(u.picture) + '" alt="" referrerpolicy="no-referrer" />' : '<span class="auth-pic ph">' + esc((u.name || u.email || '?').slice(0, 1)) + '</span>') +
+          '<div class="auth-main"><strong>' + esc(u.name || '이름 없음') + '</strong><span>' + esc(u.email) + '</span></div>' +
+          authBadge(u) +
+        '</div>' +
+        '<div style="display:flex;gap:8px;margin-top:10px">' +
+          '<button class="btn sm" id="authOut">로그아웃</button>' +
+        '</div>' +
+        '<p class="small-note" style="margin-top:8px">로그인은 이름 표시와 게시물의 학교 계정 인증에만 쓰입니다. 글·예약·조교 권한은 지금처럼 기기 토큰과 조교 PIN으로 관리됩니다.</p>' +
+      '</div>';
+  }
+  if (authConfigured()) {
+    return '<h4 class="sec">학교 계정</h4>' +
+      '<div class="auth-box">' +
+        '<p class="auth-lead">@g.deu.ac.kr 계정으로 로그인하면 글·예약에 이름이 자동으로 채워지고 <b>학교 계정 인증</b> 배지가 붙습니다.</p>' +
+        '<div id="gsiBtn" class="gsi-wrap"></div>' +
+      '</div>';
+  }
+  return '<h4 class="sec">학교 계정</h4>' +
+    '<div class="auth-box">' +
+      '<div class="auth-top"><span class="auth-pic ph">' + icon('lock') + '</span>' +
+        '<div class="auth-main"><strong>학교 계정 로그인 준비 중</strong><span>@g.deu.ac.kr · @deu.ac.kr</span></div>' +
+        '<span class="badge ochre">준비 중</span></div>' +
+      '<p class="auth-lead" style="margin-top:10px">Google Cloud에서 OAuth 클라이언트 ID를 만들면 켜집니다. 지금도 이름을 직접 입력해 모든 기능을 쓸 수 있습니다.</p>' +
+      '<details class="auth-how"><summary>' + icon('down') + '설정 방법 보기(관리자)</summary>' +
+        '<ol class="how-list">' +
+          '<li>console.cloud.google.com → 프로젝트 만들기(예: <code>deu-km-ai-hub</code>)</li>' +
+          '<li>API 및 서비스 → OAuth 동의 화면 → 사용자 유형 <b>내부</b>(동의대 Workspace) 선택, 앱 이름·지원 이메일 입력</li>' +
+          '<li>사용자 인증 정보 → OAuth 클라이언트 ID → <b>웹 애플리케이션</b></li>' +
+          '<li>승인된 JavaScript 원본: <code>https://beanalogue.github.io</code></li>' +
+          '<li>승인된 리디렉션 URI: <code>https://beanalogue.github.io/deu-km-ai/</code></li>' +
+          '<li>발급된 클라이언트 ID를 <code>js/config.js</code>의 <code>GOOGLE_CLIENT_ID</code>에 넣고 push</li>' +
+        '</ol>' +
+        '<p class="small-note">클라이언트 ID는 비밀이 아닙니다(사이트 코드에 들어갑니다). 현재 값: <code>' + (GOOGLE_CLIENT_ID || '미설정') + '</code></p>' +
+      '</details>' +
+    '</div>';
+}
+
+function mountAccount(sheet) {
+  const out = sheet.querySelector('#authOut');
+  if (out) {
+    out.addEventListener('click', () => {
+      signOut();
+      window.dispatchEvent(new Event('deu:auth'));
+      closeSheet();
+      toast('로그아웃했습니다');
+      setTimeout(openMe, 60);
+    });
+    return;
+  }
+  const box = sheet.querySelector('#gsiBtn');
+  if (!box) return;
+  initAuth((u) => {
+    const me = getMe();
+    setMe({ ...me, name: u.name || me.name });
+    window.dispatchEvent(new Event('deu:auth'));
+    refresh();
+    closeSheet();
+    toast(u.verified ? '학교 계정으로 로그인했습니다' : '로그인했습니다(외부 계정)');
+    setTimeout(openMe, 60);
+  }).then((st) => {
+    if (st !== 'ready') {
+      box.innerHTML = '<p class="small-note">로그인 모듈을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>';
+      return;
+    }
+    renderSignInButton(box);
+  });
 }

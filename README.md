@@ -6,7 +6,7 @@
 - 정식 주소(라이브): <https://beanalogue.github.io/deu-km-ai/> — 2026-12-04 GitHub Pages 활성화 완료
 - 단일 파일 주소(같은 사이트의 한 파일 버전): <https://beanalogue.github.io/deu-km-ai/hub.html>
 - 데이터: `beanalogue@g.deu.ac.kr` 드라이브 → `동의대_한의과대학_AI_플랫폼/01_DB시트/DEU_KM_AI_Hub_DB`
-- 백엔드(배포 완료 2026-12-04): Google Apps Script 웹 앱 `DEU_KM_AI_Hub_API` — <https://script.google.com/macros/s/AKfycbwY8b4wsyv2ZX1Pvg5I1kPeIPrXSMKCpbm10ABiRwrZfJUqhZXVNgumT_SWoolj2GA_YQ/exec>
+- 백엔드(2단계 배포 완료 2026-12-04, 버전 2): Google Apps Script 웹 앱 `DEU_KM_AI_Hub_API` — <https://script.google.com/macros/s/AKfycbwY8b4wsyv2ZX1Pvg5I1kPeIPrXSMKCpbm10ABiRwrZfJUqhZXVNgumT_SWoolj2GA_YQ/exec> (소유 `beanalogue.snrlab@gmail.com`)
 
 ## 공식 Gem
 
@@ -17,7 +17,7 @@
 - Gem 공유 범위: 동의대학교(`@g.deu.ac.kr`) 조직 내 뷰어. 지식 파일도 같은 범위로 공유되어 조직 사용자가 그대로 사용할 수 있습니다.
 - 앱의 `Gems` 탭 `link` 칸이 있으면 런처가 그 Gem을 새 탭으로 엽니다. `link`가 없으면 프롬프트를 자동 복사하고 `gemini.google.com`을 엽니다.
 - `questions` 칸(줄바꿈으로 구분)에 추천 질문을 넣으면 런처에 그대로 나옵니다. 비어 있으면 앱이 기본 질문을 만듭니다.
-  - 주의: 현재 배포된 Apps Script(`DEU_KM_AI_Hub_API`)는 `questions`를 아직 내려주지 않으므로, 앱은 `js/seed.js`에 내장한 추천 질문을 먼저 채워 씁니다. `apps-script/Code.gs`에 `questions`를 반영해 두었으니 다음 재배포부터는 시트 값이 우선합니다.
+  - 2026-12-04 재배포(v2)부터 시트 `questions` 값이 실제로 내려갑니다. 시트에서 고치면 바로 반영됩니다.
 
 ## 1단계 기능
 
@@ -42,7 +42,10 @@
 | `Clubs` / `ClubApps` | 동아리 안내·신청 |
 | `Rooms` / `Reservations` | 호실·예약(승인 상태) |
 | `Ideas` / `IdeaVotes` | 기능 제안·투표 |
+| `Notices` | 학사 정보 탭의 공지·학사일정·강의계획서·시간표 안내 |
 | `Meta` | 운영 메모 |
+
+`Gems` 시트에는 2단계에서 `runs`(실행수)·`demo`(예시 표시) 칸이 더해졌습니다. 백엔드가 스키마에 맞춰 없는 머리글을 자동으로 덧붙이므로 시트를 손으로 고칠 필요가 없습니다.
 
 `Likes`·`IdeaVotes`는 기기 토큰으로 중복을 막고, 집계값은 `Gems.likes`·`Ideas.votes`에 함께 기록합니다. 예약은 신청 시 같은 호실·같은 시간의 승인/대기 건과 겹치면 거절합니다(Apps Script `LockService`로 동시성 보호).
 
@@ -75,6 +78,16 @@
 - 시드 데이터의 글·Gem 일부는 **시연용 예시**입니다. 실제 운영하면서 학과 콘텐츠로 교체하세요.
 - 환자 정보·미공개 연구 데이터·저작권 제한 자료는 올리지 않는다는 확인 체크를 등록 폼에 두었습니다.
 
-## 2단계 예고
+## 2단계 기능 (2026-12-04)
 
-`@g.deu.ac.kr` Google 로그인과 역할 기반 권한(학생/교원/조교), 학교 공지·학사 규정 실시간 RAG(open-webui·Dify), Gem 실행수 집계, QR 공유.
+| 항목 | 상태 | 구현 |
+| --- | --- | --- |
+| Gem 실행수 집계 | ✅ 운영 | 런처 실행 버튼 클릭 시 `gem.run` → `Gems.runs` +1. 카드·런처·홈 통계·`실행 많은 순` 정렬에 표시 |
+| QR 공유·딥링크 | ✅ 운영 | 카드 QR 버튼/런처 `QR 공유` → QR·링크 복사·이미지 저장·모바일 공유. 링크 `?gem=<id>`로 런처가 바로 열림 (qrcodejs 자체 호스팅) |
+| 학교 공지·학사자료 연결 | ✅ 준비 완료 | 캠퍼스 › **학사 정보** 탭: `Notices` 시트 + 학과·대학·DOOR·학사일정·도서관 바로가기 + 공식 Gem 연결 + 연동 단계 안내 |
+| 예시 데이터 표시 | ✅ 운영 | `demo` 칸 또는 `DEMO_GEM_IDS`로 카드·런처에 회색 `예시` 배지, `공식` 배지와 구분 |
+| `@g.deu.ac.kr` 로그인·역할 | ⏸ 설정 대기 | `js/auth.js`(GIS)·로그인 버튼·설정 안내 구현. **OAuth 클라이언트 ID**만 채우면 켜짐 — Cloud 약관 동의가 필요해 보류 (`docs/배포가이드.md`) |
+
+- 로그인 클라이언트 ID가 없어도 앱은 그대로 동작합니다(기기 토큰 + 조교 PIN).
+- 로그인은 이름 표시·`학교 계정 인증` 배지용이고, 관리 권한은 계속 조교 PIN이 기준입니다.
+- 실시간 RAG(학교 공지·규정 챗봇)는 open-webui·Dify 도입과 학교 시스템 수집 정책 확인이 먼저라 3단계로 넘겼습니다.

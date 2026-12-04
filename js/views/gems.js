@@ -16,6 +16,7 @@ export function render(root, params) {
     list = list.filter((g) => [g.title, g.tagline, g.usage, g.author, (g.tags || []).join(' '), g.prompt].join(' ').toLowerCase().includes(q));
   }
   if (F.sort === 'popular') list.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+  else if (F.sort === 'runs') list.sort((a, b) => (b.runs || 0) - (a.runs || 0));
   else if (F.sort === 'new') list.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   else if (F.sort === 'name') list.sort((a, b) => a.title.localeCompare(b.title, 'ko'));
 
@@ -35,6 +36,7 @@ export function render(root, params) {
         '</select>' +
         '<select class="select" id="sort" aria-label="정렬">' +
           '<option value="popular"' + (F.sort === 'popular' ? ' selected' : '') + '>인기순</option>' +
+          '<option value="runs"' + (F.sort === 'runs' ? ' selected' : '') + '>실행 많은 순</option>' +
           '<option value="new"' + (F.sort === 'new' ? ' selected' : '') + '>최신순</option>' +
           '<option value="name"' + (F.sort === 'name' ? ' selected' : '') + '>이름순</option>' +
         '</select>' +
@@ -44,7 +46,9 @@ export function render(root, params) {
     (list.length
       ? '<div class="gem-grid">' + list.map(gemCard).join('') + '</div>'
       : '<div class="empty"><strong>조건에 맞는 Gem이 없습니다</strong>검색어를 줄이거나 필터를 풀어 보세요.</div>') +
-    '<p class="small-note" style="margin-top:18px">Gem 카드를 누르면 우하단 런처가 열립니다. 추천 질문을 눌러 복사하고, <strong>Gemini Gem 바로 실행</strong>으로 실제 Gem을 열어 바로 물어보세요.</p>';
+    '<p class="small-note" style="margin-top:18px">Gem 카드를 누르면 우하단 런처가 열립니다. 추천 질문을 눌러 복사하고, <strong>Gemini Gem 바로 실행</strong>으로 실제 Gem을 열어 바로 물어보세요. ' +
+      '카드 오른쪽 아래 <strong>QR 버튼</strong>을 누르면 휴대폰으로 바로 전달할 수 있고, 실행수는 시트 <code>Gems.runs</code>에 쌓입니다. ' +
+      '<span class="badge gray">예시</span> 표시는 1단계 시연용 데이터입니다(공식 인증 Gem은 학과사무실이 관리).</p>';
 
   const q = root.querySelector('#q');
   if (q) {

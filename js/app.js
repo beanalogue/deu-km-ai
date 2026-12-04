@@ -7,6 +7,8 @@ import * as rooms from './views/rooms.js';
 import * as ideas from './views/ideas.js';
 import * as guide from './views/guide.js';
 import { openMe } from './views/me.js';
+import { openShare } from './qr.js';
+import { getUser } from './auth.js';
 
 const view = () => document.getElementById('view');
 
@@ -64,6 +66,8 @@ document.addEventListener('app:refresh', () => {
 /* 전역 클릭 위임 */
 document.addEventListener('click', (e) => {
   const t = e.target;
+  const qr = t.closest('[data-qr-gem]');
+  if (qr) { e.preventDefault(); e.stopPropagation(); openShare(qr.dataset.qrGem); return; }
   const gem = t.closest('[data-open-gem]');
   if (gem) { e.preventDefault(); gems.openGem(gem.dataset.openGem); return; }
   const mat = t.closest('[data-open-material]');
@@ -101,11 +105,31 @@ async function boot() {
   }
   renderRoute(true);
   if (!getState()) view().innerHTML = '<div class="empty">데이터가 없습니다</div>';
+  renderWho();
+
+  // 딥링크: ?gem=<id> 또는 #/store?gem=<id>
+  const gp = new URLSearchParams(location.search).get('gem') || new URLSearchParams(location.hash.split('?')[1] || '').get('gem');
+  if (gp) {
+    if (!location.hash.startsWith('#/store')) location.hash = '#/store';
+    setTimeout(() => gems.openGem(gp), 160);
+  }
+
   // 첫 방문 안내
   if (!localStorage.getItem('deu.km.hub.seen')) {
     localStorage.setItem('deu.km.hub.seen', '1');
     setTimeout(() => toast('처음 오셨네요. 오른쪽 위 사람 아이콘에서 이름을 설정하면 내 예약을 볼 수 있습니다'), 700);
   }
 }
+
+function renderWho() {
+  const el = document.getElementById('whoBtn');
+  if (!el) return;
+  const u = getUser();
+  if (!u) { el.hidden = true; el.textContent = ''; return; }
+  el.hidden = false;
+  el.textContent = (u.name || u.email || '').replace(/\s/g, '').slice(0, 1) || '?'.slice(0, 1);
+  el.title = u.name ? u.name + ' (' + u.email + ')' : u.email;
+}
+window.addEventListener('deu:auth', renderWho);
 
 boot();

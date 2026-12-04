@@ -1,15 +1,19 @@
 import { esc, icon, fmtDate, fmtRel, aiBadge, roleBadge, catIcon, initials } from './ui.js';
 
 export function gemCard(g) {
-  return '<button class="gem-card" data-open-gem="' + esc(g.id) + '">' +
+  return '<article class="gem-card" data-open-gem="' + esc(g.id) + '">' +
     (g.official ? '<span class="official-ribbon">공식</span>' : '') +
     '<div class="gem-top"><span class="gem-ico" aria-hidden="true">' + catIcon(g.category) + '</span>' +
     '<div class="meta"><h3>' + esc(g.title) + '</h3></div></div>' +
     '<p>' + esc(g.tagline || g.usage || '') + '</p>' +
-    '<div class="gem-tags"><span class="badge gray">' + esc(g.category) + '</span>' + aiBadge(g.aiStage) + '</div>' +
+    '<div class="gem-tags"><span class="badge gray">' + esc(g.category) + '</span>' + aiBadge(g.aiStage) +
+    (g.demo ? '<span class="badge gray" title="1단계 시연용 예시 데이터입니다">예시</span>' : '') + '</div>' +
     '<div class="gem-foot"><span class="who">' + esc(g.author) + '</span>' +
-    '<span class="like">' + icon('heart') + esc(g.likes || 0) + '</span></div>' +
-    '</button>';
+    '<span class="like">' + icon('heart') + esc(g.likes || 0) + '</span>' +
+    '<span class="runs" title="Gem 실행수">' + icon('play') + esc(g.runs || 0) + '</span>' +
+    '<button type="button" class="gem-qr" data-qr-gem="' + esc(g.id) + '" aria-label="' + esc(g.title) + ' QR로 공유">' + icon('qr') + '</button>' +
+    '</div>' +
+    '</article>';
 }
 
 export function rankRow(g, i) {
@@ -47,6 +51,24 @@ export function clubCard(c) {
     '<div style="display:flex;gap:8px;margin-top:4px">' +
     (c.recruiting ? '<button class="btn sm primary" data-apply-club="' + esc(c.id) + '">신청하기</button>' : '<button class="btn sm" disabled>모집 마감</button>') +
     '</div></article>';
+}
+
+/* 학사 정보 탭의 안내 항목 */
+export function noticeRow(n) {
+  const kinds = { '공지': '📣', '학사일정': '🗓️', '강의계획서': '📄', '시간표': '🕘' };
+  const ico = kinds[n.kind] || '📌';
+  const inner =
+    '<span class="mat-ico" aria-hidden="true">' + ico + '</span>' +
+    '<span class="mat-main"><strong>' + esc(n.title) + '</strong><p>' + esc(n.body || '') + '</p>' +
+    '<span class="post-meta"><span class="badge line">' + esc(n.kind || '안내') + '</span>' +
+    (n.demo ? '<span class="badge gray">예시</span>' : '') +
+    (n.source ? '<span>' + esc(n.source) + '</span>' : '') +
+    (n.updatedAt ? '<span>·</span><span>' + esc(String(n.updatedAt).slice(0, 10)) + '</span>' : '') +
+    '</span></span>' +
+    (n.url ? '<span class="mat-side"><span class="badge line">바로가기</span></span>' : '');
+  return n.url
+    ? '<a class="mat" href="' + esc(n.url) + '" target="_blank" rel="noopener noreferrer">' + inner + '</a>'
+    : '<div class="mat">' + inner + '</div>';
 }
 
 export function statusBadge(status) {

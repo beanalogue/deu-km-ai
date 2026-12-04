@@ -534,6 +534,61 @@ table.aias tr:hover td{background:#fbfaf7}
   .gl-body{padding:13px 14px 14px}
 }
 
+/* ---------- 2단계: 실행수 · QR 공유 · 예시 표시 · 학사 정보 · 학교 계정 ---------- */
+.who{width:30px;height:30px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-size:12.5px;font-weight:700;display:grid;place-items:center;border:1px solid #cfe3da}
+.gem-card{cursor:pointer}
+.gem-card .who{flex:1}
+.gem-card .runs{display:inline-flex;align-items:center;gap:2px;color:var(--muted)}
+.gem-card .runs svg{width:10px;height:10px}
+.gem-qr{margin-left:4px;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:var(--muted);background:#f4f1ea;border:1px solid transparent;transition:.14s;flex:none}
+.gem-qr:hover{background:var(--brand-soft);color:var(--brand);border-color:#cfe3da}
+.gem-qr svg{width:15px;height:15px}
+
+.qr-wrap{display:flex;flex-direction:column;align-items:center;gap:9px;padding:4px 0 14px}
+.qr-box{display:grid;place-items:center;padding:10px;background:#fff;border:1px solid var(--line);border-radius:14px;min-height:120px;min-width:120px}
+.qr-box img,.qr-box canvas{display:block}
+.qr-cap{margin:0;font-size:12px;color:var(--muted);text-align:center;line-height:1.5}
+
+a.mat{color:inherit;text-decoration:none}
+.link-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.link-card{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line-soft);border-radius:14px;background:#fff;transition:.15s;color:inherit}
+.link-card:hover{border-color:#d3ccbd;box-shadow:var(--shadow);transform:translateY(-1px)}
+.link-card strong{font-size:13.8px;letter-spacing:-.02em}
+.link-card>span:last-child{font-size:12px;color:var(--muted)}
+.link-card .badge{align-self:flex-start}
+
+.steps{display:grid;gap:8px}
+.step{display:grid;grid-template-columns:46px 1fr;gap:10px;padding:12px 14px;border:1px solid var(--line-soft);border-radius:12px;background:#fff}
+.step b{font-size:11.5px;color:var(--muted)}
+.step p{margin:0;font-size:12.6px;line-height:1.62;color:var(--ink-2)}
+.step.done b{color:var(--brand)}
+.step.now{border-color:#e2d3b3;background:#fdfaf2}
+.step.next{background:#fbfaf7}
+.step code{font-size:11.5px;background:#f2efe8;padding:1px 4px;border-radius:4px}
+
+.auth-box{border:1px solid var(--line-soft);border-radius:14px;padding:14px;background:#fff}
+.auth-box.on{border-color:#cfe3da;background:var(--brand-tint)}
+.auth-top{display:flex;align-items:center;gap:10px}
+.auth-pic{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#e9e5db;display:grid;place-items:center;color:var(--muted);font-weight:700;flex:none}
+.auth-pic svg{width:17px;height:17px}
+.auth-main{min-width:0;flex:1}
+.auth-main strong{display:block;font-size:13.6px}
+.auth-main span{font-size:12px;color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis}
+.auth-lead{margin:0;font-size:12.6px;color:var(--ink-2);line-height:1.62}
+.auth-how{margin-top:10px}
+.auth-how summary{cursor:pointer;font-size:12.3px;color:var(--brand);font-weight:600;list-style:none;display:flex;align-items:center;gap:4px}
+.auth-how summary::-webkit-details-marker{display:none}
+.auth-how summary svg{width:13px;height:13px}
+.how-list{margin:8px 0 6px;padding-left:18px;font-size:12.2px;color:var(--ink-2);line-height:1.75}
+.how-list code{font-size:11.5px;background:#f2efe8;padding:1px 4px;border-radius:4px}
+.gsi-wrap{margin-top:10px}
+
+.gl-share{cursor:pointer;margin-left:auto;margin-right:6px}
+.gl-foot .gl-like{margin-left:0}
+@media(max-width:700px){
+  .gem-card .runs{display:none}
+}
+
 </style>
 </head>
 <body>
@@ -549,6 +604,7 @@ table.aias tr:hover td{background:#fbfaf7}
       </span>
     </a>
     <div class="top-actions">
+      <button class="who" id="whoBtn" aria-label="로그인한 학교 계정" hidden></button>
       <button class="icon-btn" id="searchBtn" aria-label="검색">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
       </button>
@@ -587,7 +643,7 @@ table.aias tr:hover td{background:#fbfaf7}
       </div>
     </div>
     <p class="foot-note">
-      1단계 프로토타입입니다. 일부 항목은 시연을 위한 예시이며,<br />
+      2단계 운영 중입니다. <span class="badge gray">예시</span> 표시는 시연용 데이터이며,<br />
       AI 활용·시험 윤리 안내는 교육혁신원 AX교육센터 자료를 따릅니다.
     </p>
   </div>
@@ -605,13 +661,36 @@ table.aias tr:hover td{background:#fbfaf7}
 <div id="toastRoot" class="toast-root" aria-live="polite"></div>
 
 <script>
+var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this.parsedData=[];for(var b=[],d=0,e=this.data.length;e>d;d++){var f=this.data.charCodeAt(d);f>65536?(b[0]=240|(1835008&f)>>>18,b[1]=128|(258048&f)>>>12,b[2]=128|(4032&f)>>>6,b[3]=128|63&f):f>2048?(b[0]=224|(61440&f)>>>12,b[1]=128|(4032&f)>>>6,b[2]=128|63&f):f>128?(b[0]=192|(1984&f)>>>6,b[1]=128|63&f):b[0]=f,this.parsedData=this.parsedData.concat(b)}this.parsedData.length!=this.data.length&&(this.parsedData.unshift(191),this.parsedData.unshift(187),this.parsedData.unshift(239))}function b(a,b){this.typeNumber=a,this.errorCorrectLevel=b,this.modules=null,this.moduleCount=0,this.dataCache=null,this.dataList=[]}function i(a,b){if(void 0==a.length)throw new Error(a.length+"/"+b);for(var c=0;c<a.length&&0==a[c];)c++;this.num=new Array(a.length-c+b);for(var d=0;d<a.length-c;d++)this.num[d]=a[d+c]}function j(a,b){this.totalCount=a,this.dataCount=b}function k(){this.buffer=[],this.length=0}function m(){return"undefined"!=typeof CanvasRenderingContext2D}function n(){var a=!1,b=navigator.userAgent;return/android/i.test(b)&&(a=!0,aMat=b.toString().match(/android ([0-9]\.[0-9])/i),aMat&&aMat[1]&&(a=parseFloat(aMat[1]))),a}function r(a,b){for(var c=1,e=s(a),f=0,g=l.length;g>=f;f++){var h=0;switch(b){case d.L:h=l[f][0];break;case d.M:h=l[f][1];break;case d.Q:h=l[f][2];break;case d.H:h=l[f][3]}if(h>=e)break;c++}if(c>l.length)throw new Error("Too long data");return c}function s(a){var b=encodeURI(a).toString().replace(/\%[0-9a-fA-F]{2}/g,"a");return b.length+(b.length!=a?3:0)}a.prototype={getLength:function(){return this.parsedData.length},write:function(a){for(var b=0,c=this.parsedData.length;c>b;b++)a.put(this.parsedData[b],8)}},b.prototype={addData:function(b){var c=new a(b);this.dataList.push(c),this.dataCache=null},isDark:function(a,b){if(0>a||this.moduleCount<=a||0>b||this.moduleCount<=b)throw new Error(a+","+b);return this.modules[a][b]},getModuleCount:function(){return this.moduleCount},make:function(){this.makeImpl(!1,this.getBestMaskPattern())},makeImpl:function(a,c){this.moduleCount=4*this.typeNumber+17,this.modules=new Array(this.moduleCount);for(var d=0;d<this.moduleCount;d++){this.modules[d]=new Array(this.moduleCount);for(var e=0;e<this.moduleCount;e++)this.modules[d][e]=null}this.setupPositionProbePattern(0,0),this.setupPositionProbePattern(this.moduleCount-7,0),this.setupPositionProbePattern(0,this.moduleCount-7),this.setupPositionAdjustPattern(),this.setupTimingPattern(),this.setupTypeInfo(a,c),this.typeNumber>=7&&this.setupTypeNumber(a),null==this.dataCache&&(this.dataCache=b.createData(this.typeNumber,this.errorCorrectLevel,this.dataList)),this.mapData(this.dataCache,c)},setupPositionProbePattern:function(a,b){for(var c=-1;7>=c;c++)if(!(-1>=a+c||this.moduleCount<=a+c))for(var d=-1;7>=d;d++)-1>=b+d||this.moduleCount<=b+d||(this.modules[a+c][b+d]=c>=0&&6>=c&&(0==d||6==d)||d>=0&&6>=d&&(0==c||6==c)||c>=2&&4>=c&&d>=2&&4>=d?!0:!1)},getBestMaskPattern:function(){for(var a=0,b=0,c=0;8>c;c++){this.makeImpl(!0,c);var d=f.getLostPoint(this);(0==c||a>d)&&(a=d,b=c)}return b},createMovieClip:function(a,b,c){var d=a.createEmptyMovieClip(b,c),e=1;this.make();for(var f=0;f<this.modules.length;f++)for(var g=f*e,h=0;h<this.modules[f].length;h++){var i=h*e,j=this.modules[f][h];j&&(d.beginFill(0,100),d.moveTo(i,g),d.lineTo(i+e,g),d.lineTo(i+e,g+e),d.lineTo(i,g+e),d.endFill())}return d},setupTimingPattern:function(){for(var a=8;a<this.moduleCount-8;a++)null==this.modules[a][6]&&(this.modules[a][6]=0==a%2);for(var b=8;b<this.moduleCount-8;b++)null==this.modules[6][b]&&(this.modules[6][b]=0==b%2)},setupPositionAdjustPattern:function(){for(var a=f.getPatternPosition(this.typeNumber),b=0;b<a.length;b++)for(var c=0;c<a.length;c++){var d=a[b],e=a[c];if(null==this.modules[d][e])for(var g=-2;2>=g;g++)for(var h=-2;2>=h;h++)this.modules[d+g][e+h]=-2==g||2==g||-2==h||2==h||0==g&&0==h?!0:!1}},setupTypeNumber:function(a){for(var b=f.getBCHTypeNumber(this.typeNumber),c=0;18>c;c++){var d=!a&&1==(1&b>>c);this.modules[Math.floor(c/3)][c%3+this.moduleCount-8-3]=d}for(var c=0;18>c;c++){var d=!a&&1==(1&b>>c);this.modules[c%3+this.moduleCount-8-3][Math.floor(c/3)]=d}},setupTypeInfo:function(a,b){for(var c=this.errorCorrectLevel<<3|b,d=f.getBCHTypeInfo(c),e=0;15>e;e++){var g=!a&&1==(1&d>>e);6>e?this.modules[e][8]=g:8>e?this.modules[e+1][8]=g:this.modules[this.moduleCount-15+e][8]=g}for(var e=0;15>e;e++){var g=!a&&1==(1&d>>e);8>e?this.modules[8][this.moduleCount-e-1]=g:9>e?this.modules[8][15-e-1+1]=g:this.modules[8][15-e-1]=g}this.modules[this.moduleCount-8][8]=!a},mapData:function(a,b){for(var c=-1,d=this.moduleCount-1,e=7,g=0,h=this.moduleCount-1;h>0;h-=2)for(6==h&&h--;;){for(var i=0;2>i;i++)if(null==this.modules[d][h-i]){var j=!1;g<a.length&&(j=1==(1&a[g]>>>e));var k=f.getMask(b,d,h-i);k&&(j=!j),this.modules[d][h-i]=j,e--,-1==e&&(g++,e=7)}if(d+=c,0>d||this.moduleCount<=d){d-=c,c=-c;break}}}},b.PAD0=236,b.PAD1=17,b.createData=function(a,c,d){for(var e=j.getRSBlocks(a,c),g=new k,h=0;h<d.length;h++){var i=d[h];g.put(i.mode,4),g.put(i.getLength(),f.getLengthInBits(i.mode,a)),i.write(g)}for(var l=0,h=0;h<e.length;h++)l+=e[h].dataCount;if(g.getLengthInBits()>8*l)throw new Error("code length overflow. ("+g.getLengthInBits()+">"+8*l+")");for(g.getLengthInBits()+4<=8*l&&g.put(0,4);0!=g.getLengthInBits()%8;)g.putBit(!1);for(;;){if(g.getLengthInBits()>=8*l)break;if(g.put(b.PAD0,8),g.getLengthInBits()>=8*l)break;g.put(b.PAD1,8)}return b.createBytes(g,e)},b.createBytes=function(a,b){for(var c=0,d=0,e=0,g=new Array(b.length),h=new Array(b.length),j=0;j<b.length;j++){var k=b[j].dataCount,l=b[j].totalCount-k;d=Math.max(d,k),e=Math.max(e,l),g[j]=new Array(k);for(var m=0;m<g[j].length;m++)g[j][m]=255&a.buffer[m+c];c+=k;var n=f.getErrorCorrectPolynomial(l),o=new i(g[j],n.getLength()-1),p=o.mod(n);h[j]=new Array(n.getLength()-1);for(var m=0;m<h[j].length;m++){var q=m+p.getLength()-h[j].length;h[j][m]=q>=0?p.get(q):0}}for(var r=0,m=0;m<b.length;m++)r+=b[m].totalCount;for(var s=new Array(r),t=0,m=0;d>m;m++)for(var j=0;j<b.length;j++)m<g[j].length&&(s[t++]=g[j][m]);for(var m=0;e>m;m++)for(var j=0;j<b.length;j++)m<h[j].length&&(s[t++]=h[j][m]);return s};for(var c={MODE_NUMBER:1,MODE_ALPHA_NUM:2,MODE_8BIT_BYTE:4,MODE_KANJI:8},d={L:1,M:0,Q:3,H:2},e={PATTERN000:0,PATTERN001:1,PATTERN010:2,PATTERN011:3,PATTERN100:4,PATTERN101:5,PATTERN110:6,PATTERN111:7},f={PATTERN_POSITION_TABLE:[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],G15:1335,G18:7973,G15_MASK:21522,getBCHTypeInfo:function(a){for(var b=a<<10;f.getBCHDigit(b)-f.getBCHDigit(f.G15)>=0;)b^=f.G15<<f.getBCHDigit(b)-f.getBCHDigit(f.G15);return(a<<10|b)^f.G15_MASK},getBCHTypeNumber:function(a){for(var b=a<<12;f.getBCHDigit(b)-f.getBCHDigit(f.G18)>=0;)b^=f.G18<<f.getBCHDigit(b)-f.getBCHDigit(f.G18);return a<<12|b},getBCHDigit:function(a){for(var b=0;0!=a;)b++,a>>>=1;return b},getPatternPosition:function(a){return f.PATTERN_POSITION_TABLE[a-1]},getMask:function(a,b,c){switch(a){case e.PATTERN000:return 0==(b+c)%2;case e.PATTERN001:return 0==b%2;case e.PATTERN010:return 0==c%3;case e.PATTERN011:return 0==(b+c)%3;case e.PATTERN100:return 0==(Math.floor(b/2)+Math.floor(c/3))%2;case e.PATTERN101:return 0==b*c%2+b*c%3;case e.PATTERN110:return 0==(b*c%2+b*c%3)%2;case e.PATTERN111:return 0==(b*c%3+(b+c)%2)%2;default:throw new Error("bad maskPattern:"+a)}},getErrorCorrectPolynomial:function(a){for(var b=new i([1],0),c=0;a>c;c++)b=b.multiply(new i([1,g.gexp(c)],0));return b},getLengthInBits:function(a,b){if(b>=1&&10>b)switch(a){case c.MODE_NUMBER:return 10;case c.MODE_ALPHA_NUM:return 9;case c.MODE_8BIT_BYTE:return 8;case c.MODE_KANJI:return 8;default:throw new Error("mode:"+a)}else if(27>b)switch(a){case c.MODE_NUMBER:return 12;case c.MODE_ALPHA_NUM:return 11;case c.MODE_8BIT_BYTE:return 16;case c.MODE_KANJI:return 10;default:throw new Error("mode:"+a)}else{if(!(41>b))throw new Error("type:"+b);switch(a){case c.MODE_NUMBER:return 14;case c.MODE_ALPHA_NUM:return 13;case c.MODE_8BIT_BYTE:return 16;case c.MODE_KANJI:return 12;default:throw new Error("mode:"+a)}}},getLostPoint:function(a){for(var b=a.getModuleCount(),c=0,d=0;b>d;d++)for(var e=0;b>e;e++){for(var f=0,g=a.isDark(d,e),h=-1;1>=h;h++)if(!(0>d+h||d+h>=b))for(var i=-1;1>=i;i++)0>e+i||e+i>=b||(0!=h||0!=i)&&g==a.isDark(d+h,e+i)&&f++;f>5&&(c+=3+f-5)}for(var d=0;b-1>d;d++)for(var e=0;b-1>e;e++){var j=0;a.isDark(d,e)&&j++,a.isDark(d+1,e)&&j++,a.isDark(d,e+1)&&j++,a.isDark(d+1,e+1)&&j++,(0==j||4==j)&&(c+=3)}for(var d=0;b>d;d++)for(var e=0;b-6>e;e++)a.isDark(d,e)&&!a.isDark(d,e+1)&&a.isDark(d,e+2)&&a.isDark(d,e+3)&&a.isDark(d,e+4)&&!a.isDark(d,e+5)&&a.isDark(d,e+6)&&(c+=40);for(var e=0;b>e;e++)for(var d=0;b-6>d;d++)a.isDark(d,e)&&!a.isDark(d+1,e)&&a.isDark(d+2,e)&&a.isDark(d+3,e)&&a.isDark(d+4,e)&&!a.isDark(d+5,e)&&a.isDark(d+6,e)&&(c+=40);for(var k=0,e=0;b>e;e++)for(var d=0;b>d;d++)a.isDark(d,e)&&k++;var l=Math.abs(100*k/b/b-50)/5;return c+=10*l}},g={glog:function(a){if(1>a)throw new Error("glog("+a+")");return g.LOG_TABLE[a]},gexp:function(a){for(;0>a;)a+=255;for(;a>=256;)a-=255;return g.EXP_TABLE[a]},EXP_TABLE:new Array(256),LOG_TABLE:new Array(256)},h=0;8>h;h++)g.EXP_TABLE[h]=1<<h;for(var h=8;256>h;h++)g.EXP_TABLE[h]=g.EXP_TABLE[h-4]^g.EXP_TABLE[h-5]^g.EXP_TABLE[h-6]^g.EXP_TABLE[h-8];for(var h=0;255>h;h++)g.LOG_TABLE[g.EXP_TABLE[h]]=h;i.prototype={get:function(a){return this.num[a]},getLength:function(){return this.num.length},multiply:function(a){for(var b=new Array(this.getLength()+a.getLength()-1),c=0;c<this.getLength();c++)for(var d=0;d<a.getLength();d++)b[c+d]^=g.gexp(g.glog(this.get(c))+g.glog(a.get(d)));return new i(b,0)},mod:function(a){if(this.getLength()-a.getLength()<0)return this;for(var b=g.glog(this.get(0))-g.glog(a.get(0)),c=new Array(this.getLength()),d=0;d<this.getLength();d++)c[d]=this.get(d);for(var d=0;d<a.getLength();d++)c[d]^=g.gexp(g.glog(a.get(d))+b);return new i(c,0).mod(a)}},j.RS_BLOCK_TABLE=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],j.getRSBlocks=function(a,b){var c=j.getRsBlockTable(a,b);if(void 0==c)throw new Error("bad rs block @ typeNumber:"+a+"/errorCorrectLevel:"+b);for(var d=c.length/3,e=[],f=0;d>f;f++)for(var g=c[3*f+0],h=c[3*f+1],i=c[3*f+2],k=0;g>k;k++)e.push(new j(h,i));return e},j.getRsBlockTable=function(a,b){switch(b){case d.L:return j.RS_BLOCK_TABLE[4*(a-1)+0];case d.M:return j.RS_BLOCK_TABLE[4*(a-1)+1];case d.Q:return j.RS_BLOCK_TABLE[4*(a-1)+2];case d.H:return j.RS_BLOCK_TABLE[4*(a-1)+3];default:return void 0}},k.prototype={get:function(a){var b=Math.floor(a/8);return 1==(1&this.buffer[b]>>>7-a%8)},put:function(a,b){for(var c=0;b>c;c++)this.putBit(1==(1&a>>>b-c-1))},getLengthInBits:function(){return this.length},putBit:function(a){var b=Math.floor(this.length/8);this.buffer.length<=b&&this.buffer.push(0),a&&(this.buffer[b]|=128>>>this.length%8),this.length++}};var l=[[17,14,11,7],[32,26,20,14],[53,42,32,24],[78,62,46,34],[106,84,60,44],[134,106,74,58],[154,122,86,64],[192,152,108,84],[230,180,130,98],[271,213,151,119],[321,251,177,137],[367,287,203,155],[425,331,241,177],[458,362,258,194],[520,412,292,220],[586,450,322,250],[644,504,364,280],[718,560,394,310],[792,624,442,338],[858,666,482,382],[929,711,509,403],[1003,779,565,439],[1091,857,611,461],[1171,911,661,511],[1273,997,715,535],[1367,1059,751,593],[1465,1125,805,625],[1528,1190,868,658],[1628,1264,908,698],[1732,1370,982,742],[1840,1452,1030,790],[1952,1538,1112,842],[2068,1628,1168,898],[2188,1722,1228,958],[2303,1809,1283,983],[2431,1911,1351,1051],[2563,1989,1423,1093],[2699,2099,1499,1139],[2809,2213,1579,1219],[2953,2331,1663,1273]],o=function(){var a=function(a,b){this._el=a,this._htOption=b};return a.prototype.draw=function(a){function g(a,b){var c=document.createElementNS("http://www.w3.org/2000/svg",a);for(var d in b)b.hasOwnProperty(d)&&c.setAttribute(d,b[d]);return c}var b=this._htOption,c=this._el,d=a.getModuleCount();Math.floor(b.width/d),Math.floor(b.height/d),this.clear();var h=g("svg",{viewBox:"0 0 "+String(d)+" "+String(d),width:"100%",height:"100%",fill:b.colorLight});h.setAttributeNS("http://www.w3.org/2000/xmlns/","xmlns:xlink","http://www.w3.org/1999/xlink"),c.appendChild(h),h.appendChild(g("rect",{fill:b.colorDark,width:"1",height:"1",id:"template"}));for(var i=0;d>i;i++)for(var j=0;d>j;j++)if(a.isDark(i,j)){var k=g("use",{x:String(i),y:String(j)});k.setAttributeNS("http://www.w3.org/1999/xlink","href","#template"),h.appendChild(k)}},a.prototype.clear=function(){for(;this._el.hasChildNodes();)this._el.removeChild(this._el.lastChild)},a}(),p="svg"===document.documentElement.tagName.toLowerCase(),q=p?o:m()?function(){function a(){this._elImage.src=this._elCanvas.toDataURL("image/png"),this._elImage.style.display="block",this._elCanvas.style.display="none"}function d(a,b){var c=this;if(c._fFail=b,c._fSuccess=a,null===c._bSupportDataURI){var d=document.createElement("img"),e=function(){c._bSupportDataURI=!1,c._fFail&&_fFail.call(c)},f=function(){c._bSupportDataURI=!0,c._fSuccess&&c._fSuccess.call(c)};return d.onabort=e,d.onerror=e,d.onload=f,d.src="data:image/gif;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg==",void 0}c._bSupportDataURI===!0&&c._fSuccess?c._fSuccess.call(c):c._bSupportDataURI===!1&&c._fFail&&c._fFail.call(c)}if(this._android&&this._android<=2.1){var b=1/window.devicePixelRatio,c=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(a,d,e,f,g,h,i,j){if("nodeName"in a&&/img/i.test(a.nodeName))for(var l=arguments.length-1;l>=1;l--)arguments[l]=arguments[l]*b;else"undefined"==typeof j&&(arguments[1]*=b,arguments[2]*=b,arguments[3]*=b,arguments[4]*=b);c.apply(this,arguments)}}var e=function(a,b){this._bIsPainted=!1,this._android=n(),this._htOption=b,this._elCanvas=document.createElement("canvas"),this._elCanvas.width=b.width,this._elCanvas.height=b.height,a.appendChild(this._elCanvas),this._el=a,this._oContext=this._elCanvas.getContext("2d"),this._bIsPainted=!1,this._elImage=document.createElement("img"),this._elImage.style.display="none",this._el.appendChild(this._elImage),this._bSupportDataURI=null};return e.prototype.draw=function(a){var b=this._elImage,c=this._oContext,d=this._htOption,e=a.getModuleCount(),f=d.width/e,g=d.height/e,h=Math.round(f),i=Math.round(g);b.style.display="none",this.clear();for(var j=0;e>j;j++)for(var k=0;e>k;k++){var l=a.isDark(j,k),m=k*f,n=j*g;c.strokeStyle=l?d.colorDark:d.colorLight,c.lineWidth=1,c.fillStyle=l?d.colorDark:d.colorLight,c.fillRect(m,n,f,g),c.strokeRect(Math.floor(m)+.5,Math.floor(n)+.5,h,i),c.strokeRect(Math.ceil(m)-.5,Math.ceil(n)-.5,h,i)}this._bIsPainted=!0},e.prototype.makeImage=function(){this._bIsPainted&&d.call(this,a)},e.prototype.isPainted=function(){return this._bIsPainted},e.prototype.clear=function(){this._oContext.clearRect(0,0,this._elCanvas.width,this._elCanvas.height),this._bIsPainted=!1},e.prototype.round=function(a){return a?Math.floor(1e3*a)/1e3:a},e}():function(){var a=function(a,b){this._el=a,this._htOption=b};return a.prototype.draw=function(a){for(var b=this._htOption,c=this._el,d=a.getModuleCount(),e=Math.floor(b.width/d),f=Math.floor(b.height/d),g=['<table style="border:0;border-collapse:collapse;">'],h=0;d>h;h++){g.push("<tr>");for(var i=0;d>i;i++)g.push('<td style="border:0;border-collapse:collapse;padding:0;margin:0;width:'+e+"px;height:"+f+"px;background-color:"+(a.isDark(h,i)?b.colorDark:b.colorLight)+';"></td>');g.push("</tr>")}g.push("</table>"),c.innerHTML=g.join("");var j=c.childNodes[0],k=(b.width-j.offsetWidth)/2,l=(b.height-j.offsetHeight)/2;k>0&&l>0&&(j.style.margin=l+"px "+k+"px")},a.prototype.clear=function(){this._el.innerHTML=""},a}();QRCode=function(a,b){if(this._htOption={width:256,height:256,typeNumber:4,colorDark:"#000000",colorLight:"#ffffff",correctLevel:d.H},"string"==typeof b&&(b={text:b}),b)for(var c in b)this._htOption[c]=b[c];"string"==typeof a&&(a=document.getElementById(a)),this._android=n(),this._el=a,this._oQRCode=null,this._oDrawing=new q(this._el,this._htOption),this._htOption.text&&this.makeCode(this._htOption.text)},QRCode.prototype.makeCode=function(a){this._oQRCode=new b(r(a,this._htOption.correctLevel),this._htOption.correctLevel),this._oQRCode.addData(a),this._oQRCode.make(),this._el.title=a,this._oDrawing.draw(this._oQRCode),this.makeImage()},QRCode.prototype.makeImage=function(){"function"==typeof this._oDrawing.makeImage&&(!this._android||this._android>=3)&&this._oDrawing.makeImage()},QRCode.prototype.clear=function(){this._oDrawing.clear()},QRCode.CorrectLevel=d}();
+</script>
+<script>
 const __mods = {};
 __mods['config'] = (function(){
 // 배포 후 Apps Script 웹앱 URL을 넣습니다. 비어 있으면 브라우저 저장(체험 모드)으로 동작합니다.
 const API_URL = 'https://script.google.com/macros/s/AKfycbwY8b4wsyv2ZX1Pvg5I1kPeIPrXSMKCpbm10ABiRwrZfJUqhZXVNgumT_SWoolj2GA_YQ/exec';
+
+// 조교 모드 체험용 PIN(실데이터 모드에서는 Apps Script의 ADMIN_PIN이 기준입니다).
 const DEMO_ADMIN_PIN = '3305';
 
-return {API_URL, DEMO_ADMIN_PIN};
+/* ── 학교 계정 로그인(2단계) ─────────────────────────────────────────────
+   Google Cloud에서 OAuth 클라이언트 ID(웹 애플리케이션)를 만들고 아래에 넣으면
+   상단 '내 정보'에서 @g.deu.ac.kr 계정으로 로그인할 수 있습니다.
+   비어 있으면 로그인 버튼은 '준비 중'으로 표시되고, 앱은 지금처럼
+   기기 토큰(브라우저 저장) 방식으로 그대로 동작합니다.
+
+   클라이언트 ID를 만들 때 넣을 값
+     승인된 JavaScript 원본: https://beanalogue.github.io
+     승인된 리디렉션 URI:    https://beanalogue.github.io/deu-km-ai/
+   자세한 절차는 docs/운영가이드.md 「학교 계정 로그인 켜기」를 보세요. */
+const GOOGLE_CLIENT_ID = '';
+
+// 로그인 허용 도메인 (이 목록에 없는 계정은 '외부 계정'으로 표시됩니다)
+const ALLOWED_DOMAINS = ['g.deu.ac.kr', 'deu.ac.kr'];
+
+// QR·공유 링크에 쓰는 공개 주소(로컬에서 열어도 QR은 이 주소를 가리킵니다)
+const SITE_URL = 'https://beanalogue.github.io/deu-km-ai/';
+
+return {API_URL, DEMO_ADMIN_PIN, GOOGLE_CLIENT_ID, ALLOWED_DOMAINS, SITE_URL};
 })();
 __mods['seed'] = (function(){
 /* 시드 데이터 — 1단계 프로토타입 초기값.
@@ -652,6 +731,7 @@ const SEED = {
       link: 'https://gemini.google.com/gem/e1ead7ac8cfc',
       likes: 24,
       createdAt: '2026-11-25T09:10:00+09:00',
+      runs: 31,
       tags: ['학칙', '규정', '공식'],
       usage: 'Gem 카드의 \'Gemini Gem 바로 실행\'을 누르면 @g.deu.ac.kr 계정의 공식 Gem이 열립니다. 질문 예: "12주차 이후 휴학하면 등록금 반환은 어떻게 되나요?"',
       questions: [
@@ -689,6 +769,7 @@ const SEED = {
       link: '',
       likes: 19,
       createdAt: '2026-11-26T14:20:00+09:00',
+      runs: 18,
       tags: ['요약', '본과', '시험'],
       usage: '과목과 강의자료(PDF 내용·필기)를 함께 붙여 넣습니다. 자료가 길면 단원별로 나눠 넣는 편이 정확합니다.',
       questions: [
@@ -726,6 +807,7 @@ const SEED = {
       link: '',
       likes: 16,
       createdAt: '2026-11-26T14:35:00+09:00',
+      runs: 12,
       tags: ['논문', '연구', '번역'],
       usage: '초록이나 전문을 붙여 넣습니다. 수치가 중요하면 표까지 함께 넣으세요.',
       questions: [
@@ -763,6 +845,7 @@ const SEED = {
       link: '',
       likes: 15,
       createdAt: '2026-11-28T10:05:00+09:00',
+      runs: 9,
       tags: ['퀴즈', '기말', '반복학습'],
       usage: '범위를 좁게 넣을수록 좋습니다. 틀린 문항만 다시 요청하면 오답 노트가 됩니다.',
       questions: [
@@ -800,6 +883,7 @@ const SEED = {
       link: '',
       likes: 13,
       createdAt: '2026-11-27T16:40:00+09:00',
+      runs: 7,
       tags: ['CPX', '국시', '실습'],
       usage: '증례와 학년을 넣고 대화를 시작합니다. 끝나면 "피드백"이라고 입력하면 평가로 돌아옵니다.',
       questions: [
@@ -840,6 +924,7 @@ const SEED = {
       link: '',
       likes: 11,
       createdAt: '2026-11-27T09:30:00+09:00',
+      runs: 14,
       tags: ['시간표', '공강', '공식'],
       usage: '"월 09:00-10:30 한의학개론" 형식으로 시간표를 붙여 넣습니다. 팀 회의 시간을 잡을 때 유용합니다.',
       questions: [
@@ -875,6 +960,7 @@ const SEED = {
       link: 'https://notebooklm.google.com/',
       likes: 9,
       createdAt: '2026-11-30T11:15:00+09:00',
+      runs: 5,
       tags: ['NotebookLM', '소스', '정리'],
       usage: 'NotebookLM에 이번 단원 자료를 올린 뒤, 아래 지침을 채팅에 붙여 넣습니다.',
       questions: [
@@ -908,6 +994,7 @@ const SEED = {
       link: '',
       likes: 8,
       createdAt: '2026-12-01T08:50:00+09:00',
+      runs: 6,
       tags: ['AI 윤리', '시험', 'AIAS'],
       usage: '과제·시험 안내문을 붙여 넣으면 AIAS 단계와 허용 범위를 정리해 줍니다.',
       questions: [
@@ -1082,7 +1169,45 @@ const SEED = {
   votes: [],
 };
 
-return {CATEGORIES, AIAS, GRADES, SEED};
+/* ── 2단계: 시연용 예시 표시 ─────────────────────────────────────────
+   아래 목록에 있는 Gem은 1단계 시연용 '예시'입니다. 실제 운영 데이터로 바꾸면
+   시트 Gems 탭의 demo 칸에 FALSE를 넣어 예시 표시를 끕니다(칸이 비어 있으면 이 목록을 따릅니다). */
+const DEMO_GEM_IDS = ['gem-summerize', 'gem-paper', 'gem-quiz', 'gem-notebooklm'];
+
+/* Notices 탭이 비어 있을 때 보여 줄 기본 안내(예시). 시트에 값을 넣으면 시트가 우선합니다. */
+const NOTICES_SEED = [
+  {
+    id: 'n-1', kind: '공지', title: '한의예과·한의학과 공지사항은 학과 홈페이지에서 확인',
+    body: '장학금·수련·행사 공지는 학과 홈페이지 공지사항에 먼저 올라옵니다. 시험 기간에는 매주 확인하세요.',
+    url: 'https://www.deu.ac.kr/omc/index.do', source: '동의대 한의예과·한의학과', updatedAt: '2026-11-24', demo: true,
+  },
+  {
+    id: 'n-2', kind: '학사일정', title: '2026-2학기 기말고사 · 성적 입력 일정',
+    body: '기말고사 12/14~12/18, 성적 입력·정정 기간은 학사일정 페이지에서 확인합니다. 수업 결시·공결은 미리 학과사무실에 문의하세요.',
+    url: 'https://www.deu.ac.kr/www/index.do', source: '동의대학교 대표 홈페이지', updatedAt: '2026-12-01', demo: true,
+  },
+  {
+    id: 'n-3', kind: '강의계획서', title: '과목별 강의계획서·강의자료는 DOOR에서',
+    body: '수강 중인 과목의 강의계획서, 평가 비중, 강의자료는 DOOR(학습관리시스템) 과목 화면에서 봅니다. 허브의 Gem은 계획서 요약·일정 계산을 도와줍니다.',
+    url: 'https://door.deu.ac.kr', source: 'DOOR 학습관리시스템', updatedAt: '2026-12-01', demo: true,
+  },
+  {
+    id: 'n-4', kind: '시간표', title: '수강신청·시간표 확인 순서',
+    body: '시간표는 수강신청 확정 뒤 DOOR에서 확인합니다. 내 시간표를 붙여 넣고 공강·이동 구간을 계산하려면 앱스토어의 "시간표·공강 찾기" Gem을 쓰세요.',
+    url: 'https://door.deu.ac.kr', source: 'DOOR 학습관리시스템', updatedAt: '2026-12-01', demo: true,
+  },
+];
+
+/* 학사 정보 탭의 공식 바로가기(주소 확인 완료) */
+const INFO_LINKS = [
+  { name: '한의예과·한의학과', desc: '학과 공지·학사일정·갤러리', url: 'https://www.deu.ac.kr/omc/index.do', tag: '학과' },
+  { name: '한의과대학', desc: '대학 소개·교육목표·교수진', url: 'https://www.deu.ac.kr/www/deu-college-of-korean-medicine.do', tag: '대학' },
+  { name: 'DOOR 학습관리시스템', desc: '강의계획서·강의자료·과제', url: 'https://door.deu.ac.kr', tag: '수업' },
+  { name: '학사일정·공지', desc: '본교 대표 홈페이지', url: 'https://www.deu.ac.kr/www/index.do', tag: '학사' },
+  { name: '도서관', desc: '자료 검색·열람실', url: 'https://lib.deu.ac.kr', tag: '도서관' },
+];
+
+return {CATEGORIES, AIAS, GRADES, SEED, DEMO_GEM_IDS, NOTICES_SEED, INFO_LINKS};
 })();
 __mods['ui'] = (function(){
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -1123,6 +1248,10 @@ const P = {
   layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
   book: '<path d="M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M17 7h2v13h-2"/>',
   lock: '<rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M20 20h1M14 20h1"/>',
+  play: '<path d="M7 5l12 7-12 7z"/>',
+  share: '<circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="m8.2 10.9 7.6-3.8M8.2 13.1l7.6 3.8"/>',
+  google: '<path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.7-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2z"/><path d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.8-2.8A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.4 3-4.1 5.6-4.1z"/>',
 };
 
 function icon(name, cls = '') {
@@ -1246,15 +1375,19 @@ return {esc, attr, icon, toast, refresh, openSheet, closeSheet, copyText, fmtDat
 __mods['cards'] = (function(){
 const {esc, icon, fmtDate, fmtRel, aiBadge, roleBadge, catIcon, initials} = __mods['ui'];
 function gemCard(g) {
-  return '<button class="gem-card" data-open-gem="' + esc(g.id) + '">' +
+  return '<article class="gem-card" data-open-gem="' + esc(g.id) + '">' +
     (g.official ? '<span class="official-ribbon">공식</span>' : '') +
     '<div class="gem-top"><span class="gem-ico" aria-hidden="true">' + catIcon(g.category) + '</span>' +
     '<div class="meta"><h3>' + esc(g.title) + '</h3></div></div>' +
     '<p>' + esc(g.tagline || g.usage || '') + '</p>' +
-    '<div class="gem-tags"><span class="badge gray">' + esc(g.category) + '</span>' + aiBadge(g.aiStage) + '</div>' +
+    '<div class="gem-tags"><span class="badge gray">' + esc(g.category) + '</span>' + aiBadge(g.aiStage) +
+    (g.demo ? '<span class="badge gray" title="1단계 시연용 예시 데이터입니다">예시</span>' : '') + '</div>' +
     '<div class="gem-foot"><span class="who">' + esc(g.author) + '</span>' +
-    '<span class="like">' + icon('heart') + esc(g.likes || 0) + '</span></div>' +
-    '</button>';
+    '<span class="like">' + icon('heart') + esc(g.likes || 0) + '</span>' +
+    '<span class="runs" title="Gem 실행수">' + icon('play') + esc(g.runs || 0) + '</span>' +
+    '<button type="button" class="gem-qr" data-qr-gem="' + esc(g.id) + '" aria-label="' + esc(g.title) + ' QR로 공유">' + icon('qr') + '</button>' +
+    '</div>' +
+    '</article>';
 }
 
 function rankRow(g, i) {
@@ -1294,6 +1427,24 @@ function clubCard(c) {
     '</div></article>';
 }
 
+/* 학사 정보 탭의 안내 항목 */
+function noticeRow(n) {
+  const kinds = { '공지': '📣', '학사일정': '🗓️', '강의계획서': '📄', '시간표': '🕘' };
+  const ico = kinds[n.kind] || '📌';
+  const inner =
+    '<span class="mat-ico" aria-hidden="true">' + ico + '</span>' +
+    '<span class="mat-main"><strong>' + esc(n.title) + '</strong><p>' + esc(n.body || '') + '</p>' +
+    '<span class="post-meta"><span class="badge line">' + esc(n.kind || '안내') + '</span>' +
+    (n.demo ? '<span class="badge gray">예시</span>' : '') +
+    (n.source ? '<span>' + esc(n.source) + '</span>' : '') +
+    (n.updatedAt ? '<span>·</span><span>' + esc(String(n.updatedAt).slice(0, 10)) + '</span>' : '') +
+    '</span></span>' +
+    (n.url ? '<span class="mat-side"><span class="badge line">바로가기</span></span>' : '');
+  return n.url
+    ? '<a class="mat" href="' + esc(n.url) + '" target="_blank" rel="noopener noreferrer">' + inner + '</a>'
+    : '<div class="mat">' + inner + '</div>';
+}
+
 function statusBadge(status) {
   if (status === 'approved') return '<span class="badge green">승인</span>';
   if (status === 'rejected') return '<span class="badge red">반려</span>';
@@ -1307,10 +1458,10 @@ function reservedChip(status) {
   return '<span class="badge ochre">승인 대기</span>';
 }
 
-return {gemCard, rankRow, materialRow, postRow, clubCard, statusBadge, reservedChip};
+return {gemCard, rankRow, materialRow, postRow, clubCard, noticeRow, statusBadge, reservedChip};
 })();
 __mods['store'] = (function(){
-const {SEED} = __mods['seed'];
+const {SEED, DEMO_GEM_IDS, NOTICES_SEED} = __mods['seed'];
 const {API_URL, DEMO_ADMIN_PIN} = __mods['config'];
 const LS_STATE = 'deu.km.hub.state.v1';
 const LS_ME = 'deu.km.hub.me.v1';
@@ -1374,14 +1525,28 @@ function resetLocal() {
   writeLocal();
 }
 
-/* 서버(Apps Script)가 questions 칸을 아직 돌려주지 않는 동안, 앱에 내장한 추천 질문을 채워 넣습니다.
-   서버가 questions를 주면 그 값이 우선합니다. */
+/* 서버가 questions를 주면 그 값이 우선합니다. */
 function mergeQuestions(gems) {
   (gems || []).forEach((g) => {
     if (g.questions) return;
     const seed = SEED.gems.find((x) => x.id === g.id);
     if (seed && seed.questions) g.questions = seed.questions;
   });
+}
+
+/* demo 칸이 비어 있으면 앱 내장 목록으로 '예시'를 판단합니다. */
+function mergeDemo(gems) {
+  (gems || []).forEach((g) => {
+    if (g.demo === '' || g.demo === undefined || g.demo === null) {
+      g.demo = DEMO_GEM_IDS.indexOf(g.id) >= 0;
+    }
+  });
+}
+
+/* 공지 시트가 비어 있으면 앱 내장 안내(예시)를 씁니다. */
+function mergeNotices(notices) {
+  if (Array.isArray(notices) && notices.length) return notices;
+  return NOTICES_SEED.slice();
 }
 
 function getState() { if (!state) state = readLocal(); return state; }
@@ -1410,6 +1575,8 @@ async function load() {
       if (!state.myLikes) state.myLikes = {};
       if (!state.myVotes) state.myVotes = {};
       mergeQuestions(state.gems);
+      mergeDemo(state.gems);
+      state.notices = mergeNotices(d.notices);
       return state;
     } catch (e) {
       console.warn('API 연결 실패, 체험 모드로 전환:', e.message);
@@ -1420,6 +1587,8 @@ async function load() {
     }
   }
   state = readLocal();
+  mergeDemo(state.gems);
+  state.notices = mergeNotices(state.notices);
   return state;
 }
 
@@ -1440,6 +1609,12 @@ function localMutate(action, p) {
       if (s.myLikes[p.gemId]) { g.likes = Math.max(0, g.likes - 1); delete s.myLikes[p.gemId]; }
       else { g.likes += 1; s.myLikes[p.gemId] = true; }
       return { gem: g, liked: !!s.myLikes[p.gemId] };
+    }
+    case 'gem.run': {
+      const g = s.gems.find((x) => x.id === p.gemId);
+      if (!g) throw new Error('Gem을 찾을 수 없습니다');
+      g.runs = (g.runs || 0) + 1;
+      return { gemId: g.id, runs: g.runs };
     }
     case 'gem.create': {
       if (!p.title || !p.prompt) throw new Error('이름과 프롬프트는 필요합니다');
@@ -1534,6 +1709,27 @@ async function act(action, payload = {}) {
   }
 }
 
+/* 실행수 집계 — 전체 상태를 다시 불러오지 않고 숫자만 갱신합니다. */
+async function trackGemRun(gemId) {
+  const s = getState();
+  const g = s.gems.find((x) => x.id === gemId);
+  if (!g) return 0;
+  const before = g.runs || 0;
+  g.runs = before + 1;
+  if (mode === 'live') {
+    try {
+      const d = await call('gem.run', { gemId });
+      if (d && typeof d.runs === 'number') g.runs = d.runs;
+    } catch (e) {
+      g.runs = before;
+      console.warn('실행수 집계 실패:', e.message);
+    }
+  } else {
+    writeLocal();
+  }
+  return g.runs;
+}
+
 async function adminLogin(pin) {
   if (mode === 'live') {
     const d = await call('admin.login', { pin });
@@ -1550,14 +1746,233 @@ function publicStats() {
   const todayRes = s.reservations.filter((r) => r.date === today && r.status !== 'rejected').length;
   const weekPosts = s.posts.filter((p) => (Date.now() - new Date(p.createdAt).getTime()) < 7 * 864e5).length;
   const likes = s.gems.reduce((a, g) => a + (g.likes || 0), 0);
-  return { gems: s.gems.length, todayRes, weekPosts, likes, rooms: s.rooms.filter((r) => r.active).length };
+  const runs = s.gems.reduce((a, g) => a + (g.runs || 0), 0);
+  return { gems: s.gems.length, todayRes, weekPosts, likes, runs, rooms: s.rooms.filter((r) => r.active).length };
 }
 
-return {deviceId, getMe, setMe, getPin, setPin, isAdmin, resetLocal, getState, getMode, load, act, adminLogin, publicStats};
+return {deviceId, getMe, setMe, getPin, setPin, isAdmin, resetLocal, getState, getMode, load, act, trackGemRun, adminLogin, publicStats};
+})();
+__mods['qr'] = (function(){
+const {esc, attr, icon, toast, openSheet} = __mods['ui'];
+const {getState} = __mods['store'];
+const {SITE_URL} = __mods['config'];
+/* 딥링크: 사이트 주소에 ?gem=<id> 를 붙이면 그 Gem의 런처가 바로 열립니다. */
+function shareUrl(gemId) {
+  let base = SITE_URL;
+  if (!base) {
+    const dir = location.pathname.replace(/[^/]*$/, '');
+    base = location.origin + dir;
+  }
+  const u = new URL(base, location.href);
+  u.search = '';
+  u.hash = '';
+  u.searchParams.set('gem', gemId);
+  return u.toString();
+}
+
+function hasQrLib() {
+  return typeof window !== 'undefined' && typeof window.QRCode === 'function';
+}
+
+function makeQr(el, text) {
+  el.innerHTML = '';
+  if (!hasQrLib()) return false;
+  try {
+    new window.QRCode(el, {
+      text,
+      width: 208,
+      height: 208,
+      colorDark: '#14202a',
+      colorLight: '#ffffff',
+      correctLevel: window.QRCode.CorrectLevel.M,
+    });
+    return true;
+  } catch (e) {
+    console.warn('QR 생성 실패', e);
+    return false;
+  }
+}
+
+async function copyLink(gemId) {
+  const url = shareUrl(gemId);
+  try {
+    await navigator.clipboard.writeText(url);
+    toast('공유 링크를 복사했습니다');
+    return true;
+  } catch (e) {
+    toast('복사하지 못했습니다. 링크를 길게 눌러 복사해 주세요');
+    return false;
+  }
+}
+
+/* Gem 공유 시트 — QR · 링크 복사 · 모바일 공유 · 이미지 저장 */
+function openShare(gemId) {
+  const g = getState().gems.find((x) => x.id === gemId);
+  if (!g) return;
+  const url = shareUrl(gemId);
+
+  const body =
+    '<div class="qr-wrap">' +
+      '<div class="qr-box" id="qrBox" aria-label="QR 코드"></div>' +
+      '<p class="qr-cap">휴대폰 카메라로 스캔하면 이 Gem이 바로 열립니다.</p>' +
+    '</div>' +
+    '<div class="field"><label for="qrUrl">공유 링크 <span class="hint">딥링크 ?gem=' + esc(g.id) + '</span></label>' +
+      '<input class="input mono" id="qrUrl" value="' + attr(url) + '" readonly /></div>' +
+    '<div class="form-foot" style="gap:8px;flex-wrap:wrap">' +
+      '<button type="button" class="btn sm primary" id="qrCopy">' + icon('copy') + '링크 복사</button>' +
+      '<button type="button" class="btn sm" id="qrSave">' + icon('download') + 'QR 이미지 저장</button>' +
+      '<button type="button" class="btn sm" id="qrOpen">' + icon('external') + '이 주소로 열기</button>' +
+    '</div>' +
+    '<p class="small-note" style="margin-top:12px">QR에는 이 허브의 주소만 담깁니다. Gem 자체(학칙·규정 도우미 등)는 <b>@g.deu.ac.kr 계정</b>으로 로그인한 사람만 열 수 있습니다.</p>';
+
+  const sheet = openSheet({ title: 'QR로 공유 · ' + g.title, sub: '학생·교원에게 이 Gem을 바로 전달', body });
+
+  const box = sheet.querySelector('#qrBox');
+  const ok = makeQr(box, url);
+  if (!ok) box.innerHTML = '<p class="small-note">QR 라이브러리를 불러오지 못했습니다. 아래 링크를 복사해 공유해 주세요.</p>';
+
+  sheet.querySelector('#qrCopy').addEventListener('click', () => copyLink(gemId));
+
+  sheet.querySelector('#qrSave').addEventListener('click', () => {
+    const canvas = box.querySelector('canvas');
+    if (!canvas) return toast('QR 이미지를 만들지 못했습니다');
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = 'deu-km-ai-' + g.id + '.png';
+    a.click();
+    toast('QR 이미지를 저장했습니다');
+  });
+
+  sheet.querySelector('#qrOpen').addEventListener('click', () => {
+    window.open(url, '_blank', 'noopener');
+  });
+
+  if (navigator.share) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn sm';
+    btn.innerHTML = icon('external') + '공유하기';
+    btn.addEventListener('click', () => {
+      navigator.share({ title: g.title + ' · 동의대 한의대 AI 허브', text: g.tagline || '', url }).catch(() => {});
+    });
+    sheet.querySelector('.form-foot').appendChild(btn);
+  }
+}
+
+return {shareUrl, hasQrLib, makeQr, copyLink, openShare};
+})();
+__mods['auth'] = (function(){
+/* 학교 계정 로그인 (Google Identity Services)
+   - GOOGLE_CLIENT_ID 가 비어 있으면 '준비 중' 상태로 남고, 앱은 기기 토큰 방식으로 그대로 동작합니다.
+   - 로그인에 성공하면 이름·이메일·사진을 브라우저에 저장하고, 글·예약 작성자 이름을 자동으로 채웁니다.
+   - 역할(학생/교원/조교) 화면 구분은 표시용이며, 실제 관리 권한은 지금처럼 조교 PIN이 기준입니다. */
+const {GOOGLE_CLIENT_ID, ALLOWED_DOMAINS} = __mods['config'];
+const LS_AUTH = 'deu.km.hub.auth.v1';
+let gsiLoading = null;
+let callbackFn = null;
+
+function authConfigured() {
+  return !!GOOGLE_CLIENT_ID;
+}
+
+function domainAllowed(email) {
+  const d = String(email || '').split('@')[1] || '';
+  return ALLOWED_DOMAINS.some((x) => d === x);
+}
+
+function decodeJwt(token) {
+  try {
+    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const json = decodeURIComponent(atob(payload).split('').map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+    return JSON.parse(json);
+  } catch (e) { return null; }
+}
+
+function loadGsi() {
+  if (window.google && window.google.accounts && window.google.accounts.id) return Promise.resolve();
+  if (gsiLoading) return gsiLoading;
+  gsiLoading = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.async = true;
+    s.defer = true;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error('로그인 모듈을 불러오지 못했습니다'));
+    document.head.appendChild(s);
+  });
+  return gsiLoading;
+}
+
+function saveUser(u) {
+  try { localStorage.setItem(LS_AUTH, JSON.stringify(u)); } catch (e) { /* 저장 실패는 무시 */ }
+}
+
+function getUser() {
+  let u = null;
+  try { u = JSON.parse(localStorage.getItem(LS_AUTH) || 'null'); } catch (e) { u = null; }
+  if (!u) return null;
+  if (u.exp && Date.now() / 1000 > u.exp) return null;
+  return u;
+}
+
+function signOut() {
+  try { localStorage.removeItem(LS_AUTH); } catch (e) { /* ignore */ }
+  if (window.google && window.google.accounts && window.google.accounts.id) {
+    try { window.google.accounts.id.disableAutoSelect(); } catch (e) { /* ignore */ }
+  }
+}
+
+/* 클라이언트 ID가 있으면 GIS 초기화. 성공 시 'ready', 없으면 'unset'. */
+async function initAuth(onUser) {
+  if (!GOOGLE_CLIENT_ID) return 'unset';
+  callbackFn = onUser || null;
+  try {
+    await loadGsi();
+  } catch (e) {
+    return 'error';
+  }
+  window.google.accounts.id.initialize({
+    client_id: GOOGLE_CLIENT_ID,
+    callback: (res) => {
+      const p = decodeJwt(res.credential);
+      if (!p) return;
+      const user = {
+        email: p.email, name: p.name || '', picture: p.picture || '',
+        hd: p.hd || '', exp: p.exp, verified: domainAllowed(p.email),
+        at: new Date().toISOString(),
+      };
+      saveUser(user);
+      if (callbackFn) callbackFn(user);
+    },
+    auto_select: false,
+    cancel_on_tap_outside: true,
+  });
+  return 'ready';
+}
+
+/* 공식 로그인 버튼을 el 안에 그립니다. */
+async function renderSignInButton(el) {
+  const st = await initAuth();
+  if (st !== 'ready') return st;
+  el.innerHTML = '';
+  window.google.accounts.id.renderButton(el, {
+    theme: 'outline', size: 'large', shape: 'rect', text: 'signin_with', locale: 'ko', width: 240,
+  });
+  return 'ready';
+}
+
+function authBadge(user) {
+  if (!user) return '';
+  if (user.verified) return '<span class="badge green">학교 계정 인증</span>';
+  return '<span class="badge ochre">외부 계정</span>';
+}
+
+return {authConfigured, domainAllowed, getUser, signOut, initAuth, renderSignInButton, authBadge};
 })();
 __mods['launcher'] = (function(){
 const {esc, attr, icon, toast, copyText, aiBadge, fmtDate, catIcon, refresh} = __mods['ui'];
-const {getState, act} = __mods['store'];
+const {getState, act, trackGemRun} = __mods['store'];
+const {openShare} = __mods['qr'];
 const GEM_URL = /^https:\/\/gemini\.google\.com\/(?:u\/\d+\/)?gem\//;
 const GEMINI_HOME = 'https://gemini.google.com/app';
 
@@ -1623,10 +2038,13 @@ function openLauncher(id) {
             (g.official ? '<span class="badge green">공식 인증</span>' : '<span class="badge gray">' + esc(g.category) + '</span>') +
             aiBadge(g.aiStage) +
             (isGem ? '<span class="badge line">실제 Gem 연결</span>' : '') +
+            (g.demo ? '<span class="badge gray">예시</span>' : '') +
+            '<span class="badge line" data-gl-runs>실행 ' + (g.runs || 0) + '</span>' +
           '</div>' +
           '<h3>' + esc(g.title) + '</h3>' +
           '<p>' + esc(g.tagline || '') + '</p>' +
         '</div>' +
+        '<button class="gl-x" data-gl-share aria-label="QR로 공유">' + icon('qr') + '</button>' +
         '<button class="gl-x" data-gl-close aria-label="닫기">' + icon('close') + '</button>' +
       '</div>' +
       '<div class="gl-body">' +
@@ -1647,6 +2065,7 @@ function openLauncher(id) {
         '</details>' +
         '<div class="gl-foot">' +
           '<span>' + esc(g.author) + ' · ' + fmtDate(g.createdAt, true) + '</span>' +
+          '<button class="badge line gl-share" data-gl-share2>' + icon('qr') + ' QR 공유</button>' +
           '<button class="badge' + (getState().myLikes[g.id] ? ' red' : '') + ' gl-like" data-gl-like>' + icon('heart') + ' 좋아요 ' + (g.likes || 0) + '</button>' +
         '</div>' +
       '</div>' +
@@ -1657,8 +2076,16 @@ function openLauncher(id) {
   const panel = hostEl.querySelector('.gl');
 
   hostEl.querySelector('[data-gl-close]').addEventListener('click', closeLauncher);
+  hostEl.querySelector('[data-gl-share]').addEventListener('click', () => openShare(g.id));
+  const share2 = hostEl.querySelector('[data-gl-share2]');
+  if (share2) share2.addEventListener('click', () => openShare(g.id));
 
   hostEl.querySelector('[data-gl-run]').addEventListener('click', () => {
+    // 실제 Gem이든 시연용이든 실행으로 집계합니다(숫자는 시트 Gems.runs에 남음).
+    trackGemRun(g.id).then((n) => {
+      const el = hostEl && hostEl.querySelector('[data-gl-runs]');
+      if (el) el.textContent = '실행 ' + n;
+    });
     // 링크 이동은 앵커 기본 동작에 맡기고, 시연용 Gem은 프롬프트를 함께 복사합니다.
     if (g.link) return;
     copyText(g.prompt || '').then((ok) => {
@@ -1754,6 +2181,7 @@ function render(root) {
       '</div>' +
       '<div class="hero-stats">' +
         '<div class="hero-stat"><b>' + st.gems + '</b><span>등록된 Gem</span></div>' +
+        '<div class="hero-stat"><b>' + st.runs + '</b><span>Gem 실행</span></div>' +
         '<div class="hero-stat"><b>' + st.likes + '</b><span>좋아요</span></div>' +
         '<div class="hero-stat"><b>' + st.weekPosts + '</b><span>이번 주 라운지 글</span></div>' +
       '</div></div>' +
@@ -1792,6 +2220,7 @@ function render(root) {
     '<section class="section">' +
       '<div class="section-head"><h2>🆕 새로 올라온 Gem</h2><a class="more" href="#/store">앱스토어 →</a></div>' +
       '<div class="rail">' + fresh.map(gemCard).join('') + '</div>' +
+      '<p class="small-note" style="margin-top:8px"><span class="badge gray">예시</span> 표시는 1단계 시연용 데이터입니다. 카드의 QR 버튼으로 휴대폰에 바로 전달할 수 있습니다.</p>' +
     '</section>' +
 
     (official.length ? '<section class="section">' +
@@ -1854,6 +2283,7 @@ function render(root, params) {
     list = list.filter((g) => [g.title, g.tagline, g.usage, g.author, (g.tags || []).join(' '), g.prompt].join(' ').toLowerCase().includes(q));
   }
   if (F.sort === 'popular') list.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+  else if (F.sort === 'runs') list.sort((a, b) => (b.runs || 0) - (a.runs || 0));
   else if (F.sort === 'new') list.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   else if (F.sort === 'name') list.sort((a, b) => a.title.localeCompare(b.title, 'ko'));
 
@@ -1873,6 +2303,7 @@ function render(root, params) {
         '</select>' +
         '<select class="select" id="sort" aria-label="정렬">' +
           '<option value="popular"' + (F.sort === 'popular' ? ' selected' : '') + '>인기순</option>' +
+          '<option value="runs"' + (F.sort === 'runs' ? ' selected' : '') + '>실행 많은 순</option>' +
           '<option value="new"' + (F.sort === 'new' ? ' selected' : '') + '>최신순</option>' +
           '<option value="name"' + (F.sort === 'name' ? ' selected' : '') + '>이름순</option>' +
         '</select>' +
@@ -1882,7 +2313,9 @@ function render(root, params) {
     (list.length
       ? '<div class="gem-grid">' + list.map(gemCard).join('') + '</div>'
       : '<div class="empty"><strong>조건에 맞는 Gem이 없습니다</strong>검색어를 줄이거나 필터를 풀어 보세요.</div>') +
-    '<p class="small-note" style="margin-top:18px">Gem 카드를 누르면 우하단 런처가 열립니다. 추천 질문을 눌러 복사하고, <strong>Gemini Gem 바로 실행</strong>으로 실제 Gem을 열어 바로 물어보세요.</p>';
+    '<p class="small-note" style="margin-top:18px">Gem 카드를 누르면 우하단 런처가 열립니다. 추천 질문을 눌러 복사하고, <strong>Gemini Gem 바로 실행</strong>으로 실제 Gem을 열어 바로 물어보세요. ' +
+      '카드 오른쪽 아래 <strong>QR 버튼</strong>을 누르면 휴대폰으로 바로 전달할 수 있고, 실행수는 시트 <code>Gems.runs</code>에 쌓입니다. ' +
+      '<span class="badge gray">예시</span> 표시는 1단계 시연용 데이터입니다(공식 인증 Gem은 학과사무실이 관리).</p>';
 
   const q = root.querySelector('#q');
   if (q) {
@@ -1969,6 +2402,7 @@ const {act, getState, getMe} = __mods['store'];
 const {materialRow, postRow, clubCard, statusBadge} = __mods['cards'];
 const {esc, attr, icon, toast, openSheet, closeSheet, refresh, fmtRel, fmtDate, initials} = __mods['ui'];
 const {GRADES} = __mods['seed'];
+const {renderInfo} = __mods['views_notices'];
 const M = { room: '전체' };
 let loungeGrade = '';
 
@@ -1981,10 +2415,12 @@ function render(root, params) {
       '<a href="#/campus/materials" class="' + (tab === 'materials' ? 'on' : '') + '">교실 자료실</a>' +
       '<a href="#/campus/lounges" class="' + (tab === 'lounges' ? 'on' : '') + '">학년 라운지</a>' +
       '<a href="#/campus/clubs" class="' + (tab === 'clubs' ? 'on' : '') + '">동아리</a>' +
+      '<a href="#/campus/info" class="' + (tab === 'info' ? 'on' : '') + '">학사 정보</a>' +
     '</div>';
 
   if (tab === 'lounges') return renderLounges(root, subtabs);
   if (tab === 'clubs') return renderClubs(root, subtabs);
+  if (tab === 'info') return renderInfo(root, subtabs);
 
   const rooms = ['전체'].concat(Array.from(new Set(s.materials.map((m) => m.room))));
   let list = s.materials.slice();
@@ -2193,6 +2629,67 @@ function openClubApply(id) {
 }
 
 return {render, openMaterial, openMaterialForm, openPost, openPostForm, openClubApply};
+})();
+__mods['views_notices'] = (function(){
+const {getState} = __mods['store'];
+const {noticeRow} = __mods['cards'];
+const {esc, icon, refresh} = __mods['ui'];
+const {INFO_LINKS} = __mods['seed'];
+const {openLauncher} = __mods['launcher'];
+/* 캠퍼스 › 학사 정보 — 학교 공지·학사일정·강의계획서·시간표로 가는 길과
+   그 자료를 다루는 공식 Gem을 한 화면에 모읍니다. */
+function renderInfo(root, subtabs) {
+  const s = getState();
+  const notices = (s.notices || []).slice();
+  const officialGems = s.gems.filter((g) => g.official).slice(0, 3);
+  const hasSheetNotices = notices.some((n) => !n.demo);
+
+  root.innerHTML = subtabs +
+    '<div class="page-head"><div><h1>학사 정보</h1>' +
+      '<p>학교 공지·학사일정·강의계획서·시간표를 확인하는 길과, 그 자료를 다루는 Gem을 모았습니다.</p></div>' +
+      '<button class="btn" id="reloadInfo">' + icon('refresh') + '새로고침</button></div>' +
+
+    '<section class="section" style="margin-top:4px">' +
+      '<div class="section-head"><h2>📣 공지·안내</h2>' +
+        '<span class="more">' + (hasSheetNotices ? '시트 Notices 탭에서 관리' : '예시 안내 · 시트 Notices 탭에 입력하면 바뀝니다') + '</span></div>' +
+      '<div class="rows">' + notices.map(noticeRow).join('') + '</div>' +
+    '</section>' +
+
+    '<section class="section">' +
+      '<div class="section-head"><h2>' + icon('external') + ' 공식 자료 바로가기</h2><span class="more">학교 시스템으로 이동</span></div>' +
+      '<div class="link-grid">' + INFO_LINKS.map((l) =>
+        '<a class="link-card" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' +
+          '<span class="badge line">' + esc(l.tag) + '</span>' +
+          '<strong>' + esc(l.name) + '</strong>' +
+          '<span>' + esc(l.desc) + '</span>' +
+        '</a>').join('') + '</div>' +
+      '<p class="small-note" style="margin-top:10px">DOOR·학사 시스템은 학교 계정 로그인이 필요합니다. 허브는 링크만 연결하고, 로그인 정보를 받지 않습니다.</p>' +
+    '</section>' +
+
+    (officialGems.length ? '<section class="section">' +
+      '<div class="section-head"><h2>' + icon('spark') + ' 이 자료를 다루는 Gem</h2><a class="more" href="#/store">앱스토어 전체 →</a></div>' +
+      '<div class="rows">' + officialGems.map((g) =>
+        '<button class="mat" data-info-gem="' + esc(g.id) + '">' +
+          '<span class="mat-ico" aria-hidden="true">✨</span>' +
+          '<span class="mat-main"><strong>' + esc(g.title) + '</strong><p>' + esc(g.tagline || '') + '</p></span>' +
+          '<span class="mat-side"><span class="badge green">공식</span><span>실행 ' + (g.runs || 0) + '</span></span>' +
+        '</button>').join('') + '</div>' +
+    '</section>' : '') +
+
+    '<section class="section">' +
+      '<div class="section-head"><h2>' + icon('layers') + ' 연동 준비 상태</h2><span class="more">2단계</span></div>' +
+      '<div class="steps">' +
+        '<div class="step done"><b>지금</b><p>학칙·규정 20종 전문을 지식 파일로 넣은 공식 Gem 운영, 학과·DOOR·학사일정 링크 연결, 공지 시트(<code>Notices</code>) 개설.</p></div>' +
+        '<div class="step now"><b>다음</b><p>학과사무실이 <code>Notices</code> 탭에 공지를 직접 입력하고, 강의계획서·시간표 PDF를 교실 자료실에 올리면 이 화면에 그대로 반영됩니다.</p></div>' +
+        '<div class="step next"><b>이후</b><p>학교 공지·규정을 실시간으로 읽는 RAG(open-webui·Dify). 학교 시스템 로그인·수집 정책 확인과 서버(진료실 미니PC) 준비가 먼저 필요합니다.</p></div>' +
+      '</div>' +
+    '</section>';
+
+  root.querySelector('#reloadInfo').addEventListener('click', () => refresh());
+  root.querySelectorAll('[data-info-gem]').forEach((b) => b.addEventListener('click', () => openLauncher(b.dataset.infoGem)));
+}
+
+return {renderInfo};
 })();
 __mods['views_rooms'] = (function(){
 const {act, getState, getMe, isAdmin, adminLogin, setPin, getPin} = __mods['store'];
@@ -2604,6 +3101,8 @@ __mods['views_me'] = (function(){
 const {getMe, setMe, getMode, getState, resetLocal, isAdmin, setPin} = __mods['store'];
 const {esc, attr, icon, toast, openSheet, closeSheet, refresh} = __mods['ui'];
 const {GRADES} = __mods['seed'];
+const {getUser, signOut, authConfigured, renderSignInButton, authBadge, initAuth} = __mods['auth'];
+const {GOOGLE_CLIENT_ID} = __mods['config'];
 function openMe() {
   const me = getMe();
   const s = getState();
@@ -2624,6 +3123,8 @@ function openMe() {
       '</div>' +
       '<div class="form-foot"><button class="btn primary">저장</button></div>' +
     '</form>' +
+
+    accountBlock() +
 
     '<h4 class="sec">연결 상태</h4>' +
     '<div class="kv"><span>데이터</span><b>' + (live ? 'Google Sheets 연동' : '이 브라우저에만 저장') + '</b></div>' +
@@ -2646,6 +3147,8 @@ function openMe() {
     '<p class="small-note" style="margin-top:10px">이름·연락처는 예약 승인과 동아리 안내에만 쓰입니다. 체험 모드에서는 서버로 전송되지 않습니다.</p>';
 
   const sheet = openSheet({ title: '내 정보 · 설정', sub: '이름·학년·연결 상태', body });
+
+  mountAccount(sheet);
 
   sheet.querySelector('#meForm').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -2674,6 +3177,83 @@ function openMe() {
   if (po) po.addEventListener('click', () => { setPin(''); closeSheet(); toast('조교 모드를 껐습니다'); refresh(); });
 }
 
+/* ── 학교 계정 로그인 블록 (2단계) ───────────────────────────────────
+   클라이언트 ID가 아직 없으면 '준비 중' 상태와 설정 안내를 보여 주고,
+   앱의 나머지 기능(기기 토큰 기반 기록)은 그대로 동작합니다. */
+function accountBlock() {
+  const u = getUser();
+  if (u) {
+    return '<h4 class="sec">학교 계정</h4>' +
+      '<div class="auth-box on">' +
+        '<div class="auth-top">' +
+          (u.picture ? '<img class="auth-pic" src="' + attr(u.picture) + '" alt="" referrerpolicy="no-referrer" />' : '<span class="auth-pic ph">' + esc((u.name || u.email || '?').slice(0, 1)) + '</span>') +
+          '<div class="auth-main"><strong>' + esc(u.name || '이름 없음') + '</strong><span>' + esc(u.email) + '</span></div>' +
+          authBadge(u) +
+        '</div>' +
+        '<div style="display:flex;gap:8px;margin-top:10px">' +
+          '<button class="btn sm" id="authOut">로그아웃</button>' +
+        '</div>' +
+        '<p class="small-note" style="margin-top:8px">로그인은 이름 표시와 게시물의 학교 계정 인증에만 쓰입니다. 글·예약·조교 권한은 지금처럼 기기 토큰과 조교 PIN으로 관리됩니다.</p>' +
+      '</div>';
+  }
+  if (authConfigured()) {
+    return '<h4 class="sec">학교 계정</h4>' +
+      '<div class="auth-box">' +
+        '<p class="auth-lead">@g.deu.ac.kr 계정으로 로그인하면 글·예약에 이름이 자동으로 채워지고 <b>학교 계정 인증</b> 배지가 붙습니다.</p>' +
+        '<div id="gsiBtn" class="gsi-wrap"></div>' +
+      '</div>';
+  }
+  return '<h4 class="sec">학교 계정</h4>' +
+    '<div class="auth-box">' +
+      '<div class="auth-top"><span class="auth-pic ph">' + icon('lock') + '</span>' +
+        '<div class="auth-main"><strong>학교 계정 로그인 준비 중</strong><span>@g.deu.ac.kr · @deu.ac.kr</span></div>' +
+        '<span class="badge ochre">준비 중</span></div>' +
+      '<p class="auth-lead" style="margin-top:10px">Google Cloud에서 OAuth 클라이언트 ID를 만들면 켜집니다. 지금도 이름을 직접 입력해 모든 기능을 쓸 수 있습니다.</p>' +
+      '<details class="auth-how"><summary>' + icon('down') + '설정 방법 보기(관리자)</summary>' +
+        '<ol class="how-list">' +
+          '<li>console.cloud.google.com → 프로젝트 만들기(예: <code>deu-km-ai-hub</code>)</li>' +
+          '<li>API 및 서비스 → OAuth 동의 화면 → 사용자 유형 <b>내부</b>(동의대 Workspace) 선택, 앱 이름·지원 이메일 입력</li>' +
+          '<li>사용자 인증 정보 → OAuth 클라이언트 ID → <b>웹 애플리케이션</b></li>' +
+          '<li>승인된 JavaScript 원본: <code>https://beanalogue.github.io</code></li>' +
+          '<li>승인된 리디렉션 URI: <code>https://beanalogue.github.io/deu-km-ai/</code></li>' +
+          '<li>발급된 클라이언트 ID를 <code>js/config.js</code>의 <code>GOOGLE_CLIENT_ID</code>에 넣고 push</li>' +
+        '</ol>' +
+        '<p class="small-note">클라이언트 ID는 비밀이 아닙니다(사이트 코드에 들어갑니다). 현재 값: <code>' + (GOOGLE_CLIENT_ID || '미설정') + '</code></p>' +
+      '</details>' +
+    '</div>';
+}
+
+function mountAccount(sheet) {
+  const out = sheet.querySelector('#authOut');
+  if (out) {
+    out.addEventListener('click', () => {
+      signOut();
+      window.dispatchEvent(new Event('deu:auth'));
+      closeSheet();
+      toast('로그아웃했습니다');
+      setTimeout(openMe, 60);
+    });
+    return;
+  }
+  const box = sheet.querySelector('#gsiBtn');
+  if (!box) return;
+  initAuth((u) => {
+    const me = getMe();
+    setMe({ ...me, name: u.name || me.name });
+    window.dispatchEvent(new Event('deu:auth'));
+    refresh();
+    closeSheet();
+    toast(u.verified ? '학교 계정으로 로그인했습니다' : '로그인했습니다(외부 계정)');
+    setTimeout(openMe, 60);
+  }).then((st) => {
+    if (st !== 'ready') {
+      box.innerHTML = '<p class="small-note">로그인 모듈을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>';
+      return;
+    }
+    renderSignInButton(box);
+  });
+}
+
 return {openMe};
 })();
 __mods['app'] = (function(){
@@ -2686,6 +3266,8 @@ const rooms = __mods['views_rooms'];
 const ideas = __mods['views_ideas'];
 const guide = __mods['views_guide'];
 const {openMe} = __mods['views_me'];
+const {openShare} = __mods['qr'];
+const {getUser} = __mods['auth'];
 const view = () => document.getElementById('view');
 
 function parseHash() {
@@ -2742,6 +3324,8 @@ document.addEventListener('app:refresh', () => {
 /* 전역 클릭 위임 */
 document.addEventListener('click', (e) => {
   const t = e.target;
+  const qr = t.closest('[data-qr-gem]');
+  if (qr) { e.preventDefault(); e.stopPropagation(); openShare(qr.dataset.qrGem); return; }
   const gem = t.closest('[data-open-gem]');
   if (gem) { e.preventDefault(); gems.openGem(gem.dataset.openGem); return; }
   const mat = t.closest('[data-open-material]');
@@ -2779,12 +3363,32 @@ async function boot() {
   }
   renderRoute(true);
   if (!getState()) view().innerHTML = '<div class="empty">데이터가 없습니다</div>';
+  renderWho();
+
+  // 딥링크: ?gem=<id> 또는 #/store?gem=<id>
+  const gp = new URLSearchParams(location.search).get('gem') || new URLSearchParams(location.hash.split('?')[1] || '').get('gem');
+  if (gp) {
+    if (!location.hash.startsWith('#/store')) location.hash = '#/store';
+    setTimeout(() => gems.openGem(gp), 160);
+  }
+
   // 첫 방문 안내
   if (!localStorage.getItem('deu.km.hub.seen')) {
     localStorage.setItem('deu.km.hub.seen', '1');
     setTimeout(() => toast('처음 오셨네요. 오른쪽 위 사람 아이콘에서 이름을 설정하면 내 예약을 볼 수 있습니다'), 700);
   }
 }
+
+function renderWho() {
+  const el = document.getElementById('whoBtn');
+  if (!el) return;
+  const u = getUser();
+  if (!u) { el.hidden = true; el.textContent = ''; return; }
+  el.hidden = false;
+  el.textContent = (u.name || u.email || '').replace(/\s/g, '').slice(0, 1) || '?'.slice(0, 1);
+  el.title = u.name ? u.name + ' (' + u.email + ')' : u.email;
+}
+window.addEventListener('deu:auth', renderWho);
 
 boot();
 
