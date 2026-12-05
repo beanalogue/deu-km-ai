@@ -81,6 +81,11 @@ input,textarea,select{font:inherit;color:inherit}
 .top-actions{margin-left:auto;display:flex;gap:2px}
 .icon-btn{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:var(--ink-2)}
 .icon-btn:hover{background:#eae6dd;color:var(--ink)}
+/* 헤더 `? 사용법` 버튼 — 아이콘 + 글자 */
+.help-btn{display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 11px 0 9px;border-radius:11px;color:var(--ink-2);font-size:12.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.help-btn:hover{background:#eae6dd;color:var(--ink)}
+.help-btn svg{width:17px;height:17px}
+@media(max-width:560px){.help-btn{padding:0 9px}.help-btn span{display:none}}
 .admin-btn.on{background:var(--brand);color:#fff}
 .tabs{max-width:var(--max);margin:0 auto;padding:0 20px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
@@ -353,6 +358,67 @@ h4.sec{font-size:12px;letter-spacing:.06em;color:var(--faint);text-transform:upp
 .club-top{display:flex;align-items:center;gap:8px}
 .club-top .badge{margin-left:auto}
 
+/* ---------- 동아리 전용 공간 ---------- */
+.club-nums{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:11.8px;color:var(--muted);margin-top:2px}
+.club-nums span{display:inline-flex;align-items:center;gap:3px}
+.club-nums svg{width:12px;height:12px;color:var(--faint)}
+.club-back{display:inline-flex;align-items:center;gap:3px;font-size:12.5px;color:var(--muted);margin:4px 0 10px}
+.club-back:hover{color:var(--brand)}
+.club-back svg{width:14px;height:14px}
+.club-hero{padding:18px 18px 16px;border-radius:18px;background:linear-gradient(180deg,#fff,#f8f6f0);border:1px solid var(--line-soft)}
+.club-hero-top{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.club-hero h1{margin:9px 0 0;font-size:22px;letter-spacing:-.04em}
+.club-hero p{margin:6px 0 0;font-size:13.4px;color:var(--muted);line-height:1.65;max-width:640px}
+.club-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:14px;max-width:420px}
+.club-stat{padding:9px 12px;border:1px solid var(--line-soft);border-radius:12px;background:#fff}
+.club-stat b{display:block;font-size:18px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.club-stat span{font-size:11.2px;color:var(--muted)}
+.myapp{margin-top:12px;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:#fff}
+.myapp.pending{background:#fdf6e8;border-color:#efe0bd}
+.myapp.approved{background:#f1f6f4;border-color:#cfe3da}
+.myapp.rejected{background:#fdf2f0;border-color:#f0d7d1}
+.myapp-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;color:var(--faint)}
+.myapp-top b{font-size:13.5px;color:var(--ink);letter-spacing:-.02em}
+.myapp-mot{margin:8px 0 6px;font-size:12.8px;color:var(--ink-2);line-height:1.6;padding-left:11px;border-left:2px solid #dcd6c8}
+.club-facts{display:grid;gap:6px;margin:12px 0 0;padding:0;list-style:none;font-size:12.6px;color:var(--ink-2);line-height:1.6}
+.club-facts li{display:grid;grid-template-columns:52px 1fr;gap:6px}
+.club-facts b{font-size:11.5px;color:var(--muted);font-weight:600;padding-top:1px}
+.club-intro{margin:0;font-size:13.2px;color:var(--ink-2);line-height:1.75;white-space:pre-wrap}
+.club-locked{display:flex;gap:10px;align-items:flex-start;padding:16px;border:1px dashed var(--line);border-radius:14px;background:#fbfaf7;color:var(--muted)}
+.club-locked svg{width:18px;height:18px;flex:none;margin-top:1px;color:var(--faint)}
+.club-locked strong{display:block;font-size:13px;color:var(--ink);margin-bottom:3px}
+.club-locked p{margin:0;font-size:12.4px;line-height:1.6}
+.app-row{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line-soft);border-radius:13px;background:#fff;margin-bottom:8px}
+.app-row.done{background:#fbfaf7;align-items:center}
+.app-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.app-main strong{font-size:13.2px;letter-spacing:-.02em}
+.app-main span{font-size:11.6px;color:var(--faint)}
+.app-main p{margin:3px 0 0;font-size:12.5px;color:var(--ink-2);line-height:1.55}
+.club-mine{display:flex;flex-direction:column;gap:3px;padding:13px 15px;border:1px solid var(--line-soft);border-radius:14px;background:#fff;color:inherit;transition:.15s}
+.club-mine:hover{border-color:#d3ccbd;box-shadow:var(--shadow)}
+.club-mine strong{font-size:13.8px;letter-spacing:-.02em}
+.club-mine small{font-size:11.6px;color:var(--muted)}
+
+/* ---------- 사용 설명서(첫 접속 온보딩) ---------- */
+.welcome-lead{margin:0 0 14px;font-size:13.4px;line-height:1.7;color:var(--ink-2)}
+.welcome-steps{display:grid;gap:10px;margin:0 0 14px;padding:0;list-style:none}
+.welcome-step{display:flex;gap:12px;padding:14px;border:1px solid var(--line-soft);border-radius:15px;background:#fff}
+.welcome-no{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand);flex:none}
+.welcome-no svg{width:17px;height:17px}
+.welcome-main{min-width:0}
+.welcome-main h3{margin:0;font-size:13.6px;letter-spacing:-.02em}
+.welcome-main p{margin:5px 0 0;font-size:12.5px;line-height:1.65;color:var(--muted)}
+.welcome-main p.welcome-tip{margin-top:6px;font-size:11.7px;color:var(--brand);background:var(--brand-tint);border-radius:9px;padding:7px 9px}
+.welcome-go{display:inline-flex;align-items:center;gap:2px;margin-top:8px;font-size:12.2px;font-weight:600;color:var(--brand)}
+.welcome-go svg{width:13px;height:13px}
+.welcome-acct{display:flex;gap:8px;align-items:flex-start;margin:0;padding:10px 12px;border-radius:11px;background:#f1f6f4;color:var(--ink-2);font-size:12px;line-height:1.55}
+.welcome-acct.warn{background:#fdf6e8;color:#7a5a1e}
+.welcome-acct svg{width:14px;height:14px;flex:none;margin-top:2px;color:var(--brand)}
+.welcome-acct.warn svg{color:#b07d23}
+.welcome-foot{display:flex;align-items:center;gap:10px;margin-top:14px}
+.welcome-foot .check{flex:1;font-size:12.4px;color:var(--muted)}
+.welcome-foot .btn{flex:none;min-width:120px}
+
 /* ---------- rooms ---------- */
 .date-strip{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
 .date-strip::-webkit-scrollbar{display:none}
@@ -531,6 +597,14 @@ table.aias tr:hover td{background:#fbfaf7}
 .gl-count{margin-left:auto;font-size:11px;color:var(--faint);font-weight:500}
 .gl-prompt-body{margin-top:10px}
 .gl-prompt .prompt-box{max-height:220px;font-size:11.5px}
+/* 실제 Gem이 연결된 앱: 프롬프트는 실행에 필요 없으므로 하단의 작은 접힘으로만 둡니다 */
+.gl-prompt-backup{margin-top:10px;border-top:0;padding-top:0}
+.gl-prompt-backup summary{font-size:11.4px;font-weight:500;color:var(--faint);gap:5px}
+.gl-prompt-backup summary:hover{color:var(--ink-2)}
+.gl-prompt-backup summary svg{width:12px;height:12px}
+.gl-prompt-backup .gl-count{font-size:10.6px}
+.gl-prompt-backup .gl-prompt-body{margin-top:9px;padding:10px 11px;border:1px solid var(--line-soft);border-radius:12px;background:#fff}
+.gl-prompt-note{margin:0 0 9px;font-size:11.2px;color:var(--muted);line-height:1.55}
 .gl-var{color:#ffd79a}
 .gl-vars{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
 .gl-vars label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted)}
@@ -672,6 +746,10 @@ a.mat{color:inherit;text-decoration:none}
     </a>
     <div class="top-actions">
       <button class="who-chip" id="whoBtn" aria-label="로그인한 학교 계정" hidden></button>
+      <button class="help-btn" id="helpBtn" aria-label="사용법 · 이용 안내">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.6 2.3c-.7.4-1.2 1-1.2 1.8v.4"/><path d="M12 16.8h.01"/></svg>
+        <span>사용법</span>
+      </button>
       <button class="icon-btn" id="searchBtn" aria-label="검색">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
       </button>
@@ -1206,21 +1284,37 @@ const SEED = {
       id: 'club-1', name: '본초산행', category: '학술·야외',
       description: '격주 토요일 부산 근교를 걸으며 본초를 직접 관찰하고 약재를 구별합니다. 본초학 수업 전후로 참여하면 도움이 됩니다.',
       recruiting: true, contact: '학과사무실로 동아리 연락처 문의',
+      intro: '본초산행은 “책으로 외운 본초를 산에서 한 번 더 확인한다”는 목표로 2023년에 만든 학술·야외 동아리입니다. 봄·가을에는 부산 근교(금정산·장산·승학산)를 걸으며 자생식물을 관찰하고, 겨울에는 실내에서 약재 표본과 처방 감별을 정리합니다.\n\n본초학·방제학 수업을 들은 학부생과, 처방을 직접 쓰기 시작한 본과 3·4학년이 함께 참여합니다. 걸으면서 배운 내용은 학기 말에 한 장 요약으로 정리해 공유합니다.',
+      activity: '격주 토요일 09:00–13:00 야외 답사 · 학기 1회 약재 표본 정리 · 학기 말 본초 요약집 공유',
+      meet: '격주 토요일 09:00, 한의학관 1층 현관 앞 집결',
+      leaderName: '동아리장 (본3)',
     },
     {
       id: 'club-2', name: 'CPX 스터디', category: '임상',
       description: '격주 목요일 저녁 모의 CPX를 돌리고 서로 피드백합니다. 본4 국시 실기 준비와 학년 간 멘토링을 함께 합니다.',
       recruiting: true, contact: '학과사무실로 동아리 연락처 문의',
+      intro: 'CPX 스터디는 실제 국시 실기처럼 증례를 뽑고, 3인 1조로 환자·의사·평가자를 돌아가며 모의 CPX를 진행합니다. 끝나면 체크리스트로 서로 피드백하고, 부족한 병력청취 항목을 다음 회차에 다시 연습합니다.\n\n본4는 국시 실기 대비, 본1~본3은 실습 전 예습과 멘토링을 목적으로 참여합니다. 연습 중 나온 증례는 개인정보가 없는 교육용 증례로만 씁니다.',
+      activity: '격주 목요일 18:30–20:30 모의 CPX · 학기 1회 전체 리허설 · 녹음 없이 메모로만 피드백',
+      meet: '격주 목요일 18:30, 한의학관 205호 소회의실',
+      leaderName: '동아리장 (본4)',
     },
     {
       id: 'club-3', name: '논문 읽기 모임', category: '연구',
       description: '월 1회 한의학 임상 논문을 한 편씩 읽고 비평합니다. 학부생도 참여할 수 있고, 요약은 앱스토어의 논문 요약 Gem으로 준비합니다.',
       recruiting: true, contact: '학과사무실로 동아리 연락처 문의',
+      intro: '논문 읽기 모임은 한의학 임상 논문 한 편을 한 달 동안 읽고 함께 비평합니다. 발제자는 앱스토어의 「한의학 논문 3분 요약」 Gem으로 초안을 만들고, 모임에서는 설계·결과·한계를 같이 따져 봅니다.\n\n학부생은 읽는 훈련을, 대학원생·교원은 본인 연구에 적용할 점을 찾는 것을 목적으로 합니다. 심사 중인 논문이나 미공개 데이터는 다루지 않습니다.',
+      activity: '월 1회 마지막 주 수요일 17:00 · 발제 1명 + 자유 토론 · 학기 말 읽은 논문 목록 공유',
+      meet: '월 1회 마지막 주 수요일 17:00, 한의학관 313호',
+      leaderName: '동아리장 (대학원)',
     },
     {
       id: 'club-4', name: '한방 음악회', category: '문화',
       description: '학기 말 작은 음악회를 준비하는 동아리입니다. 악기 연주와 무대 준비를 함께 합니다. 이번 학기 모집은 마감되었습니다.',
       recruiting: false, contact: '학과사무실로 동아리 연락처 문의',
+      intro: '한방 음악회는 학기 말 한의학관에서 작은 음악회를 여는 문화 동아리입니다. 연주뿐 아니라 무대·음향·포스터 준비까지 학년이 섞여 함께 맡습니다.\n\n이번 학기 모집은 마감되었고, 다음 학기 모집은 개강 2주 전에 공지합니다.',
+      activity: '주 1회 합주 · 학기 말 음악회 1회',
+      meet: '매주 금요일 18:00, 학생회실',
+      leaderName: '동아리장 (본2)',
     },
   ],
 
@@ -1255,7 +1349,33 @@ const SEED = {
    시트 Gems 탭의 demo 칸에 FALSE를 넣어 예시 표시를 끕니다(칸이 비어 있으면 이 목록을 따릅니다). */
 const DEMO_GEM_IDS = ['gem-summerize', 'gem-paper', 'gem-quiz', 'gem-notebooklm'];
 
+/* 동아리 공간 공지(체험 모드 기본값). 실제 운영에서는 시트 Posts 탭에
+   grade='동아리:<동아리 id>', kind='notice' 로 저장됩니다. */
+const CLUB_SEED_POSTS = [
+  {
+    id: 'cp-1', grade: '동아리:club-1', kind: 'notice', author: '본초산행 동아리장',
+    title: '12월 답사 안내 — 금정산 북문 코스',
+    body: '12/13(토) 09:00 한의학관 1층 현관 앞 집결입니다. 금정산 북문 코스로 약 3시간 걷고, 자생 본초 10종을 관찰합니다.\n\n준비물: 필기도구, 물, 간단한 간식. 우천 시 실내 약재 표본 정리로 바뀝니다.',
+    createdAt: '2026-12-02T10:20:00+09:00', comments: [],
+  },
+  {
+    id: 'cp-2', grade: '동아리:club-1', kind: 'post', author: '본3 학생',
+    title: '승학산에서 본 삽주 사진 공유합니다',
+    body: '지난 답사 때 찍은 삽주 사진입니다. 잎 모양과 뿌리 색을 함께 비교해 볼 수 있게 올려 둡니다.',
+    createdAt: '2026-12-01T21:00:00+09:00', comments: [],
+  },
+  {
+    id: 'cp-3', grade: '동아리:club-2', kind: 'notice', author: 'CPX 스터디 동아리장',
+    title: '12월 모의 CPX 일정 · 증례 배정',
+    body: '12/11(목) 18:30 205호에서 모의 CPX를 진행합니다. 이번 증례는 40대 여성 불면과 60대 남성 소화불량 2건입니다.\n\n역할(환자·의사·평가자)은 당일 추첨으로 정합니다.',
+    createdAt: '2026-12-03T09:40:00+09:00', comments: [],
+  },
+];
+
 /* Notices 탭이 비어 있을 때 보여 줄 기본 안내(예시). 시트에 값을 넣으면 시트가 우선합니다. */
+/* 체험 모드에서 동아리 공간에 보여 줄 글(공지·게시글). 시트 Posts 탭에 값이 있으면 그쪽이 우선합니다. */
+SEED.posts = SEED.posts.concat(CLUB_SEED_POSTS);
+
 const NOTICES_SEED = [
   {
     id: 'n-1', kind: '공지', title: '한의예과·한의학과 공지사항은 학과 홈페이지에서 확인',
@@ -1288,7 +1408,7 @@ const INFO_LINKS = [
   { name: '도서관', desc: '자료 검색·열람실', url: 'https://lib.deu.ac.kr', tag: '도서관' },
 ];
 
-return {CATEGORIES, AIAS, GRADES, GRAD_GRADES, LOUNGE_BOARDS, ROLES, SEED, DEMO_GEM_IDS, NOTICES_SEED, INFO_LINKS};
+return {CATEGORIES, AIAS, GRADES, GRAD_GRADES, LOUNGE_BOARDS, ROLES, SEED, DEMO_GEM_IDS, CLUB_SEED_POSTS, NOTICES_SEED, INFO_LINKS};
 })();
 __mods['auth'] = (function(){
 /* 학교 계정 로그인 (Google Identity Services)
@@ -1750,21 +1870,45 @@ function materialRow(m) {
 
 function postRow(p) {
   const n = (p.comments || []).length;
+  const label = placeLabel(p);
   return '<button class="post" data-open-post="' + esc(p.id) + '">' +
     '<span class="avatar-mini" aria-hidden="true">' + initials(p.author) + '</span>' +
-    '<span class="post-main"><strong>' + esc(p.title) + '</strong><p>' + esc((p.body || '').replace(/\n/g, ' ')) + '</p>' +
-    '<span class="post-meta"><span class="badge line">' + esc(p.grade) + '</span><span>' + esc(p.author) + '</span><span>·</span><span>' + fmtRel(p.createdAt) + '</span>' +
+    '<span class="post-main"><strong>' + (p.kind === 'notice' ? '<span class="badge green">공지</span> ' : '') + esc(p.title) + '</strong><p>' + esc((p.body || '').replace(/\n/g, ' ')) + '</p>' +
+    '<span class="post-meta"><span class="badge line">' + esc(label) + '</span><span>' + esc(p.author) + '</span><span>·</span><span>' + fmtRel(p.createdAt) + '</span>' +
     (n ? '<span>· 댓글 ' + n + '</span>' : '') + '</span></span>' +
     '</button>';
 }
 
-function clubCard(c) {
+/* 동아리 글은 grade에 '동아리:<id>'로 저장합니다. 화면에는 동아리로 표시합니다. */
+function placeLabel(p) {
+  const g = String((p && p.grade) || '');
+  return g.indexOf('동아리:') === 0 ? '동아리' : g;
+}
+
+function clubCard(c, mine) {
+  const status = mine ? mine.status : '';
+  const members = typeof c.members === 'number' ? c.members : 0;
+  const pending = typeof c.pending === 'number' ? c.pending : 0;
+  const applyBtn =
+    status === 'approved' ? '<span class="badge green">승인됨</span>' :
+    status === 'pending' ? '<span class="badge ochre">신청 · 대기중</span>' :
+    status === 'rejected' ? '<span class="badge red">반려됨</span>' : '';
   return '<article class="club">' +
     '<div class="club-top"><span class="badge gray">' + esc(c.category) + '</span>' +
     (c.recruiting ? '<span class="badge green">모집 중</span>' : '<span class="badge gray">모집 마감</span>') + '</div>' +
     '<h3>' + esc(c.name) + '</h3><p>' + esc(c.description) + '</p>' +
-    '<div style="display:flex;gap:8px;margin-top:4px">' +
-    (c.recruiting ? '<button class="btn sm primary" data-apply-club="' + esc(c.id) + '">신청하기</button>' : '<button class="btn sm" disabled>모집 마감</button>') +
+    '<div class="club-nums">' +
+      '<span>' + icon('users') + '부원 ' + members + '명</span>' +
+      '<span>' + icon('clock') + '신청 ' + pending + '건</span>' +
+      (applyBtn ? '<span>' + applyBtn + '</span>' : '') +
+    '</div>' +
+    '<div style="display:flex;gap:8px;margin-top:4px;align-items:center">' +
+      '<a class="btn sm" href="#/campus/club?id=' + encodeURIComponent(c.id) + '">공간 열기</a>' +
+      (status === 'pending' || status === 'approved'
+        ? '<a class="btn sm" href="#/campus/club?id=' + encodeURIComponent(c.id) + '">내 신청 확인</a>'
+        : (c.recruiting
+            ? '<button class="btn sm primary" data-apply-club="' + esc(c.id) + '">' + (status === 'rejected' ? '다시 신청' : '가입 신청') + '</button>'
+            : '<button class="btn sm" disabled>모집 마감</button>')) +
     '</div></article>';
 }
 
@@ -1799,7 +1943,7 @@ function reservedChip(status) {
   return '<span class="badge ochre">승인 대기</span>';
 }
 
-return {gemCard, rankRow, materialRow, postRow, clubCard, noticeRow, statusBadge, reservedChip};
+return {gemCard, rankRow, materialRow, postRow, placeLabel, clubCard, noticeRow, statusBadge, reservedChip};
 })();
 __mods['store'] = (function(){
 const {SEED, DEMO_GEM_IDS, NOTICES_SEED} = __mods['seed'];
@@ -1823,6 +1967,79 @@ function deviceId() {
     localStorage.setItem(LS_DEV, d);
   }
   return d;
+}
+
+/* 동아리 신청을 본인 계정 기준으로 찾기 위한 값들.
+   서버에는 Google 로그인 이메일(email)과 기기 토큰(device)을 함께 보냅니다. */
+const LS_AUTH = 'deu.km.hub.auth.v1';
+const LS_MYAPPS = 'deu.km.hub.myapps.v1';
+
+function myEmail() {
+  try {
+    const u = JSON.parse(localStorage.getItem(LS_AUTH) || 'null');
+    return u && u.email ? String(u.email).toLowerCase() : '';
+  } catch (e) { return ''; }
+}
+
+/* 서버가 내 신청을 돌려주지 않는 경우(백엔드 미배포 등)에도 화면에 남도록
+   이 브라우저에 마지막 신청을 적어 둡니다. */
+function readMyAppsLocal() {
+  try { return JSON.parse(localStorage.getItem(LS_MYAPPS) || '[]') || []; } catch (e) { return []; }
+}
+function writeMyAppsLocal(list) {
+  try { localStorage.setItem(LS_MYAPPS, JSON.stringify(list)); } catch (e) { /* ignore */ }
+}
+
+/* 동아리 신청 상태를 정리합니다 — 받은 신청 · 내 신청 · 동아리별 인원.
+   상태 코드: pending(대기중) · approved(승인됨) · rejected(반려). */
+function normalizeClubs(s) {
+  const mail = myEmail();
+  const dev = deviceId();
+  if (!Array.isArray(s.clubApps)) s.clubApps = [];
+  s.clubApps.forEach((a) => { if (a.status === 'received') a.status = 'pending'; });
+
+  const mine = Array.isArray(s.myClubApps) && s.myClubApps.length
+    ? s.myClubApps
+    : s.clubApps.filter((a) =>
+        (a.email && mail && String(a.email).toLowerCase() === mail) ||
+        (!a.email && a.device && a.device === dev));
+
+  // 서버가 준 내 신청을 우선하고, 없으면 이 브라우저에 적어 둔 신청을 덧붙입니다.
+  const byClub = {};
+  readMyAppsLocal().forEach((a) => { if (a && a.clubId) byClub[a.clubId] = a; });
+  mine.forEach((a) => { if (a && a.clubId) byClub[a.clubId] = a; });
+  s.myClubApps = Object.keys(byClub).map((k) => byClub[k]);
+
+  s.clubs = (s.clubs || []).map((c) => {
+    const list = s.clubApps.filter((a) => String(a.clubId) === String(c.id));
+    const members = list.filter((a) => a.status === 'approved').length;
+    const pending = list.filter((a) => a.status === 'pending').length;
+    return Object.assign({}, c, {
+      members: typeof c.members === 'number' ? c.members : members,
+      pending: typeof c.pending === 'number' ? c.pending : pending,
+    });
+  });
+}
+
+function myClubApp(clubId) {
+  return (getState().myClubApps || []).find((a) => String(a.clubId) === String(clubId)) || null;
+}
+function isClubMember(clubId) {
+  const a = myClubApp(clubId);
+  return !!a && a.status === 'approved';
+}
+function isClubLeader(club) {
+  const mail = myEmail();
+  return !!(club && club.leaderEmail && mail && String(club.leaderEmail).toLowerCase() === mail);
+}
+function clubStats(clubId) {
+  const s = getState();
+  const c = (s.clubs || []).find((x) => String(x.id) === String(clubId)) || {};
+  const list = (s.clubApps || []).filter((a) => String(a.clubId) === String(clubId));
+  return {
+    members: typeof c.members === 'number' ? c.members : list.filter((a) => a.status === 'approved').length,
+    pending: typeof c.pending === 'number' ? c.pending : list.filter((a) => a.status === 'pending').length,
+  };
 }
 
 /* 프로필은 역할에 맞게 정리해서 돌려줍니다(교원·조교에게 학년이 남지 않도록). */
@@ -1898,7 +2115,7 @@ function getMode() { return mode; }
 
 /* ---------- network ---------- */
 async function call(action, payload = {}) {
-  const body = JSON.stringify({ action, payload, device: deviceId(), pin: getPin() });
+  const body = JSON.stringify({ action, payload, device: deviceId(), pin: getPin(), email: myEmail() });
   const res = await fetch(API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1921,18 +2138,21 @@ async function load() {
       mergeQuestions(state.gems);
       mergeDemo(state.gems);
       state.notices = mergeNotices(d.notices);
+      normalizeClubs(state);
       return state;
     } catch (e) {
       console.warn('API 연결 실패, 체험 모드로 전환:', e.message);
       mode = 'local';
       state = readLocal();
       state.offline = true;
+      normalizeClubs(state);
       return state;
     }
   }
   state = readLocal();
   mergeDemo(state.gems);
   state.notices = mergeNotices(state.notices);
+  normalizeClubs(state);
   return state;
 }
 
@@ -1991,9 +2211,41 @@ function localMutate(action, p) {
     }
     case 'club.apply': {
       if (!p.name || !p.motivation) throw new Error('이름과 지원 동기는 필요합니다');
-      const a = { id: uid('app'), clubId: p.clubId, name: p.name, studentId: p.studentId || '', grade: p.grade || '', motivation: p.motivation, status: 'received', createdAt: nowISO() };
+      const clubId = String(p.clubId);
+      const mine = s.clubApps.filter((a) => String(a.clubId) === clubId && a.status !== 'rejected' &&
+        ((p.email && String(a.email).toLowerCase() === String(p.email).toLowerCase()) || (!p.email && a.device === deviceId())));
+      if (mine.length) throw new Error('이미 신청한 동아리입니다. 승인 결과는 이 화면에서 확인할 수 있습니다');
+      const a = {
+        id: uid('app'), clubId, name: p.name, studentId: p.studentId || '', grade: p.grade || '',
+        motivation: p.motivation, status: 'pending', email: p.email || '', device: deviceId(),
+        createdAt: nowISO(), decidedAt: '', memo: '',
+      };
       s.clubApps.push(a);
+      if (!Array.isArray(s.myClubApps)) s.myClubApps = [];
+      s.myClubApps.push(a);
       return { application: a };
+    }
+    case 'club.decide': {
+      const a = s.clubApps.find((x) => x.id === p.id);
+      if (!a) throw new Error('신청을 찾을 수 없습니다');
+      if (p.status !== 'approved' && p.status !== 'rejected') throw new Error('승인 또는 반려만 가능합니다');
+      const club = (s.clubs || []).find((c) => String(c.id) === String(a.clubId));
+      const mail = myEmail();
+      const allowed = isAdmin() || !!(club && club.leaderEmail && mail && String(club.leaderEmail).toLowerCase() === mail);
+      if (!allowed) throw new Error('동아리장 또는 관리자만 승인·반려할 수 있습니다');
+      a.status = p.status;
+      a.decidedAt = nowISO();
+      a.memo = p.memo || '';
+      return { application: a };
+    }
+    case 'club.post.create': {
+      if (!p.title || !p.body) throw new Error('제목과 내용을 채워 주세요');
+      const post = {
+        id: uid('cp'), grade: '동아리:' + String(p.clubId), kind: p.kind === 'notice' ? 'notice' : 'post',
+        author: p.author || '익명', title: p.title, body: p.body, createdAt: nowISO(), comments: [],
+      };
+      s.posts.unshift(post);
+      return { post };
     }
     case 'idea.create': {
       const i = { id: uid('idea'), title: p.title, body: p.body || '', author: p.author || '익명', createdAt: nowISO(), votes: 0 };
@@ -2042,11 +2294,23 @@ async function act(action, payload = {}) {
   try {
     if (mode === 'live') {
       const d = await call(action, payload);
+      // 동아리 신청은 서버가 내 신청 목록을 돌려주기 전에도 화면에 남도록 적어 둡니다.
+      if (action === 'club.apply' && d && d.application) {
+        const saved = readMyAppsLocal().filter((a) => String(a.clubId) !== String(d.application.clubId));
+        saved.push(Object.assign({}, d.application, { email: payload.email || myEmail() }));
+        writeMyAppsLocal(saved);
+      }
       await load();
       return d;
     }
     const out = localMutate(action, payload);
+    if (action === 'club.apply' && out && out.application) {
+      const saved = readMyAppsLocal().filter((a) => String(a.clubId) !== String(out.application.clubId));
+      saved.push(out.application);
+      writeMyAppsLocal(saved);
+    }
     writeLocal();
+    normalizeClubs(state);
     return out;
   } finally {
     busy = false;
@@ -2094,7 +2358,7 @@ function publicStats() {
   return { gems: s.gems.length, todayRes, weekPosts, likes, runs, rooms: s.rooms.filter((r) => r.active).length };
 }
 
-return {deviceId, getMe, setMe, getPin, setPin, isAdmin, resetLocal, getState, getMode, load, act, trackGemRun, adminLogin, publicStats};
+return {deviceId, myEmail, myClubApp, isClubMember, isClubLeader, clubStats, getMe, setMe, getPin, setPin, isAdmin, resetLocal, getState, getMode, load, act, trackGemRun, adminLogin, publicStats};
 })();
 __mods['qr'] = (function(){
 const {esc, attr, icon, toast, openSheet} = __mods['ui'];
@@ -2258,6 +2522,28 @@ function accountHtmlFor(g) {
   return '<p class="gl-acct ' + note.tone + '">' + icon('google') + '<span>' + note.html + '</span></p>';
 }
 
+/* 프롬프트 블록.
+   실제 Gem이 연결된 앱(isGem)은 Gem 안에 지침이 이미 들어 있어 실행에 프롬프트가 필요 없습니다.
+   그래서 화면에는 크게 띄우지 않고 하단의 작은 '프롬프트 참고 보기' 접힘으로만 둡니다(시트 데이터는 백업용으로 그대로 유지).
+   Gem 링크가 없는 앱은 예전처럼 프롬프트를 펼친 채 보여 주어 바로 복사해 쓸 수 있게 합니다. */
+function promptSectionHtml(g, isGem) {
+  const vars = varsOf(g.prompt || '');
+  const promptHtml = esc(g.prompt || '').replace(/\{\{([^}]+)\}\}/g, '<span class="gl-var">{{$1}}</span>');
+  const body =
+    (isGem ? '<p class="gl-prompt-note">Gem에 지침이 이미 들어 있어 실행할 때는 필요하지 않습니다. 새 Gem을 만들거나 다른 AI로 옮길 때 쓰는 백업 원문입니다.</p>' : '') +
+    '<pre class="prompt-box">' + promptHtml + '</pre>' +
+    (vars.length
+      ? '<div class="gl-vars">' + vars.map((v) => '<label>' + esc(v) + '<input class="input" data-gl-var="' + attr(v) + '" placeholder="' + esc(v) + '" /></label>').join('') + '</div>' +
+        '<div class="gl-prompt-foot"><button class="btn sm" data-gl-copy-prompt>프롬프트 복사</button><button class="btn sm primary" data-gl-copy-filled>값 채워 복사</button></div>'
+      : '<div class="gl-prompt-foot"><button class="btn sm" data-gl-copy-prompt>프롬프트 복사</button></div>') +
+    (g.usage ? '<p class="gl-usage">' + esc(g.usage) + '</p>' : '');
+  return '<details class="gl-prompt' + (isGem ? ' gl-prompt-backup' : '') + '"' + (isGem ? '' : ' open') + '>' +
+    '<summary>' + icon('down') + (isGem ? '프롬프트 참고 보기' : '시스템 프롬프트') +
+      '<span class="gl-count">' + (g.prompt || '').length.toLocaleString() + '자</span></summary>' +
+    '<div class="gl-prompt-body">' + body + '</div>' +
+  '</details>';
+}
+
 function closeLauncher() {
   if (hostEl) { hostEl.remove(); hostEl = null; }
   if (escHandler) { document.removeEventListener('keydown', escHandler); escHandler = null; }
@@ -2271,10 +2557,9 @@ function openLauncher(id) {
   closeLauncher();
   openId = id;
 
-  const vars = varsOf(g.prompt || '');
   const qs = questionsOf(g);
   const isGem = GEM_URL.test(g.link || '');
-  const promptHtml = esc(g.prompt || '').replace(/\{\{([^}]+)\}\}/g, '<span class="gl-var">{{$1}}</span>');
+  const promptSection = promptSectionHtml(g, isGem);
 
   hostEl = document.createElement('div');
   hostEl.id = 'gemLauncher';
@@ -2302,22 +2587,13 @@ function openLauncher(id) {
         '<p class="gl-hint">' + esc(hintFor(g)) + '</p>' +
         '<h4 class="gl-sub">추천 질문</h4>' +
         qs.map((q) => '<button class="gl-q" data-gl-copy="' + attr(q) + '"><span>' + esc(q) + '</span>' + icon('copy') + '</button>').join('') +
-        '<details class="gl-prompt">' +
-          '<summary>' + icon('down') + '시스템 프롬프트 보기<span class="gl-count">' + (g.prompt || '').length.toLocaleString() + '자</span></summary>' +
-          '<div class="gl-prompt-body">' +
-            '<pre class="prompt-box">' + promptHtml + '</pre>' +
-            (vars.length
-              ? '<div class="gl-vars">' + vars.map((v) => '<label>' + esc(v) + '<input class="input" data-gl-var="' + attr(v) + '" placeholder="' + esc(v) + '" /></label>').join('') + '</div>' +
-                '<div class="gl-prompt-foot"><button class="btn sm" data-gl-copy-prompt>프롬프트 복사</button><button class="btn sm primary" data-gl-copy-filled>값 채워 복사</button></div>'
-              : '<div class="gl-prompt-foot"><button class="btn sm" data-gl-copy-prompt>프롬프트 복사</button></div>') +
-            (g.usage ? '<p class="gl-usage">' + esc(g.usage) + '</p>' : '') +
-          '</div>' +
-        '</details>' +
+        (isGem ? '' : promptSection) +
         '<div class="gl-foot">' +
           '<span>' + esc(g.author) + ' · ' + fmtDate(g.createdAt, true) + '</span>' +
           '<button class="badge line gl-share" data-gl-share2>' + icon('qr') + ' QR 공유</button>' +
           '<button class="badge' + (getState().myLikes[g.id] ? ' red' : '') + ' gl-like" data-gl-like>' + icon('heart') + ' 좋아요 ' + (g.likes || 0) + '</button>' +
         '</div>' +
+        (isGem ? promptSection : '') +
       '</div>' +
     '</aside>';
 
@@ -2719,8 +2995,8 @@ function renderInfo(root, subtabs) {
 return {renderInfo};
 })();
 __mods['views_campus'] = (function(){
-const {act, getState, getMe} = __mods['store'];
-const {materialRow, postRow, clubCard, statusBadge} = __mods['cards'];
+const {act, getState, getMe, myEmail, myClubApp, isClubMember, isClubLeader, clubStats, isAdmin} = __mods['store'];
+const {materialRow, postRow, clubCard, statusBadge, placeLabel} = __mods['cards'];
 const {esc, attr, icon, toast, openSheet, closeSheet, refresh, fmtRel, fmtDate, initials, gradesFor, gradeLabelFor} = __mods['ui'];
 const {LOUNGE_BOARDS} = __mods['seed'];
 const {renderInfo} = __mods['views_notices'];
@@ -2745,6 +3021,7 @@ function render(root, params) {
 
   if (tab === 'lounges') return renderLounges(root, subtabs);
   if (tab === 'clubs') return renderClubs(root, subtabs);
+  if (tab === 'club') return renderClubSpace(root, subtabs, params && params.id);
   if (tab === 'info') return renderInfo(root, subtabs);
 
   const rooms = ['전체'].concat(Array.from(new Set(s.materials.map((m) => m.room))));
@@ -2792,10 +3069,175 @@ function defaultBoard(me) {
 
 function renderClubs(root, subtabs) {
   const s = getState();
+  const mine = (s.myClubApps || []);
+  const mineRow = mine.length
+    ? '<section class="section"><div class="section-head"><h2>내 동아리</h2><span class="more">신청한 동아리 ' + mine.length + '곳</span></div>' +
+      '<div class="club-grid">' + mine.map((a) => {
+        const c = s.clubs.find((x) => String(x.id) === String(a.clubId));
+        if (!c) return '';
+        return '<a class="club-mine" href="#/campus/club?id=' + encodeURIComponent(c.id) + '">' +
+          '<strong>' + esc(c.name) + '</strong>' +
+          '<span>' + clubStatusChip(a.status) + '</span>' +
+          '<small>' + (a.status === 'approved' ? '동아리 게시판을 쓸 수 있습니다' : a.status === 'pending' ? '동아리장 확인을 기다리고 있습니다' : '반려된 신청입니다 — 다시 신청할 수 있습니다') + '</small>' +
+        '</a>';
+      }).join('') + '</div></section>'
+    : '';
+
   root.innerHTML = subtabs +
-    '<div class="page-head"><div><h1>동아리</h1><p>동아리 안내와 신청을 한 곳에서. 신청은 학과사무실로 전달됩니다.</p></div></div>' +
-    '<div class="club-grid">' + s.clubs.map(clubCard).join('') + '</div>' +
-    '<p class="small-note" style="margin-top:16px">동아리 연락처·모집 일정은 학과사무실(202호, 051-890-3305)로 문의하세요.</p>';
+    '<div class="page-head"><div><h1>동아리</h1><p>동아리마다 전용 공간에서 소개·공지·게시판을 보고, 가입 신청과 승인 결과를 확인합니다.</p></div></div>' +
+    mineRow +
+    '<div class="club-grid">' + s.clubs.map((c) => clubCard(c, myClubApp(c.id))).join('') + '</div>' +
+    '<p class="small-note" style="margin-top:16px">가입 신청은 동아리장이 확인합니다. 승인·반려 결과는 이 화면과 <b>내 동아리</b>에 그대로 남습니다. 동아리 연락처·모집 일정 문의는 학과사무실(202호, 051-890-3305)로 연락하세요.</p>';
+}
+
+/* 신청 상태 배지 — 화면 전체에서 같은 말을 쓰도록 모았습니다. */
+function clubStatusChip(status) {
+  if (status === 'approved') return '<span class="badge green">승인됨</span>';
+  if (status === 'rejected') return '<span class="badge red">반려</span>';
+  if (status === 'pending' || status === 'received') return '<span class="badge ochre">대기중</span>';
+  return '<span class="badge gray">신청 전</span>';
+}
+
+/* 동아리 전용 공간 — 소개·활동 안내 · 공지 · 게시판 · 신청 현황을 한 화면에 모읍니다. */
+function renderClubSpace(root, subtabs, clubId) {
+  const s = getState();
+  const c = s.clubs.find((x) => String(x.id) === String(clubId));
+  if (!c) {
+    root.innerHTML = subtabs + '<div class="empty" style="margin-top:20px"><strong>동아리를 찾을 수 없습니다</strong>목록에서 다시 선택해 주세요.</div>';
+    return;
+  }
+  const app = myClubApp(c.id);
+  const member = isClubMember(c.id);
+  const leader = isClubLeader(c) || isAdmin();
+  const stats = clubStats(c.id);
+  const all = s.posts.filter((p) => String(p.grade) === '동아리:' + String(c.id));
+  const byNew = (a, b) => String(b.createdAt).localeCompare(String(a.createdAt));
+  const notices = all.filter((p) => p.kind === 'notice').sort(byNew);
+  const board = all.filter((p) => p.kind !== 'notice').sort(byNew);
+  const apps = (s.clubApps || []).filter((a) => String(a.clubId) === String(c.id));
+  const pendings = apps.filter((a) => a.status === 'pending' || a.status === 'received');
+  const done = apps.filter((a) => a.status === 'approved' || a.status === 'rejected');
+  const canSeeBoard = member || leader;
+
+  const statusBox = app
+    ? '<div class="myapp ' + (app.status === 'approved' ? 'approved' : app.status === 'rejected' ? 'rejected' : 'pending') + '">' +
+        '<div class="myapp-top">' + clubStatusChip(app.status) + '<b>' + esc(c.name) + ' 가입 신청</b><span>' + fmtDate(app.createdAt, true) + '</span></div>' +
+        (app.motivation ? '<p class="myapp-mot">“' + esc(app.motivation) + '”</p>' : '') +
+        '<p class="small-note" style="margin:0">' +
+          (app.status === 'approved' ? '동아리원으로 승인되었습니다. 아래 동아리 게시판과 공지를 자유롭게 쓸 수 있습니다.' :
+           app.status === 'rejected' ? '이번 신청은 반려되었습니다.' + (app.memo ? ' 사유: ' + esc(app.memo) : '') + ' 다음 모집에서 다시 신청할 수 있습니다.' :
+           '동아리장이 확인하면 이 화면에 바로 표시됩니다.') + '</p>' +
+      '</div>'
+    : '<div class="myapp">' +
+        '<div class="myapp-top"><b>아직 가입하지 않았습니다</b></div>' +
+        '<p class="small-note" style="margin:0">' + (c.recruiting ? '지원 동기를 적어 신청하면 동아리장이 확인합니다.' : '이번 학기 모집은 마감되었습니다. 다음 모집 공지를 기다려 주세요.') + '</p>' +
+        (c.recruiting ? '<div style="margin-top:10px"><button class="btn primary sm" data-apply-club="' + esc(c.id) + '">가입 신청</button></div>' : '') +
+      '</div>';
+
+  const facts = [
+    c.activity ? '<li><b>활동</b>' + esc(c.activity) + '</li>' : '',
+    c.meet ? '<li><b>모임</b>' + esc(c.meet) + '</li>' : '',
+    c.leaderName ? '<li><b>동아리장</b>' + esc(c.leaderName) + '</li>' : '',
+    c.contact ? '<li><b>문의</b>' + esc(c.contact) + '</li>' : '',
+  ].join('');
+
+  root.innerHTML = subtabs +
+    '<a class="club-back" href="#/campus/clubs">' + icon('left') + '동아리 목록</a>' +
+    '<div class="club-hero">' +
+      '<div class="club-hero-top"><span class="badge gray">' + esc(c.category) + '</span>' +
+        (c.recruiting ? '<span class="badge green">모집 중</span>' : '<span class="badge gray">모집 마감</span>') +
+        (member ? '<span class="badge green">동아리원</span>' : '') +
+        (leader ? '<span class="badge line">동아리장 권한</span>' : '') + '</div>' +
+      '<h1>' + esc(c.name) + '</h1>' +
+      '<p>' + esc(c.description) + '</p>' +
+      '<div class="club-stats">' +
+        '<div class="club-stat"><b>' + stats.members + '</b><span>현재 부원</span></div>' +
+        '<div class="club-stat"><b>' + stats.pending + '</b><span>신청 대기</span></div>' +
+        '<div class="club-stat"><b>' + notices.length + '</b><span>공지</span></div>' +
+      '</div>' +
+    '</div>' +
+    statusBox +
+    '<section class="section"><div class="section-head"><h2>소개·활동 안내</h2></div>' +
+      '<div class="card pad"><p class="club-intro">' + esc(c.intro || c.description) + '</p>' +
+      (facts ? '<ul class="club-facts">' + facts + '</ul>' : '') + '</div></section>' +
+    '<section class="section"><div class="section-head"><h2>공지</h2>' +
+      (leader ? '<button class="btn sm" id="newNotice">' + icon('plus') + '공지 작성</button>' : '<span class="more">누구나 볼 수 있습니다</span>') + '</div>' +
+      (notices.length ? '<div class="rows">' + notices.map(postRow).join('') + '</div>'
+        : '<div class="empty" style="padding:22px"><strong>아직 공지가 없습니다</strong>' + (leader ? '공지 작성으로 첫 소식을 남겨 보세요.' : '동아리장이 공지를 올리면 여기에 보입니다.') + '</div>') +
+    '</section>' +
+    '<section class="section"><div class="section-head"><h2>동아리 게시판</h2>' +
+      (member ? '<button class="btn sm" id="newClubPost">' + icon('plus') + '글쓰기</button>' : '<span class="more">동아리원 전용</span>') + '</div>' +
+      (canSeeBoard
+        ? (board.length ? '<div class="rows">' + board.map(postRow).join('') + '</div>'
+            : '<div class="empty" style="padding:22px"><strong>게시판이 조용합니다</strong>첫 글을 남겨 보세요.</div>')
+        : '<div class="club-locked">' + icon('lock') + '<div><strong>동아리원만 볼 수 있는 게시판입니다</strong><p>가입이 승인되면 이 자리에 게시판이 열리고, 글과 댓글을 남길 수 있습니다.</p></div></div>') +
+    '</section>' +
+    (leader
+      ? '<section class="section"><div class="section-head"><h2>가입 신청 관리</h2><span class="more">대기 ' + pendings.length + '건 · 처리 ' + done.length + '건</span></div>' +
+        (pendings.length
+          ? '<div class="rows">' + pendings.map((a) =>
+              '<div class="app-row"><span class="app-main"><strong>' + esc(a.name) + (a.grade ? ' · ' + esc(a.grade) : '') + '</strong>' +
+              '<span>' + (a.email ? esc(a.email) : '이메일 없음') + (a.studentId ? ' · ' + esc(a.studentId) : '') + ' · ' + fmtDate(a.createdAt) + '</span>' +
+              '<p>' + esc(a.motivation) + '</p></span>' +
+              '<span style="display:flex;gap:6px;flex:none">' +
+              '<button class="btn sm primary" data-app-ok="' + esc(a.id) + '">승인</button>' +
+              '<button class="btn sm danger" data-app-no="' + esc(a.id) + '">반려</button></span></div>').join('') + '</div>'
+          : '<p class="small-note" style="margin:-4px 0 10px">대기 중인 신청이 없습니다.</p>') +
+        (done.length
+          ? '<details class="gl-prompt" style="margin-top:12px"><summary>' + icon('down') + '처리한 신청 보기<span class="gl-count">' + done.length + '건</span></summary>' +
+            '<div class="gl-prompt-body">' + done.map((a) => '<div class="app-row done"><span class="app-main"><strong>' + esc(a.name) + '</strong><span>' + fmtDate(a.createdAt) + (a.memo ? ' · ' + esc(a.memo) : '') + '</span></span>' + clubStatusChip(a.status) + '</div>').join('') + '</div></details>'
+          : '') +
+      '</section>'
+      : '') +
+    '<p class="small-note" style="margin-top:16px">동아리 공간의 글은 동아리원에게만 보입니다. 환자 정보·미공개 연구 데이터·개인 연락처는 올리지 않습니다.</p>';
+
+  const nn = root.querySelector('#newNotice');
+  if (nn) nn.addEventListener('click', () => openClubPostForm(c.id, 'notice'));
+  const np = root.querySelector('#newClubPost');
+  if (np) np.addEventListener('click', () => openClubPostForm(c.id, 'post'));
+  root.querySelectorAll('[data-app-ok]').forEach((b) => b.addEventListener('click', () => decideApp(b.dataset.appOk, 'approved')));
+  root.querySelectorAll('[data-app-no]').forEach((b) => b.addEventListener('click', () => decideApp(b.dataset.appNo, 'rejected')));
+}
+
+async function decideApp(id, status) {
+  try {
+    await act('club.decide', { id, status, email: myEmail(), pin: '' });
+    toast(status === 'approved' ? '신청을 승인했습니다' : '신청을 반려했습니다');
+    refresh();
+  } catch (e) { toast(e.message); }
+}
+
+/* 동아리 공지·게시글 쓰기 */
+function openClubPostForm(clubId, kind) {
+  const s = getState();
+  const c = s.clubs.find((x) => String(x.id) === String(clubId));
+  if (!c) return;
+  const me = getMe();
+  const isNotice = kind === 'notice';
+  const body =
+    '<form class="form" id="cpForm">' +
+      '<div class="field"><label for="cpTitle">' + (isNotice ? '공지 제목' : '글 제목') + '</label><input class="input" id="cpTitle" maxlength="80" required placeholder="' + (isNotice ? '예: 12월 답사 일정 안내' : '예: 이번 주 연습 후기 공유') + '" /></div>' +
+      '<div class="field"><label for="cpBody">내용</label><textarea class="input" id="cpBody" rows="6" required placeholder="동아리원에게 전할 내용을 적어 주세요."></textarea></div>' +
+      '<div class="field"><label for="cpAuthor">이름</label><input class="input" id="cpAuthor" value="' + attr(me.name || '') + '" placeholder="표시될 이름" /></div>' +
+      '<p class="small-note">' + (isNotice ? '공지는 동아리 밖에서도 보입니다. 개인 연락처·환자 정보는 쓰지 않습니다.' : '게시글은 승인된 동아리원에게만 보입니다.') + '</p>' +
+      '<div class="form-foot"><button type="button" class="btn" data-close>취소</button><button class="btn primary">' + (isNotice ? '공지 올리기' : '글 올리기') + '</button></div>' +
+    '</form>';
+  const sheet = openSheet({ title: (isNotice ? '공지 작성' : '동아리 글쓰기'), sub: c.name, body });
+  sheet.querySelector('#cpForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const title = sheet.querySelector('#cpTitle').value.trim();
+    const text = sheet.querySelector('#cpBody').value.trim();
+    if (!title || !text) return toast('제목과 내용을 채워 주세요');
+    const btn = sheet.querySelector('button.primary');
+    btn.disabled = true;
+    try {
+      await act('club.post.create', {
+        clubId: c.id, kind: isNotice ? 'notice' : 'post', title, body: text,
+        author: sheet.querySelector('#cpAuthor').value.trim() || '동아리원', email: myEmail(),
+      });
+      closeSheet(); toast(isNotice ? '공지를 올렸습니다' : '글을 올렸습니다'); refresh();
+    } catch (err) { btn.disabled = false; toast(err.message); }
+  });
 }
 
 function openMaterial(id) {
@@ -2881,7 +3323,7 @@ function openPost(id) {
       '<div class="field"><label for="cBody">댓글</label><input class="input" id="cBody" placeholder="짧게 남겨 주세요" /></div></div>' +
       '<div class="form-foot"><button class="btn primary sm">댓글 등록</button></div>' +
     '</form>';
-  const sheet = openSheet({ title: p.title, sub: p.grade + ' 라운지', body });
+  const sheet = openSheet({ title: p.title, sub: placeLabel(p) + (String(p.grade).indexOf('동아리:') === 0 ? ' 게시판' : ' 라운지'), body });
   sheet.querySelector('#cForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const bodyTxt = sheet.querySelector('#cBody').value.trim();
@@ -2929,9 +3371,12 @@ function openPostForm(grade) {
 
 function openClubApply(id) {
   const s = getState();
-  const c = s.clubs.find((x) => x.id === id);
+  const c = s.clubs.find((x) => String(x.id) === String(id));
   if (!c) return;
   const me = getMe();
+  const mine = myClubApp(c.id);
+  if (mine && mine.status === 'pending') { toast('이미 신청했습니다. 동아리장 확인을 기다리고 있습니다'); return; }
+  if (mine && mine.status === 'approved') { toast('이미 동아리원으로 승인되었습니다'); return; }
   // 학년·학번은 학부생·대학원생에게만 묻습니다(교원·운영·조교에게는 학생 전용 칸을 숨김).
   const grades = gradesFor(me.role);
   const studentFields =
@@ -2940,6 +3385,7 @@ function openClubApply(id) {
   const body =
     '<p class="desc">' + esc(c.description) + '</p>' +
     '<p class="small-note" style="margin:8px 0 14px">' + esc(c.contact || '') + '</p>' +
+    (mine && mine.status === 'rejected' ? '<div class="alert warn"><span>' + icon('info') + '</span><div><strong>지난 신청이 반려되었습니다</strong>다시 신청할 수 있습니다.' + (mine.memo ? ' 사유: ' + esc(mine.memo) : '') + '</div></div>' : '') +
     '<form class="form" id="appForm">' +
       '<div class="grid-2"' + (grades.length ? '' : ' style="grid-template-columns:1fr"') + '>' +
         '<div class="field"><label for="aName">이름</label><input class="input" id="aName" value="' + attr(me.name || '') + '" required /></div>' +
@@ -2948,9 +3394,10 @@ function openClubApply(id) {
       (grades.length ? '<div class="field"><label for="aSid">학번 <span class="hint">선택</span></label><input class="input" id="aSid" placeholder="동아리에서 확인용으로만 씁니다" /></div>' : '') +
       '<div class="field"><label for="aMot">' + (grades.length ? '지원 동기' : '참여 목적') + '</label><textarea class="input" id="aMot" rows="3" required placeholder="간단히 적어 주세요"></textarea></div>' +
       (grades.length ? '' : '<p class="small-note">교원·운영·조교는 학년·학번 없이 신청합니다. 동아리에서 확인이 필요하면 학과사무실로 연락드립니다.</p>') +
+      '<p class="small-note">신청은 <b>' + esc(myEmail() || '이 브라우저') + '</b> 기준으로 남고, 승인 결과는 동아리 공간에서 확인할 수 있습니다.</p>' +
       '<div class="form-foot"><button type="button" class="btn" data-close>취소</button><button class="btn primary">신청하기</button></div>' +
     '</form>';
-  const sheet = openSheet({ title: c.name + ' 신청', sub: c.category, body });
+  const sheet = openSheet({ title: c.name + ' 가입 신청', sub: c.category, body });
   sheet.querySelector('#appForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = sheet.querySelector('button.primary');
@@ -2964,13 +3411,16 @@ function openClubApply(id) {
         grade: gradeSel ? gradeSel.value : '',
         studentId: sidEl ? sidEl.value.trim() : '',
         motivation: sheet.querySelector('#aMot').value.trim(),
+        email: myEmail(),
       });
-      closeSheet(); toast('신청을 접수했습니다. 학과사무실에서 안내드립니다');
+      closeSheet(); toast('가입 신청을 접수했습니다. 동아리장이 확인하면 상태가 바뀝니다');
+      location.hash = '#/campus/club?id=' + encodeURIComponent(c.id);
+      refresh();
     } catch (err) { btn.disabled = false; toast(err.message); }
   });
 }
 
-return {render, openMaterial, openMaterialForm, openPost, openPostForm, openClubApply};
+return {render, clubStatusChip, openClubPostForm, openMaterial, openMaterialForm, openPost, openPostForm, openClubApply};
 })();
 __mods['views_rooms'] = (function(){
 const {act, getState, getMe, isAdmin, adminLogin, setPin, getPin} = __mods['store'];
@@ -3612,6 +4062,113 @@ function mountAccount(sheet) {
 
 return {openMe};
 })();
+__mods['views_welcome'] = (function(){
+/* 첫 접속 사용 설명서(온보딩) — 로그인 후 처음 들어온 사람에게 한 번 보여 줍니다.
+   헤더의 `? 사용법` 버튼으로 언제든 다시 열 수 있습니다.
+   '다시 보지 않기'를 체크하고 시작하면 이 브라우저에는 다시 뜨지 않습니다. */
+const {esc, icon, openSheet, closeSheet} = __mods['ui'];
+const {getUser} = __mods['auth'];
+const LS_SEEN = 'deu.km.hub.welcome.v1';
+
+function welcomeSeen() {
+  try { return !!localStorage.getItem(LS_SEEN); } catch (e) { return false; }
+}
+function markWelcomeSeen() {
+  try { localStorage.setItem(LS_SEEN, new Date().toISOString()); } catch (e) { /* ignore */ }
+}
+
+const STEPS = [
+  {
+    icon: 'google',
+    title: '학교 계정으로 로그인하고 신분을 정합니다',
+    body: '오른쪽 위 <b>사람 아이콘</b>에서 이름과 구분(학부생·대학원생·교원·운영·조교)을 고릅니다. 학부생은 학년, 대학원생은 과정을 함께 고르면 라운지와 예약 화면이 내 기준으로 열립니다.',
+    tip: '@g.deu.ac.kr 계정으로 로그인해 두면 Gem·자료 링크가 학교 계정으로 바로 열립니다.',
+    href: '#/home', label: '내 정보 열기',
+  },
+  {
+    icon: 'spark',
+    title: '앱스토어에서 Gem을 바로 실행합니다',
+    body: '앱스토어에서 카드를 누르면 오른쪽 아래에 실행 패널이 열립니다. <b>Gemini Gem 바로 실행</b>을 누르면 학교 계정의 완성된 Gem이 열리고, 추천 질문은 눌러서 복사해 대화창에 붙여 넣으면 됩니다.',
+    tip: '시스템 프롬프트는 Gem 안에 이미 들어 있습니다. 필요할 때만 패널 아래 「프롬프트 참고 보기」를 펼쳐 백업 원문을 봅니다.',
+    href: '#/store', label: '앱스토어 열기',
+  },
+  {
+    icon: 'users',
+    title: '캠퍼스에서 라운지·동아리·호실을 씁니다',
+    body: '학년·대학원 <b>라운지</b>에서 질문과 스터디를 나누고, <b>동아리 공간</b>에서 소개·공지·동아리 게시판을 보고 가입 신청과 승인 결과를 확인합니다. <b>호실 예약</b>은 204·205·313호를 신청하고 학사 조교 승인을 받으면 확정됩니다.',
+    tip: '동아리 가입은 지원 동기를 적어 신청하면 동아리장이 승인합니다. 승인 전에는 동아리원 게시판이 잠겨 있습니다.',
+    href: '#/campus/clubs', label: '동아리 보기',
+  },
+  {
+    icon: 'edit',
+    title: '직접 쓴 Gem을 올리고, 필요한 기능을 제안합니다',
+    body: '내가 만든 Gem은 <b>Gem 등록</b>에 지침(프롬프트)과 링크를 넣어 올립니다. 불편한 점은 <b>기능 제안</b>에 남겨 주세요 — 학과사무실과 S&R Lab이 확인해 순서대로 반영합니다.',
+    tip: '환자 정보·미공개 연구 데이터·저작권 제한 자료는 어떤 칸에도 올리지 않습니다.',
+    href: '#/ideas', label: '기능 제안 열기',
+  },
+];
+
+/* opts.auto: 첫 접속 자동 표시(닫기만 해도 '본 기록'으로 남김) */
+function openWelcome(opts = {}) {
+  const user = getUser();
+  const who = user
+    ? '<p class="welcome-acct">' + icon('google') + '<span>지금 <b>' + esc(user.email) + '</b>으로 로그인되어 있습니다.' + (user.verified ? ' 학교 계정이 확인되었습니다.' : ' @g.deu.ac.kr 계정으로 다시 로그인하면 Gem이 바로 열립니다.') + '</span></p>'
+    : '<p class="welcome-acct warn">' + icon('google') + '<span>아직 로그인하지 않았습니다. 오른쪽 위 사람 아이콘에서 <b>@g.deu.ac.kr</b> 계정으로 로그인해 주세요.</span></p>';
+
+  const body =
+    '<p class="welcome-lead">한의과대학 구성원이 <b>Gem · 교실 자료 · 라운지 · 동아리 · 호실</b>을 한 곳에서 쓰는 공간입니다. 아래 네 가지만 알면 바로 쓸 수 있습니다.</p>' +
+    '<ol class="welcome-steps">' +
+      STEPS.map((s) => '<li class="welcome-step">' +
+        '<span class="welcome-no" aria-hidden="true">' + icon(s.icon) + '</span>' +
+        '<div class="welcome-main"><h3>' + esc(s.title) + '</h3><p>' + s.body + '</p>' +
+        '<p class="welcome-tip">' + esc(s.tip) + '</p>' +
+        '<a class="welcome-go" href="' + s.href + '" data-wgo>' + esc(s.label) + icon('right') + '</a></div>' +
+      '</li>').join('') +
+    '</ol>' +
+    who +
+    '<div class="welcome-foot">' +
+      '<label class="check"><input type="checkbox" id="wNever" checked /> 다시 보지 않기</label>' +
+      '<button class="btn primary" id="wStart">시작하기</button>' +
+    '</div>' +
+    '<p class="small-note" style="margin-top:10px">문의 · 학과사무실(한의학관 202호) 051-890-3305 · 3306</p>';
+
+  const sheet = openSheet({
+    title: '동의대 한의과대학 AI 허브 사용 설명서',
+    sub: '30초면 다 쓸 수 있습니다',
+    body,
+    wide: true,
+  });
+
+  const start = sheet.querySelector('#wStart');
+  const never = sheet.querySelector('#wNever');
+  start.addEventListener('click', () => {
+    if (never && never.checked) markWelcomeSeen();
+    closeSheet();
+  });
+  sheet.querySelectorAll('[data-wgo]').forEach((a) => a.addEventListener('click', () => {
+    if (never && never.checked) markWelcomeSeen();
+    closeSheet();
+  }));
+  // 첫 접속 자동 표시는 닫아도 다시 뜨지 않게 기록합니다.
+  if (opts.auto) {
+    const x = sheet.querySelector('[data-close]');
+    if (x) x.addEventListener('click', markWelcomeSeen, { once: true });
+    const back = sheet.closest('.modal-back');
+    if (back) back.addEventListener('click', (e) => { if (e.target === back) markWelcomeSeen(); }, { once: true });
+  }
+  return sheet;
+}
+
+/* 로그인 후 첫 진입에서 한 번만 띄웁니다. */
+function maybeShowWelcome() {
+  if (welcomeSeen()) return false;
+  if (!getUser()) return false;
+  setTimeout(() => openWelcome({ auto: true }), 420);
+  return true;
+}
+
+return {welcomeSeen, markWelcomeSeen, openWelcome, maybeShowWelcome};
+})();
 __mods['app'] = (function(){
 const {load, getState} = __mods['store'];
 const {$, closeSheet, toast} = __mods['ui'];
@@ -3622,6 +4179,7 @@ const rooms = __mods['views_rooms'];
 const ideas = __mods['views_ideas'];
 const guide = __mods['views_guide'];
 const {openMe} = __mods['views_me'];
+const {openWelcome, maybeShowWelcome} = __mods['views_welcome'];
 const {openShare} = __mods['qr'];
 const {getUser} = __mods['auth'];
 const view = () => document.getElementById('view');
@@ -3693,6 +4251,10 @@ document.addEventListener('click', (e) => {
 });
 
 $('#meBtn').addEventListener('click', openMe);
+
+/* 헤더의 `? 사용법` — 사용 설명서를 언제든 다시 엽니다. */
+const helpBtn = $('#helpBtn');
+if (helpBtn) helpBtn.addEventListener('click', () => openWelcome({}));
 $('#adminBtn').addEventListener('click', () => {
   if (!location.hash.startsWith('#/rooms')) location.hash = '#/rooms';
   setTimeout(() => {
@@ -3728,10 +4290,12 @@ async function boot() {
     setTimeout(() => gems.openGem(gp), 160);
   }
 
-  // 첫 방문 안내
-  if (!localStorage.getItem('deu.km.hub.seen')) {
+  // 첫 접속 안내 — 로그인한 사람에게는 사용 설명서를 한 번 보여 줍니다.
+  if (!maybeShowWelcome() && !localStorage.getItem('deu.km.hub.seen')) {
     localStorage.setItem('deu.km.hub.seen', '1');
     setTimeout(() => toast('처음 오셨네요. 오른쪽 위 사람 아이콘에서 이름과 구분(학부생·대학원생·교원·운영·조교)을 설정하면 내 예약을 볼 수 있습니다'), 700);
+  } else {
+    localStorage.setItem('deu.km.hub.seen', '1');
   }
 }
 
@@ -3745,6 +4309,9 @@ function renderWho() {
   el.title = u.name ? u.name + ' (' + u.email + ')' : u.email;
 }
 window.addEventListener('deu:auth', renderWho);
+
+/* 로그인하면 첫 접속이면 사용 설명서를 띄웁니다. */
+window.addEventListener('deu:auth', () => { maybeShowWelcome(); });
 
 boot();
 

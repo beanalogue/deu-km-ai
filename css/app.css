@@ -60,6 +60,11 @@ input,textarea,select{font:inherit;color:inherit}
 .top-actions{margin-left:auto;display:flex;gap:2px}
 .icon-btn{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:var(--ink-2)}
 .icon-btn:hover{background:#eae6dd;color:var(--ink)}
+/* 헤더 `? 사용법` 버튼 — 아이콘 + 글자 */
+.help-btn{display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 11px 0 9px;border-radius:11px;color:var(--ink-2);font-size:12.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.help-btn:hover{background:#eae6dd;color:var(--ink)}
+.help-btn svg{width:17px;height:17px}
+@media(max-width:560px){.help-btn{padding:0 9px}.help-btn span{display:none}}
 .admin-btn.on{background:var(--brand);color:#fff}
 .tabs{max-width:var(--max);margin:0 auto;padding:0 20px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
@@ -332,6 +337,67 @@ h4.sec{font-size:12px;letter-spacing:.06em;color:var(--faint);text-transform:upp
 .club-top{display:flex;align-items:center;gap:8px}
 .club-top .badge{margin-left:auto}
 
+/* ---------- 동아리 전용 공간 ---------- */
+.club-nums{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:11.8px;color:var(--muted);margin-top:2px}
+.club-nums span{display:inline-flex;align-items:center;gap:3px}
+.club-nums svg{width:12px;height:12px;color:var(--faint)}
+.club-back{display:inline-flex;align-items:center;gap:3px;font-size:12.5px;color:var(--muted);margin:4px 0 10px}
+.club-back:hover{color:var(--brand)}
+.club-back svg{width:14px;height:14px}
+.club-hero{padding:18px 18px 16px;border-radius:18px;background:linear-gradient(180deg,#fff,#f8f6f0);border:1px solid var(--line-soft)}
+.club-hero-top{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.club-hero h1{margin:9px 0 0;font-size:22px;letter-spacing:-.04em}
+.club-hero p{margin:6px 0 0;font-size:13.4px;color:var(--muted);line-height:1.65;max-width:640px}
+.club-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:14px;max-width:420px}
+.club-stat{padding:9px 12px;border:1px solid var(--line-soft);border-radius:12px;background:#fff}
+.club-stat b{display:block;font-size:18px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.club-stat span{font-size:11.2px;color:var(--muted)}
+.myapp{margin-top:12px;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:#fff}
+.myapp.pending{background:#fdf6e8;border-color:#efe0bd}
+.myapp.approved{background:#f1f6f4;border-color:#cfe3da}
+.myapp.rejected{background:#fdf2f0;border-color:#f0d7d1}
+.myapp-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;color:var(--faint)}
+.myapp-top b{font-size:13.5px;color:var(--ink);letter-spacing:-.02em}
+.myapp-mot{margin:8px 0 6px;font-size:12.8px;color:var(--ink-2);line-height:1.6;padding-left:11px;border-left:2px solid #dcd6c8}
+.club-facts{display:grid;gap:6px;margin:12px 0 0;padding:0;list-style:none;font-size:12.6px;color:var(--ink-2);line-height:1.6}
+.club-facts li{display:grid;grid-template-columns:52px 1fr;gap:6px}
+.club-facts b{font-size:11.5px;color:var(--muted);font-weight:600;padding-top:1px}
+.club-intro{margin:0;font-size:13.2px;color:var(--ink-2);line-height:1.75;white-space:pre-wrap}
+.club-locked{display:flex;gap:10px;align-items:flex-start;padding:16px;border:1px dashed var(--line);border-radius:14px;background:#fbfaf7;color:var(--muted)}
+.club-locked svg{width:18px;height:18px;flex:none;margin-top:1px;color:var(--faint)}
+.club-locked strong{display:block;font-size:13px;color:var(--ink);margin-bottom:3px}
+.club-locked p{margin:0;font-size:12.4px;line-height:1.6}
+.app-row{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line-soft);border-radius:13px;background:#fff;margin-bottom:8px}
+.app-row.done{background:#fbfaf7;align-items:center}
+.app-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.app-main strong{font-size:13.2px;letter-spacing:-.02em}
+.app-main span{font-size:11.6px;color:var(--faint)}
+.app-main p{margin:3px 0 0;font-size:12.5px;color:var(--ink-2);line-height:1.55}
+.club-mine{display:flex;flex-direction:column;gap:3px;padding:13px 15px;border:1px solid var(--line-soft);border-radius:14px;background:#fff;color:inherit;transition:.15s}
+.club-mine:hover{border-color:#d3ccbd;box-shadow:var(--shadow)}
+.club-mine strong{font-size:13.8px;letter-spacing:-.02em}
+.club-mine small{font-size:11.6px;color:var(--muted)}
+
+/* ---------- 사용 설명서(첫 접속 온보딩) ---------- */
+.welcome-lead{margin:0 0 14px;font-size:13.4px;line-height:1.7;color:var(--ink-2)}
+.welcome-steps{display:grid;gap:10px;margin:0 0 14px;padding:0;list-style:none}
+.welcome-step{display:flex;gap:12px;padding:14px;border:1px solid var(--line-soft);border-radius:15px;background:#fff}
+.welcome-no{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand);flex:none}
+.welcome-no svg{width:17px;height:17px}
+.welcome-main{min-width:0}
+.welcome-main h3{margin:0;font-size:13.6px;letter-spacing:-.02em}
+.welcome-main p{margin:5px 0 0;font-size:12.5px;line-height:1.65;color:var(--muted)}
+.welcome-main p.welcome-tip{margin-top:6px;font-size:11.7px;color:var(--brand);background:var(--brand-tint);border-radius:9px;padding:7px 9px}
+.welcome-go{display:inline-flex;align-items:center;gap:2px;margin-top:8px;font-size:12.2px;font-weight:600;color:var(--brand)}
+.welcome-go svg{width:13px;height:13px}
+.welcome-acct{display:flex;gap:8px;align-items:flex-start;margin:0;padding:10px 12px;border-radius:11px;background:#f1f6f4;color:var(--ink-2);font-size:12px;line-height:1.55}
+.welcome-acct.warn{background:#fdf6e8;color:#7a5a1e}
+.welcome-acct svg{width:14px;height:14px;flex:none;margin-top:2px;color:var(--brand)}
+.welcome-acct.warn svg{color:#b07d23}
+.welcome-foot{display:flex;align-items:center;gap:10px;margin-top:14px}
+.welcome-foot .check{flex:1;font-size:12.4px;color:var(--muted)}
+.welcome-foot .btn{flex:none;min-width:120px}
+
 /* ---------- rooms ---------- */
 .date-strip{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
 .date-strip::-webkit-scrollbar{display:none}
@@ -510,6 +576,14 @@ table.aias tr:hover td{background:#fbfaf7}
 .gl-count{margin-left:auto;font-size:11px;color:var(--faint);font-weight:500}
 .gl-prompt-body{margin-top:10px}
 .gl-prompt .prompt-box{max-height:220px;font-size:11.5px}
+/* 실제 Gem이 연결된 앱: 프롬프트는 실행에 필요 없으므로 하단의 작은 접힘으로만 둡니다 */
+.gl-prompt-backup{margin-top:10px;border-top:0;padding-top:0}
+.gl-prompt-backup summary{font-size:11.4px;font-weight:500;color:var(--faint);gap:5px}
+.gl-prompt-backup summary:hover{color:var(--ink-2)}
+.gl-prompt-backup summary svg{width:12px;height:12px}
+.gl-prompt-backup .gl-count{font-size:10.6px}
+.gl-prompt-backup .gl-prompt-body{margin-top:9px;padding:10px 11px;border:1px solid var(--line-soft);border-radius:12px;background:#fff}
+.gl-prompt-note{margin:0 0 9px;font-size:11.2px;color:var(--muted);line-height:1.55}
 .gl-var{color:#ffd79a}
 .gl-vars{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
 .gl-vars label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted)}

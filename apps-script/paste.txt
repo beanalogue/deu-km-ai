@@ -11,10 +11,10 @@ var TABS = {
   Gems: ['id', 'title', 'tagline', 'author', 'role', 'category', 'aiStage', 'official', 'link', 'prompt', 'usage', 'tags', 'likes', 'createdAt', 'questions', 'runs', 'demo'],
   Likes: ['id', 'gemId', 'device', 'createdAt'],
   Materials: ['id', 'room', 'title', 'type', 'author', 'url', 'note', 'createdAt'],
-  Posts: ['id', 'grade', 'author', 'title', 'body', 'createdAt'],
+  Posts: ['id', 'grade', 'author', 'title', 'body', 'createdAt', 'kind'],
   Comments: ['id', 'postId', 'author', 'body', 'createdAt'],
-  Clubs: ['id', 'name', 'category', 'description', 'recruiting', 'contact'],
-  ClubApps: ['id', 'clubId', 'name', 'studentId', 'grade', 'motivation', 'status', 'createdAt'],
+  Clubs: ['id', 'name', 'category', 'description', 'recruiting', 'contact', 'intro', 'activity', 'meet', 'leaderName', 'leaderEmail'],
+  ClubApps: ['id', 'clubId', 'name', 'studentId', 'grade', 'motivation', 'status', 'createdAt', 'email', 'device', 'decidedAt', 'memo'],
   Rooms: ['id', 'no', 'name', 'floor', 'capacity', 'active', 'hours', 'note'],
   Reservations: ['id', 'roomId', 'date', 'start', 'end', 'purpose', 'applicant', 'dept', 'phone', 'status', 'createdAt', 'memo'],
   Ideas: ['id', 'title', 'body', 'author', 'createdAt', 'votes'],
@@ -174,6 +174,8 @@ function route(action, p) {
     if (action === 'post.create') return ok_(postCreate_(p));
     if (action === 'comment.create') return ok_(commentCreate_(p));
     if (action === 'club.apply') return ok_(clubApply_(p));
+    if (action === 'club.decide') return ok_(clubDecide_(p));
+    if (action === 'club.post.create') return ok_(clubPostCreate_(p));
     if (action === 'idea.create') return ok_(ideaCreate_(p));
     if (action === 'idea.vote') return ok_(ideaVote_(p));
     if (action === 'reserve.create') return ok_(reserveCreate_(p));
@@ -190,6 +192,7 @@ function route(action, p) {
 
 function bootstrap_(p) {
   var device = str_(p.device, 60);
+  var email = str_(p.email, 120).toLowerCase();
   var isAdmin = !!p.pin && String(p.pin) === adminPin_();
   var lock = LockService.getScriptLock();
   try { lock.waitLock(10000); } catch (e) {}
@@ -215,11 +218,58 @@ function bootstrap_(p) {
   var comments = readTable_('Comments').map(function (c) {
     return { id: c.id, postId: c.postId, author: c.author, body: c.body, createdAt: c.createdAt };
   });
+
+  /* ── 동아리 ──────────────────────────────────────────────────────────
+     신청(ClubApps)에는 학교 계정 이메일과 기기 토큰을 함께 저장해
+     로그인 전후 모두 본인 신청을 찾을 수 있게 합니다.
+     동아리 글은 Posts에 grade='동아리:<동아리 id>', kind='notice'|'post'로 저장합니다. */
+  var clubAppsAll = readTable_('ClubApps').map(function (a) {
+    return {
+      id: a.id, clubId: a.clubId, name: a.name, studentId: a.studentId, grade: a.grade,
+      motivation: a.motivation, status: a.status === 'received' ? 'pending' : a.status,
+      email: String(a.email || '').toLowerCase(), device: String(a.device || ''),
+      createdAt: a.createdAt, decidedAt: a.decidedAt, memo: a.memo
+    };
+  });
+
+  var myApps = clubAppsAll.filter(function (a) {
+    return (email && a.email === email) || (device && a.device === device);
+  }).map(function (a) {
+    return { id: a.id, clubId: a.clubId, name: a.name, grade: a.grade, motivation: a.motivation, status: a.status,
+      createdAt: a.createdAt, decidedAt: a.decidedAt, memo: a.memo };
+  });
+
+  var memberOf = {};
+  myApps.forEach(function (a) { if (a.status === 'approved') memberOf[a.clubId] = true; });
+
+  var clubs = readTable_('Clubs').map(function (c) {
+    var list = clubAppsAll.filter(function (a) { return String(a.clubId) === String(c.id); });
+    return {
+      id: c.id, name: c.name, category: c.category, description: c.description,
+      recruiting: bool_(c.recruiting), contact: c.contact,
+      intro: c.intro || '', activity: c.activity || '', meet: c.meet || '',
+      leaderName: c.leaderName || '', leaderEmail: String(c.leaderEmail || '').toLowerCase(),
+      members: list.filter(function (a) { return a.status === 'approved'; }).length,
+      pending: list.filter(function (a) { return a.status === 'pending'; }).length
+    };
+  });
+
+  var leaderOf = {};
+  clubs.forEach(function (c) { if (email && c.leaderEmail && c.leaderEmail === email) leaderOf[c.id] = true; });
+
   var posts = readTable_('Posts').map(function (p2) {
     return {
-      id: p2.id, grade: p2.grade, author: p2.author, title: p2.title, body: p2.body, createdAt: p2.createdAt,
+      id: p2.id, grade: p2.grade, kind: String(p2.kind || 'post'), author: p2.author, title: p2.title,
+      body: p2.body, createdAt: p2.createdAt,
       comments: comments.filter(function (c) { return String(c.postId) === String(p2.id); })
     };
+  }).filter(function (p2) {
+    var g = String(p2.grade || '');
+    if (g.indexOf('동아리:') !== 0) return true;
+    var cid = g.slice(5);
+    // 동아리 공지는 공개, 동아리 게시글은 승인된 동아리원·동아리장·관리자만 봅니다.
+    if (p2.kind === 'notice') return true;
+    return !!memberOf[cid] || !!leaderOf[cid] || isAdmin;
   });
 
   var clubs = readTable_('Clubs').map(function (c) {
@@ -252,16 +302,25 @@ function bootstrap_(p) {
   var out = {
     gems: gems, myLikes: myLikes, materials: materials, posts: posts, clubs: clubs,
     rooms: rooms, reservations: reservations, ideas: ideas, myVotes: myVotes,
-    notices: notices, clubApps: [], admin: isAdmin,
+    notices: notices, clubApps: [], myClubApps: myApps, admin: isAdmin,
     meta: { updatedAt: new Date().toISOString() }
   };
+  /* 신청 목록은 관리자(전체)와 해당 동아리 동아리장만 받습니다. */
+  var leaderIds = Object.keys(leaderOf);
   if (isAdmin) {
-    out.clubApps = readTable_('ClubApps').map(function (a) {
-      return { id: a.id, clubId: a.clubId, name: a.name, studentId: a.studentId, grade: a.grade, motivation: a.motivation, status: a.status, createdAt: a.createdAt };
-    });
+    out.clubApps = clubAppsAll.map(publicApp_);
+  } else if (leaderIds.length) {
+    out.clubApps = clubAppsAll.filter(function (a) { return leaderIds.indexOf(String(a.clubId)) >= 0; }).map(publicApp_);
   }
   lock.releaseLock();
   return out;
+}
+
+/* 신청 행에서 기기 토큰은 빼고 돌려줍니다. */
+function publicApp_(a) {
+  return { id: a.id, clubId: a.clubId, name: a.name, studentId: a.studentId, grade: a.grade,
+    motivation: a.motivation, status: a.status, email: a.email, createdAt: a.createdAt,
+    decidedAt: a.decidedAt, memo: a.memo };
 }
 
 /* ---------------- 쓰기 ---------------- */
@@ -365,13 +424,88 @@ function commentCreate_(p) {
 function clubApply_(p) {
   var name = str_(p.name, 30);
   var motivation = str_(p.motivation, 1000);
+  var clubId = str_(p.clubId, 40);
+  var email = str_(p.email, 120).toLowerCase();
+  var device = str_(p.device, 60);
   if (!name || !motivation) throw new Error('이름과 지원 동기는 필요합니다');
-  var obj = {
-    id: nextId_('app'), clubId: str_(p.clubId, 40), name: name, studentId: str_(p.studentId, 20),
-    grade: str_(p.grade, 6), motivation: motivation, status: 'received', createdAt: new Date().toISOString()
-  };
-  appendRow_('ClubApps', obj);
-  return { application: obj };
+  if (!clubId) throw new Error('동아리 정보가 없습니다');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var club = readTable_('Clubs').filter(function (c) { return String(c.id) === clubId; })[0];
+    if (!club) throw new Error('동아리를 찾을 수 없습니다');
+    if (!bool_(club.recruiting)) throw new Error('이번 학기 모집이 마감된 동아리입니다');
+    var dup = readTable_('ClubApps').filter(function (a) {
+      if (String(a.clubId) !== clubId) return false;
+      if (String(a.status) === 'rejected') return false;
+      if (email) return String(a.email || '').toLowerCase() === email;
+      return !!device && String(a.device || '') === device;
+    });
+    if (dup.length) throw new Error('이미 신청한 동아리입니다. 승인 결과는 동아리 공간에서 확인할 수 있습니다');
+    var obj = {
+      id: nextId_('app'), clubId: clubId, name: name, studentId: str_(p.studentId, 20),
+      grade: str_(p.grade, 6), motivation: motivation, status: 'pending',
+      createdAt: new Date().toISOString(), email: email, device: device, decidedAt: '', memo: ''
+    };
+    appendRow_('ClubApps', obj);
+    return { application: { id: obj.id, clubId: clubId, name: name, grade: obj.grade, motivation: motivation, status: 'pending', createdAt: obj.createdAt } };
+  } finally { lock.releaseLock(); }
+}
+
+/* 동아리장(또는 관리자)이 가입 신청을 승인·반려합니다. */
+function clubDecide_(p) {
+  var id = str_(p.id, 40);
+  var status = p.status === 'approved' || p.status === 'rejected' ? p.status : '';
+  if (!id || !status) throw new Error('신청과 상태가 필요합니다');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var app = readTable_('ClubApps').filter(function (a) { return String(a.id) === id; })[0];
+    if (!app) throw new Error('신청을 찾을 수 없습니다');
+    var isAdmin = String(p.pin) === adminPin_();
+    if (!isAdmin) {
+      var email = str_(p.email, 120).toLowerCase();
+      var club = readTable_('Clubs').filter(function (c) { return String(c.id) === String(app.clubId); })[0];
+      if (!email || !club || String(club.leaderEmail || '').toLowerCase() !== email) {
+        throw new Error('동아리장 또는 관리자만 승인·반려할 수 있습니다');
+      }
+    }
+    updateCell_('ClubApps', id, 'status', status);
+    updateCell_('ClubApps', id, 'decidedAt', new Date().toISOString());
+    if (p.memo) updateCell_('ClubApps', id, 'memo', str_(p.memo, 200));
+    return { id: id, status: status };
+  } finally { lock.releaseLock(); }
+}
+
+/* 동아리 공지·게시글. 공지는 동아리장·관리자, 글은 승인된 동아리원이 쓸 수 있습니다. */
+function clubPostCreate_(p) {
+  var clubId = str_(p.clubId, 40);
+  var kind = p.kind === 'notice' ? 'notice' : 'post';
+  var title = str_(p.title, 90);
+  var body = str_(p.body, 4000);
+  var email = str_(p.email, 120).toLowerCase();
+  var device = str_(p.device, 60);
+  if (!clubId || !title || !body) throw new Error('제목과 내용이 필요합니다');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var club = readTable_('Clubs').filter(function (c) { return String(c.id) === clubId; })[0];
+    if (!club) throw new Error('동아리를 찾을 수 없습니다');
+    var isAdmin = String(p.pin) === adminPin_();
+    var isLeader = !!email && String(club.leaderEmail || '').toLowerCase() === email;
+    var isMember = readTable_('ClubApps').filter(function (a) {
+      if (String(a.clubId) !== clubId || String(a.status) !== 'approved') return false;
+      return (email && String(a.email || '').toLowerCase() === email) || (!email && device && String(a.device || '') === device);
+    }).length > 0;
+    if (kind === 'notice' && !(isAdmin || isLeader)) throw new Error('공지는 동아리장만 쓸 수 있습니다');
+    if (kind === 'post' && !(isMember || isAdmin || isLeader)) throw new Error('승인된 동아리원만 글을 쓸 수 있습니다');
+    var obj = {
+      id: nextId_('cp'), grade: '동아리:' + clubId, kind: kind,
+      author: str_(p.author, 30) || '동아리원', title: title, body: body, createdAt: new Date().toISOString()
+    };
+    appendRow_('Posts', obj);
+    return { post: obj };
+  } finally { lock.releaseLock(); }
 }
 
 function ideaCreate_(p) {

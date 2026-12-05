@@ -22,6 +22,79 @@ export function deviceId() {
   return d;
 }
 
+/* 동아리 신청을 본인 계정 기준으로 찾기 위한 값들.
+   서버에는 Google 로그인 이메일(email)과 기기 토큰(device)을 함께 보냅니다. */
+const LS_AUTH = 'deu.km.hub.auth.v1';
+const LS_MYAPPS = 'deu.km.hub.myapps.v1';
+
+export function myEmail() {
+  try {
+    const u = JSON.parse(localStorage.getItem(LS_AUTH) || 'null');
+    return u && u.email ? String(u.email).toLowerCase() : '';
+  } catch (e) { return ''; }
+}
+
+/* 서버가 내 신청을 돌려주지 않는 경우(백엔드 미배포 등)에도 화면에 남도록
+   이 브라우저에 마지막 신청을 적어 둡니다. */
+function readMyAppsLocal() {
+  try { return JSON.parse(localStorage.getItem(LS_MYAPPS) || '[]') || []; } catch (e) { return []; }
+}
+function writeMyAppsLocal(list) {
+  try { localStorage.setItem(LS_MYAPPS, JSON.stringify(list)); } catch (e) { /* ignore */ }
+}
+
+/* 동아리 신청 상태를 정리합니다 — 받은 신청 · 내 신청 · 동아리별 인원.
+   상태 코드: pending(대기중) · approved(승인됨) · rejected(반려). */
+function normalizeClubs(s) {
+  const mail = myEmail();
+  const dev = deviceId();
+  if (!Array.isArray(s.clubApps)) s.clubApps = [];
+  s.clubApps.forEach((a) => { if (a.status === 'received') a.status = 'pending'; });
+
+  const mine = Array.isArray(s.myClubApps) && s.myClubApps.length
+    ? s.myClubApps
+    : s.clubApps.filter((a) =>
+        (a.email && mail && String(a.email).toLowerCase() === mail) ||
+        (!a.email && a.device && a.device === dev));
+
+  // 서버가 준 내 신청을 우선하고, 없으면 이 브라우저에 적어 둔 신청을 덧붙입니다.
+  const byClub = {};
+  readMyAppsLocal().forEach((a) => { if (a && a.clubId) byClub[a.clubId] = a; });
+  mine.forEach((a) => { if (a && a.clubId) byClub[a.clubId] = a; });
+  s.myClubApps = Object.keys(byClub).map((k) => byClub[k]);
+
+  s.clubs = (s.clubs || []).map((c) => {
+    const list = s.clubApps.filter((a) => String(a.clubId) === String(c.id));
+    const members = list.filter((a) => a.status === 'approved').length;
+    const pending = list.filter((a) => a.status === 'pending').length;
+    return Object.assign({}, c, {
+      members: typeof c.members === 'number' ? c.members : members,
+      pending: typeof c.pending === 'number' ? c.pending : pending,
+    });
+  });
+}
+
+export function myClubApp(clubId) {
+  return (getState().myClubApps || []).find((a) => String(a.clubId) === String(clubId)) || null;
+}
+export function isClubMember(clubId) {
+  const a = myClubApp(clubId);
+  return !!a && a.status === 'approved';
+}
+export function isClubLeader(club) {
+  const mail = myEmail();
+  return !!(club && club.leaderEmail && mail && String(club.leaderEmail).toLowerCase() === mail);
+}
+export function clubStats(clubId) {
+  const s = getState();
+  const c = (s.clubs || []).find((x) => String(x.id) === String(clubId)) || {};
+  const list = (s.clubApps || []).filter((a) => String(a.clubId) === String(clubId));
+  return {
+    members: typeof c.members === 'number' ? c.members : list.filter((a) => a.status === 'approved').length,
+    pending: typeof c.pending === 'number' ? c.pending : list.filter((a) => a.status === 'pending').length,
+  };
+}
+
 /* 프로필은 역할에 맞게 정리해서 돌려줍니다(교원·조교에게 학년이 남지 않도록). */
 export function getMe() {
   let me = null;
@@ -95,7 +168,7 @@ export function getMode() { return mode; }
 
 /* ---------- network ---------- */
 async function call(action, payload = {}) {
-  const body = JSON.stringify({ action, payload, device: deviceId(), pin: getPin() });
+  const body = JSON.stringify({ action, payload, device: deviceId(), pin: getPin(), email: myEmail() });
   const res = await fetch(API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -118,18 +191,21 @@ export async function load() {
       mergeQuestions(state.gems);
       mergeDemo(state.gems);
       state.notices = mergeNotices(d.notices);
+      normalizeClubs(state);
       return state;
     } catch (e) {
       console.warn('API 연결 실패, 체험 모드로 전환:', e.message);
       mode = 'local';
       state = readLocal();
       state.offline = true;
+      normalizeClubs(state);
       return state;
     }
   }
   state = readLocal();
   mergeDemo(state.gems);
   state.notices = mergeNotices(state.notices);
+  normalizeClubs(state);
   return state;
 }
 
@@ -188,9 +264,41 @@ function localMutate(action, p) {
     }
     case 'club.apply': {
       if (!p.name || !p.motivation) throw new Error('이름과 지원 동기는 필요합니다');
-      const a = { id: uid('app'), clubId: p.clubId, name: p.name, studentId: p.studentId || '', grade: p.grade || '', motivation: p.motivation, status: 'received', createdAt: nowISO() };
+      const clubId = String(p.clubId);
+      const mine = s.clubApps.filter((a) => String(a.clubId) === clubId && a.status !== 'rejected' &&
+        ((p.email && String(a.email).toLowerCase() === String(p.email).toLowerCase()) || (!p.email && a.device === deviceId())));
+      if (mine.length) throw new Error('이미 신청한 동아리입니다. 승인 결과는 이 화면에서 확인할 수 있습니다');
+      const a = {
+        id: uid('app'), clubId, name: p.name, studentId: p.studentId || '', grade: p.grade || '',
+        motivation: p.motivation, status: 'pending', email: p.email || '', device: deviceId(),
+        createdAt: nowISO(), decidedAt: '', memo: '',
+      };
       s.clubApps.push(a);
+      if (!Array.isArray(s.myClubApps)) s.myClubApps = [];
+      s.myClubApps.push(a);
       return { application: a };
+    }
+    case 'club.decide': {
+      const a = s.clubApps.find((x) => x.id === p.id);
+      if (!a) throw new Error('신청을 찾을 수 없습니다');
+      if (p.status !== 'approved' && p.status !== 'rejected') throw new Error('승인 또는 반려만 가능합니다');
+      const club = (s.clubs || []).find((c) => String(c.id) === String(a.clubId));
+      const mail = myEmail();
+      const allowed = isAdmin() || !!(club && club.leaderEmail && mail && String(club.leaderEmail).toLowerCase() === mail);
+      if (!allowed) throw new Error('동아리장 또는 관리자만 승인·반려할 수 있습니다');
+      a.status = p.status;
+      a.decidedAt = nowISO();
+      a.memo = p.memo || '';
+      return { application: a };
+    }
+    case 'club.post.create': {
+      if (!p.title || !p.body) throw new Error('제목과 내용을 채워 주세요');
+      const post = {
+        id: uid('cp'), grade: '동아리:' + String(p.clubId), kind: p.kind === 'notice' ? 'notice' : 'post',
+        author: p.author || '익명', title: p.title, body: p.body, createdAt: nowISO(), comments: [],
+      };
+      s.posts.unshift(post);
+      return { post };
     }
     case 'idea.create': {
       const i = { id: uid('idea'), title: p.title, body: p.body || '', author: p.author || '익명', createdAt: nowISO(), votes: 0 };
@@ -239,11 +347,23 @@ export async function act(action, payload = {}) {
   try {
     if (mode === 'live') {
       const d = await call(action, payload);
+      // 동아리 신청은 서버가 내 신청 목록을 돌려주기 전에도 화면에 남도록 적어 둡니다.
+      if (action === 'club.apply' && d && d.application) {
+        const saved = readMyAppsLocal().filter((a) => String(a.clubId) !== String(d.application.clubId));
+        saved.push(Object.assign({}, d.application, { email: payload.email || myEmail() }));
+        writeMyAppsLocal(saved);
+      }
       await load();
       return d;
     }
     const out = localMutate(action, payload);
+    if (action === 'club.apply' && out && out.application) {
+      const saved = readMyAppsLocal().filter((a) => String(a.clubId) !== String(out.application.clubId));
+      saved.push(out.application);
+      writeMyAppsLocal(saved);
+    }
     writeLocal();
+    normalizeClubs(state);
     return out;
   } finally {
     busy = false;

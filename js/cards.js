@@ -36,21 +36,45 @@ export function materialRow(m) {
 
 export function postRow(p) {
   const n = (p.comments || []).length;
+  const label = placeLabel(p);
   return '<button class="post" data-open-post="' + esc(p.id) + '">' +
     '<span class="avatar-mini" aria-hidden="true">' + initials(p.author) + '</span>' +
-    '<span class="post-main"><strong>' + esc(p.title) + '</strong><p>' + esc((p.body || '').replace(/\n/g, ' ')) + '</p>' +
-    '<span class="post-meta"><span class="badge line">' + esc(p.grade) + '</span><span>' + esc(p.author) + '</span><span>·</span><span>' + fmtRel(p.createdAt) + '</span>' +
+    '<span class="post-main"><strong>' + (p.kind === 'notice' ? '<span class="badge green">공지</span> ' : '') + esc(p.title) + '</strong><p>' + esc((p.body || '').replace(/\n/g, ' ')) + '</p>' +
+    '<span class="post-meta"><span class="badge line">' + esc(label) + '</span><span>' + esc(p.author) + '</span><span>·</span><span>' + fmtRel(p.createdAt) + '</span>' +
     (n ? '<span>· 댓글 ' + n + '</span>' : '') + '</span></span>' +
     '</button>';
 }
 
-export function clubCard(c) {
+/* 동아리 글은 grade에 '동아리:<id>'로 저장합니다. 화면에는 동아리로 표시합니다. */
+export function placeLabel(p) {
+  const g = String((p && p.grade) || '');
+  return g.indexOf('동아리:') === 0 ? '동아리' : g;
+}
+
+export function clubCard(c, mine) {
+  const status = mine ? mine.status : '';
+  const members = typeof c.members === 'number' ? c.members : 0;
+  const pending = typeof c.pending === 'number' ? c.pending : 0;
+  const applyBtn =
+    status === 'approved' ? '<span class="badge green">승인됨</span>' :
+    status === 'pending' ? '<span class="badge ochre">신청 · 대기중</span>' :
+    status === 'rejected' ? '<span class="badge red">반려됨</span>' : '';
   return '<article class="club">' +
     '<div class="club-top"><span class="badge gray">' + esc(c.category) + '</span>' +
     (c.recruiting ? '<span class="badge green">모집 중</span>' : '<span class="badge gray">모집 마감</span>') + '</div>' +
     '<h3>' + esc(c.name) + '</h3><p>' + esc(c.description) + '</p>' +
-    '<div style="display:flex;gap:8px;margin-top:4px">' +
-    (c.recruiting ? '<button class="btn sm primary" data-apply-club="' + esc(c.id) + '">신청하기</button>' : '<button class="btn sm" disabled>모집 마감</button>') +
+    '<div class="club-nums">' +
+      '<span>' + icon('users') + '부원 ' + members + '명</span>' +
+      '<span>' + icon('clock') + '신청 ' + pending + '건</span>' +
+      (applyBtn ? '<span>' + applyBtn + '</span>' : '') +
+    '</div>' +
+    '<div style="display:flex;gap:8px;margin-top:4px;align-items:center">' +
+      '<a class="btn sm" href="#/campus/club?id=' + encodeURIComponent(c.id) + '">공간 열기</a>' +
+      (status === 'pending' || status === 'approved'
+        ? '<a class="btn sm" href="#/campus/club?id=' + encodeURIComponent(c.id) + '">내 신청 확인</a>'
+        : (c.recruiting
+            ? '<button class="btn sm primary" data-apply-club="' + esc(c.id) + '">' + (status === 'rejected' ? '다시 신청' : '가입 신청') + '</button>'
+            : '<button class="btn sm" disabled>모집 마감</button>')) +
     '</div></article>';
 }
 

@@ -51,6 +51,28 @@ function accountHtmlFor(g) {
   return '<p class="gl-acct ' + note.tone + '">' + icon('google') + '<span>' + note.html + '</span></p>';
 }
 
+/* 프롬프트 블록.
+   실제 Gem이 연결된 앱(isGem)은 Gem 안에 지침이 이미 들어 있어 실행에 프롬프트가 필요 없습니다.
+   그래서 화면에는 크게 띄우지 않고 하단의 작은 '프롬프트 참고 보기' 접힘으로만 둡니다(시트 데이터는 백업용으로 그대로 유지).
+   Gem 링크가 없는 앱은 예전처럼 프롬프트를 펼친 채 보여 주어 바로 복사해 쓸 수 있게 합니다. */
+function promptSectionHtml(g, isGem) {
+  const vars = varsOf(g.prompt || '');
+  const promptHtml = esc(g.prompt || '').replace(/\{\{([^}]+)\}\}/g, '<span class="gl-var">{{$1}}</span>');
+  const body =
+    (isGem ? '<p class="gl-prompt-note">Gem에 지침이 이미 들어 있어 실행할 때는 필요하지 않습니다. 새 Gem을 만들거나 다른 AI로 옮길 때 쓰는 백업 원문입니다.</p>' : '') +
+    '<pre class="prompt-box">' + promptHtml + '</pre>' +
+    (vars.length
+      ? '<div class="gl-vars">' + vars.map((v) => '<label>' + esc(v) + '<input class="input" data-gl-var="' + attr(v) + '" placeholder="' + esc(v) + '" /></label>').join('') + '</div>' +
+        '<div class="gl-prompt-foot"><button class="btn sm" data-gl-copy-prompt>프롬프트 복사</button><button class="btn sm primary" data-gl-copy-filled>값 채워 복사</button></div>'
+      : '<div class="gl-prompt-foot"><button class="btn sm" data-gl-copy-prompt>프롬프트 복사</button></div>') +
+    (g.usage ? '<p class="gl-usage">' + esc(g.usage) + '</p>' : '');
+  return '<details class="gl-prompt' + (isGem ? ' gl-prompt-backup' : '') + '"' + (isGem ? '' : ' open') + '>' +
+    '<summary>' + icon('down') + (isGem ? '프롬프트 참고 보기' : '시스템 프롬프트') +
+      '<span class="gl-count">' + (g.prompt || '').length.toLocaleString() + '자</span></summary>' +
+    '<div class="gl-prompt-body">' + body + '</div>' +
+  '</details>';
+}
+
 export function closeLauncher() {
   if (hostEl) { hostEl.remove(); hostEl = null; }
   if (escHandler) { document.removeEventListener('keydown', escHandler); escHandler = null; }
@@ -64,10 +86,9 @@ export function openLauncher(id) {
   closeLauncher();
   openId = id;
 
-  const vars = varsOf(g.prompt || '');
   const qs = questionsOf(g);
   const isGem = GEM_URL.test(g.link || '');
-  const promptHtml = esc(g.prompt || '').replace(/\{\{([^}]+)\}\}/g, '<span class="gl-var">{{$1}}</span>');
+  const promptSection = promptSectionHtml(g, isGem);
 
   hostEl = document.createElement('div');
   hostEl.id = 'gemLauncher';
@@ -95,22 +116,13 @@ export function openLauncher(id) {
         '<p class="gl-hint">' + esc(hintFor(g)) + '</p>' +
         '<h4 class="gl-sub">추천 질문</h4>' +
         qs.map((q) => '<button class="gl-q" data-gl-copy="' + attr(q) + '"><span>' + esc(q) + '</span>' + icon('copy') + '</button>').join('') +
-        '<details class="gl-prompt">' +
-          '<summary>' + icon('down') + '시스템 프롬프트 보기<span class="gl-count">' + (g.prompt || '').length.toLocaleString() + '자</span></summary>' +
-          '<div class="gl-prompt-body">' +
-            '<pre class="prompt-box">' + promptHtml + '</pre>' +
-            (vars.length
-              ? '<div class="gl-vars">' + vars.map((v) => '<label>' + esc(v) + '<input class="input" data-gl-var="' + attr(v) + '" placeholder="' + esc(v) + '" /></label>').join('') + '</div>' +
-                '<div class="gl-prompt-foot"><button class="btn sm" data-gl-copy-prompt>프롬프트 복사</button><button class="btn sm primary" data-gl-copy-filled>값 채워 복사</button></div>'
-              : '<div class="gl-prompt-foot"><button class="btn sm" data-gl-copy-prompt>프롬프트 복사</button></div>') +
-            (g.usage ? '<p class="gl-usage">' + esc(g.usage) + '</p>' : '') +
-          '</div>' +
-        '</details>' +
+        (isGem ? '' : promptSection) +
         '<div class="gl-foot">' +
           '<span>' + esc(g.author) + ' · ' + fmtDate(g.createdAt, true) + '</span>' +
           '<button class="badge line gl-share" data-gl-share2>' + icon('qr') + ' QR 공유</button>' +
           '<button class="badge' + (getState().myLikes[g.id] ? ' red' : '') + ' gl-like" data-gl-like>' + icon('heart') + ' 좋아요 ' + (g.likes || 0) + '</button>' +
         '</div>' +
+        (isGem ? promptSection : '') +
       '</div>' +
     '</aside>';
 

@@ -7,6 +7,7 @@ import * as rooms from './views/rooms.js';
 import * as ideas from './views/ideas.js';
 import * as guide from './views/guide.js';
 import { openMe } from './views/me.js';
+import { openWelcome, maybeShowWelcome } from './views/welcome.js';
 import { openShare } from './qr.js';
 import { getUser } from './auth.js';
 
@@ -79,6 +80,10 @@ document.addEventListener('click', (e) => {
 });
 
 $('#meBtn').addEventListener('click', openMe);
+
+/* 헤더의 `? 사용법` — 사용 설명서를 언제든 다시 엽니다. */
+const helpBtn = $('#helpBtn');
+if (helpBtn) helpBtn.addEventListener('click', () => openWelcome({}));
 $('#adminBtn').addEventListener('click', () => {
   if (!location.hash.startsWith('#/rooms')) location.hash = '#/rooms';
   setTimeout(() => {
@@ -114,10 +119,12 @@ async function boot() {
     setTimeout(() => gems.openGem(gp), 160);
   }
 
-  // 첫 방문 안내
-  if (!localStorage.getItem('deu.km.hub.seen')) {
+  // 첫 접속 안내 — 로그인한 사람에게는 사용 설명서를 한 번 보여 줍니다.
+  if (!maybeShowWelcome() && !localStorage.getItem('deu.km.hub.seen')) {
     localStorage.setItem('deu.km.hub.seen', '1');
     setTimeout(() => toast('처음 오셨네요. 오른쪽 위 사람 아이콘에서 이름과 구분(학부생·대학원생·교원·운영·조교)을 설정하면 내 예약을 볼 수 있습니다'), 700);
+  } else {
+    localStorage.setItem('deu.km.hub.seen', '1');
   }
 }
 
@@ -131,5 +138,8 @@ function renderWho() {
   el.title = u.name ? u.name + ' (' + u.email + ')' : u.email;
 }
 window.addEventListener('deu:auth', renderWho);
+
+/* 로그인하면 첫 접속이면 사용 설명서를 띄웁니다. */
+window.addEventListener('deu:auth', () => { maybeShowWelcome(); });
 
 boot();

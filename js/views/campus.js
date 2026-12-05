@@ -1,5 +1,5 @@
-import { act, getState, getMe } from '../store.js';
-import { materialRow, postRow, clubCard, statusBadge } from '../cards.js';
+import { act, getState, getMe, myEmail, myClubApp, isClubMember, isClubLeader, clubStats, isAdmin } from '../store.js';
+import { materialRow, postRow, clubCard, statusBadge, placeLabel } from '../cards.js';
 import { esc, attr, icon, toast, openSheet, closeSheet, refresh, fmtRel, fmtDate, initials, gradesFor, gradeLabelFor } from '../ui.js';
 import { LOUNGE_BOARDS } from '../seed.js';
 import { renderInfo } from './notices.js';
@@ -25,6 +25,7 @@ export function render(root, params) {
 
   if (tab === 'lounges') return renderLounges(root, subtabs);
   if (tab === 'clubs') return renderClubs(root, subtabs);
+  if (tab === 'club') return renderClubSpace(root, subtabs, params && params.id);
   if (tab === 'info') return renderInfo(root, subtabs);
 
   const rooms = ['전체'].concat(Array.from(new Set(s.materials.map((m) => m.room))));
@@ -72,10 +73,175 @@ function defaultBoard(me) {
 
 function renderClubs(root, subtabs) {
   const s = getState();
+  const mine = (s.myClubApps || []);
+  const mineRow = mine.length
+    ? '<section class="section"><div class="section-head"><h2>내 동아리</h2><span class="more">신청한 동아리 ' + mine.length + '곳</span></div>' +
+      '<div class="club-grid">' + mine.map((a) => {
+        const c = s.clubs.find((x) => String(x.id) === String(a.clubId));
+        if (!c) return '';
+        return '<a class="club-mine" href="#/campus/club?id=' + encodeURIComponent(c.id) + '">' +
+          '<strong>' + esc(c.name) + '</strong>' +
+          '<span>' + clubStatusChip(a.status) + '</span>' +
+          '<small>' + (a.status === 'approved' ? '동아리 게시판을 쓸 수 있습니다' : a.status === 'pending' ? '동아리장 확인을 기다리고 있습니다' : '반려된 신청입니다 — 다시 신청할 수 있습니다') + '</small>' +
+        '</a>';
+      }).join('') + '</div></section>'
+    : '';
+
   root.innerHTML = subtabs +
-    '<div class="page-head"><div><h1>동아리</h1><p>동아리 안내와 신청을 한 곳에서. 신청은 학과사무실로 전달됩니다.</p></div></div>' +
-    '<div class="club-grid">' + s.clubs.map(clubCard).join('') + '</div>' +
-    '<p class="small-note" style="margin-top:16px">동아리 연락처·모집 일정은 학과사무실(202호, 051-890-3305)로 문의하세요.</p>';
+    '<div class="page-head"><div><h1>동아리</h1><p>동아리마다 전용 공간에서 소개·공지·게시판을 보고, 가입 신청과 승인 결과를 확인합니다.</p></div></div>' +
+    mineRow +
+    '<div class="club-grid">' + s.clubs.map((c) => clubCard(c, myClubApp(c.id))).join('') + '</div>' +
+    '<p class="small-note" style="margin-top:16px">가입 신청은 동아리장이 확인합니다. 승인·반려 결과는 이 화면과 <b>내 동아리</b>에 그대로 남습니다. 동아리 연락처·모집 일정 문의는 학과사무실(202호, 051-890-3305)로 연락하세요.</p>';
+}
+
+/* 신청 상태 배지 — 화면 전체에서 같은 말을 쓰도록 모았습니다. */
+export function clubStatusChip(status) {
+  if (status === 'approved') return '<span class="badge green">승인됨</span>';
+  if (status === 'rejected') return '<span class="badge red">반려</span>';
+  if (status === 'pending' || status === 'received') return '<span class="badge ochre">대기중</span>';
+  return '<span class="badge gray">신청 전</span>';
+}
+
+/* 동아리 전용 공간 — 소개·활동 안내 · 공지 · 게시판 · 신청 현황을 한 화면에 모읍니다. */
+function renderClubSpace(root, subtabs, clubId) {
+  const s = getState();
+  const c = s.clubs.find((x) => String(x.id) === String(clubId));
+  if (!c) {
+    root.innerHTML = subtabs + '<div class="empty" style="margin-top:20px"><strong>동아리를 찾을 수 없습니다</strong>목록에서 다시 선택해 주세요.</div>';
+    return;
+  }
+  const app = myClubApp(c.id);
+  const member = isClubMember(c.id);
+  const leader = isClubLeader(c) || isAdmin();
+  const stats = clubStats(c.id);
+  const all = s.posts.filter((p) => String(p.grade) === '동아리:' + String(c.id));
+  const byNew = (a, b) => String(b.createdAt).localeCompare(String(a.createdAt));
+  const notices = all.filter((p) => p.kind === 'notice').sort(byNew);
+  const board = all.filter((p) => p.kind !== 'notice').sort(byNew);
+  const apps = (s.clubApps || []).filter((a) => String(a.clubId) === String(c.id));
+  const pendings = apps.filter((a) => a.status === 'pending' || a.status === 'received');
+  const done = apps.filter((a) => a.status === 'approved' || a.status === 'rejected');
+  const canSeeBoard = member || leader;
+
+  const statusBox = app
+    ? '<div class="myapp ' + (app.status === 'approved' ? 'approved' : app.status === 'rejected' ? 'rejected' : 'pending') + '">' +
+        '<div class="myapp-top">' + clubStatusChip(app.status) + '<b>' + esc(c.name) + ' 가입 신청</b><span>' + fmtDate(app.createdAt, true) + '</span></div>' +
+        (app.motivation ? '<p class="myapp-mot">“' + esc(app.motivation) + '”</p>' : '') +
+        '<p class="small-note" style="margin:0">' +
+          (app.status === 'approved' ? '동아리원으로 승인되었습니다. 아래 동아리 게시판과 공지를 자유롭게 쓸 수 있습니다.' :
+           app.status === 'rejected' ? '이번 신청은 반려되었습니다.' + (app.memo ? ' 사유: ' + esc(app.memo) : '') + ' 다음 모집에서 다시 신청할 수 있습니다.' :
+           '동아리장이 확인하면 이 화면에 바로 표시됩니다.') + '</p>' +
+      '</div>'
+    : '<div class="myapp">' +
+        '<div class="myapp-top"><b>아직 가입하지 않았습니다</b></div>' +
+        '<p class="small-note" style="margin:0">' + (c.recruiting ? '지원 동기를 적어 신청하면 동아리장이 확인합니다.' : '이번 학기 모집은 마감되었습니다. 다음 모집 공지를 기다려 주세요.') + '</p>' +
+        (c.recruiting ? '<div style="margin-top:10px"><button class="btn primary sm" data-apply-club="' + esc(c.id) + '">가입 신청</button></div>' : '') +
+      '</div>';
+
+  const facts = [
+    c.activity ? '<li><b>활동</b>' + esc(c.activity) + '</li>' : '',
+    c.meet ? '<li><b>모임</b>' + esc(c.meet) + '</li>' : '',
+    c.leaderName ? '<li><b>동아리장</b>' + esc(c.leaderName) + '</li>' : '',
+    c.contact ? '<li><b>문의</b>' + esc(c.contact) + '</li>' : '',
+  ].join('');
+
+  root.innerHTML = subtabs +
+    '<a class="club-back" href="#/campus/clubs">' + icon('left') + '동아리 목록</a>' +
+    '<div class="club-hero">' +
+      '<div class="club-hero-top"><span class="badge gray">' + esc(c.category) + '</span>' +
+        (c.recruiting ? '<span class="badge green">모집 중</span>' : '<span class="badge gray">모집 마감</span>') +
+        (member ? '<span class="badge green">동아리원</span>' : '') +
+        (leader ? '<span class="badge line">동아리장 권한</span>' : '') + '</div>' +
+      '<h1>' + esc(c.name) + '</h1>' +
+      '<p>' + esc(c.description) + '</p>' +
+      '<div class="club-stats">' +
+        '<div class="club-stat"><b>' + stats.members + '</b><span>현재 부원</span></div>' +
+        '<div class="club-stat"><b>' + stats.pending + '</b><span>신청 대기</span></div>' +
+        '<div class="club-stat"><b>' + notices.length + '</b><span>공지</span></div>' +
+      '</div>' +
+    '</div>' +
+    statusBox +
+    '<section class="section"><div class="section-head"><h2>소개·활동 안내</h2></div>' +
+      '<div class="card pad"><p class="club-intro">' + esc(c.intro || c.description) + '</p>' +
+      (facts ? '<ul class="club-facts">' + facts + '</ul>' : '') + '</div></section>' +
+    '<section class="section"><div class="section-head"><h2>공지</h2>' +
+      (leader ? '<button class="btn sm" id="newNotice">' + icon('plus') + '공지 작성</button>' : '<span class="more">누구나 볼 수 있습니다</span>') + '</div>' +
+      (notices.length ? '<div class="rows">' + notices.map(postRow).join('') + '</div>'
+        : '<div class="empty" style="padding:22px"><strong>아직 공지가 없습니다</strong>' + (leader ? '공지 작성으로 첫 소식을 남겨 보세요.' : '동아리장이 공지를 올리면 여기에 보입니다.') + '</div>') +
+    '</section>' +
+    '<section class="section"><div class="section-head"><h2>동아리 게시판</h2>' +
+      (member ? '<button class="btn sm" id="newClubPost">' + icon('plus') + '글쓰기</button>' : '<span class="more">동아리원 전용</span>') + '</div>' +
+      (canSeeBoard
+        ? (board.length ? '<div class="rows">' + board.map(postRow).join('') + '</div>'
+            : '<div class="empty" style="padding:22px"><strong>게시판이 조용합니다</strong>첫 글을 남겨 보세요.</div>')
+        : '<div class="club-locked">' + icon('lock') + '<div><strong>동아리원만 볼 수 있는 게시판입니다</strong><p>가입이 승인되면 이 자리에 게시판이 열리고, 글과 댓글을 남길 수 있습니다.</p></div></div>') +
+    '</section>' +
+    (leader
+      ? '<section class="section"><div class="section-head"><h2>가입 신청 관리</h2><span class="more">대기 ' + pendings.length + '건 · 처리 ' + done.length + '건</span></div>' +
+        (pendings.length
+          ? '<div class="rows">' + pendings.map((a) =>
+              '<div class="app-row"><span class="app-main"><strong>' + esc(a.name) + (a.grade ? ' · ' + esc(a.grade) : '') + '</strong>' +
+              '<span>' + (a.email ? esc(a.email) : '이메일 없음') + (a.studentId ? ' · ' + esc(a.studentId) : '') + ' · ' + fmtDate(a.createdAt) + '</span>' +
+              '<p>' + esc(a.motivation) + '</p></span>' +
+              '<span style="display:flex;gap:6px;flex:none">' +
+              '<button class="btn sm primary" data-app-ok="' + esc(a.id) + '">승인</button>' +
+              '<button class="btn sm danger" data-app-no="' + esc(a.id) + '">반려</button></span></div>').join('') + '</div>'
+          : '<p class="small-note" style="margin:-4px 0 10px">대기 중인 신청이 없습니다.</p>') +
+        (done.length
+          ? '<details class="gl-prompt" style="margin-top:12px"><summary>' + icon('down') + '처리한 신청 보기<span class="gl-count">' + done.length + '건</span></summary>' +
+            '<div class="gl-prompt-body">' + done.map((a) => '<div class="app-row done"><span class="app-main"><strong>' + esc(a.name) + '</strong><span>' + fmtDate(a.createdAt) + (a.memo ? ' · ' + esc(a.memo) : '') + '</span></span>' + clubStatusChip(a.status) + '</div>').join('') + '</div></details>'
+          : '') +
+      '</section>'
+      : '') +
+    '<p class="small-note" style="margin-top:16px">동아리 공간의 글은 동아리원에게만 보입니다. 환자 정보·미공개 연구 데이터·개인 연락처는 올리지 않습니다.</p>';
+
+  const nn = root.querySelector('#newNotice');
+  if (nn) nn.addEventListener('click', () => openClubPostForm(c.id, 'notice'));
+  const np = root.querySelector('#newClubPost');
+  if (np) np.addEventListener('click', () => openClubPostForm(c.id, 'post'));
+  root.querySelectorAll('[data-app-ok]').forEach((b) => b.addEventListener('click', () => decideApp(b.dataset.appOk, 'approved')));
+  root.querySelectorAll('[data-app-no]').forEach((b) => b.addEventListener('click', () => decideApp(b.dataset.appNo, 'rejected')));
+}
+
+async function decideApp(id, status) {
+  try {
+    await act('club.decide', { id, status, email: myEmail(), pin: '' });
+    toast(status === 'approved' ? '신청을 승인했습니다' : '신청을 반려했습니다');
+    refresh();
+  } catch (e) { toast(e.message); }
+}
+
+/* 동아리 공지·게시글 쓰기 */
+export function openClubPostForm(clubId, kind) {
+  const s = getState();
+  const c = s.clubs.find((x) => String(x.id) === String(clubId));
+  if (!c) return;
+  const me = getMe();
+  const isNotice = kind === 'notice';
+  const body =
+    '<form class="form" id="cpForm">' +
+      '<div class="field"><label for="cpTitle">' + (isNotice ? '공지 제목' : '글 제목') + '</label><input class="input" id="cpTitle" maxlength="80" required placeholder="' + (isNotice ? '예: 12월 답사 일정 안내' : '예: 이번 주 연습 후기 공유') + '" /></div>' +
+      '<div class="field"><label for="cpBody">내용</label><textarea class="input" id="cpBody" rows="6" required placeholder="동아리원에게 전할 내용을 적어 주세요."></textarea></div>' +
+      '<div class="field"><label for="cpAuthor">이름</label><input class="input" id="cpAuthor" value="' + attr(me.name || '') + '" placeholder="표시될 이름" /></div>' +
+      '<p class="small-note">' + (isNotice ? '공지는 동아리 밖에서도 보입니다. 개인 연락처·환자 정보는 쓰지 않습니다.' : '게시글은 승인된 동아리원에게만 보입니다.') + '</p>' +
+      '<div class="form-foot"><button type="button" class="btn" data-close>취소</button><button class="btn primary">' + (isNotice ? '공지 올리기' : '글 올리기') + '</button></div>' +
+    '</form>';
+  const sheet = openSheet({ title: (isNotice ? '공지 작성' : '동아리 글쓰기'), sub: c.name, body });
+  sheet.querySelector('#cpForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const title = sheet.querySelector('#cpTitle').value.trim();
+    const text = sheet.querySelector('#cpBody').value.trim();
+    if (!title || !text) return toast('제목과 내용을 채워 주세요');
+    const btn = sheet.querySelector('button.primary');
+    btn.disabled = true;
+    try {
+      await act('club.post.create', {
+        clubId: c.id, kind: isNotice ? 'notice' : 'post', title, body: text,
+        author: sheet.querySelector('#cpAuthor').value.trim() || '동아리원', email: myEmail(),
+      });
+      closeSheet(); toast(isNotice ? '공지를 올렸습니다' : '글을 올렸습니다'); refresh();
+    } catch (err) { btn.disabled = false; toast(err.message); }
+  });
 }
 
 export function openMaterial(id) {
@@ -161,7 +327,7 @@ export function openPost(id) {
       '<div class="field"><label for="cBody">댓글</label><input class="input" id="cBody" placeholder="짧게 남겨 주세요" /></div></div>' +
       '<div class="form-foot"><button class="btn primary sm">댓글 등록</button></div>' +
     '</form>';
-  const sheet = openSheet({ title: p.title, sub: p.grade + ' 라운지', body });
+  const sheet = openSheet({ title: p.title, sub: placeLabel(p) + (String(p.grade).indexOf('동아리:') === 0 ? ' 게시판' : ' 라운지'), body });
   sheet.querySelector('#cForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const bodyTxt = sheet.querySelector('#cBody').value.trim();
@@ -209,9 +375,12 @@ export function openPostForm(grade) {
 
 export function openClubApply(id) {
   const s = getState();
-  const c = s.clubs.find((x) => x.id === id);
+  const c = s.clubs.find((x) => String(x.id) === String(id));
   if (!c) return;
   const me = getMe();
+  const mine = myClubApp(c.id);
+  if (mine && mine.status === 'pending') { toast('이미 신청했습니다. 동아리장 확인을 기다리고 있습니다'); return; }
+  if (mine && mine.status === 'approved') { toast('이미 동아리원으로 승인되었습니다'); return; }
   // 학년·학번은 학부생·대학원생에게만 묻습니다(교원·운영·조교에게는 학생 전용 칸을 숨김).
   const grades = gradesFor(me.role);
   const studentFields =
@@ -220,6 +389,7 @@ export function openClubApply(id) {
   const body =
     '<p class="desc">' + esc(c.description) + '</p>' +
     '<p class="small-note" style="margin:8px 0 14px">' + esc(c.contact || '') + '</p>' +
+    (mine && mine.status === 'rejected' ? '<div class="alert warn"><span>' + icon('info') + '</span><div><strong>지난 신청이 반려되었습니다</strong>다시 신청할 수 있습니다.' + (mine.memo ? ' 사유: ' + esc(mine.memo) : '') + '</div></div>' : '') +
     '<form class="form" id="appForm">' +
       '<div class="grid-2"' + (grades.length ? '' : ' style="grid-template-columns:1fr"') + '>' +
         '<div class="field"><label for="aName">이름</label><input class="input" id="aName" value="' + attr(me.name || '') + '" required /></div>' +
@@ -228,9 +398,10 @@ export function openClubApply(id) {
       (grades.length ? '<div class="field"><label for="aSid">학번 <span class="hint">선택</span></label><input class="input" id="aSid" placeholder="동아리에서 확인용으로만 씁니다" /></div>' : '') +
       '<div class="field"><label for="aMot">' + (grades.length ? '지원 동기' : '참여 목적') + '</label><textarea class="input" id="aMot" rows="3" required placeholder="간단히 적어 주세요"></textarea></div>' +
       (grades.length ? '' : '<p class="small-note">교원·운영·조교는 학년·학번 없이 신청합니다. 동아리에서 확인이 필요하면 학과사무실로 연락드립니다.</p>') +
+      '<p class="small-note">신청은 <b>' + esc(myEmail() || '이 브라우저') + '</b> 기준으로 남고, 승인 결과는 동아리 공간에서 확인할 수 있습니다.</p>' +
       '<div class="form-foot"><button type="button" class="btn" data-close>취소</button><button class="btn primary">신청하기</button></div>' +
     '</form>';
-  const sheet = openSheet({ title: c.name + ' 신청', sub: c.category, body });
+  const sheet = openSheet({ title: c.name + ' 가입 신청', sub: c.category, body });
   sheet.querySelector('#appForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = sheet.querySelector('button.primary');
@@ -244,8 +415,11 @@ export function openClubApply(id) {
         grade: gradeSel ? gradeSel.value : '',
         studentId: sidEl ? sidEl.value.trim() : '',
         motivation: sheet.querySelector('#aMot').value.trim(),
+        email: myEmail(),
       });
-      closeSheet(); toast('신청을 접수했습니다. 학과사무실에서 안내드립니다');
+      closeSheet(); toast('가입 신청을 접수했습니다. 동아리장이 확인하면 상태가 바뀝니다');
+      location.hash = '#/campus/club?id=' + encodeURIComponent(c.id);
+      refresh();
     } catch (err) { btn.disabled = false; toast(err.message); }
   });
 }
