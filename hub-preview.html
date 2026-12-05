@@ -4185,7 +4185,7 @@ const STEPS = [
 function openWelcome(opts = {}) {
   const user = getUser();
   const who = user
-    ? '<p class="welcome-acct">' + icon('google') + '<span>지금 <b>' + esc(user.email) + '</b>으로 로그인되어 있습니다.' + (user.verified ? ' 학교 계정이 확인되었습니다.' : ' @g.deu.ac.kr 계정으로 다시 로그인하면 Gem이 바로 열립니다.') + '</span></p>'
+    ? '<p class="welcome-acct">' + icon('google') + '<span>지금 <b>' + esc(user.email) + '</b> 계정으로 로그인되어 있습니다.' + (user.verified ? ' 학교 계정이 확인되었습니다.' : ' @g.deu.ac.kr 계정으로 다시 로그인하면 Gem이 바로 열립니다.') + '</span></p>'
     : '<p class="welcome-acct warn">' + icon('google') + '<span>아직 로그인하지 않았습니다. 오른쪽 위 사람 아이콘에서 <b>@g.deu.ac.kr</b> 계정으로 로그인해 주세요.</span></p>';
 
   const body =
