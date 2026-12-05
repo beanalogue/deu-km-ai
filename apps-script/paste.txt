@@ -3,6 +3,10 @@
  *
  * 배포: 배포 > 새 배포 > 웹 앱 / 실행: 나 / 액세스: 모든 사용자
  * 스크립트 속성: SPREADSHEET_ID, ADMIN_PIN
+ *
+ * 캐시: 같은 시각에 여러 명이 접속해도 시트를 매번 읽지 않도록 공용 테이블 원본을
+ * CacheService에 30초 담아 둡니다(키 hub_snapshot_v3). 사용자별 상태는 캐시를 푼 뒤
+ * 요청자의 email·device로 계산하고, 시트를 바꾸는 쓰기 액션이 성공하면 캐시를 지웁니다.
  */
 
 var DEFAULT_SHEET_ID = '1CXHXOQR4dLOGli15LGb0umhB9xDfk_bQ9OTpYop68K0';
@@ -88,6 +92,62 @@ function readTable_(name) {
   return out;
 }
 
+/* ---------------- 공용 스냅샷 캐시 ----------------
+   여러 명이 같은 순간에 접속하면 bootstrap이 매번 시트 12개를 읽어 느려집니다.
+   그래서 시트 원본 배열(공용 스냅샷)만 30초 캐시에 담고, 사용자별 값(myLikes,
+   myClubApps, myVotes 등)은 스냅샷을 푼 뒤 요청자의 email·device로 계산합니다.
+   개인 상태를 캐시에 넣지 않으므로 다른 사람의 신청·좋아요가 섞이지 않습니다. */
+var SNAPSHOT_KEY = 'hub_snapshot_v3';
+var SNAPSHOT_TTL = 30;
+var SNAPSHOT_MAX_CHARS = 95000;  /* CacheService 값 하나의 한도는 100KB */
+var SNAPSHOT_TABLES = ['Gems', 'Likes', 'Materials', 'Comments', 'Clubs', 'ClubApps',
+  'Posts', 'Rooms', 'Reservations', 'Ideas', 'IdeaVotes', 'Notices'];
+
+function snapshotCache_() {
+  try { return CacheService.getScriptCache(); } catch (e) { return null; }
+}
+
+/* 시트 값을 JSON으로 만들 때 Date는 서울 시간 문자열로 바꿉니다.
+   (Date.toJSON이 먼저 UTC로 바꿔 버리므로 stringify 전에 직접 훑습니다.
+   그대로 두면 날짜 칸이 하루 어긋날 수 있습니다.) */
+function snapshotPlain_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, 'Asia/Seoul', "yyyy-MM-dd'T'HH:mm:ss");
+  if (Array.isArray(v)) return v.map(snapshotPlain_);
+  if (v && typeof v === 'object') {
+    var o = {};
+    for (var k in v) if (Object.prototype.hasOwnProperty.call(v, k)) o[k] = snapshotPlain_(v[k]);
+    return o;
+  }
+  return v;
+}
+
+function snapshotJson_(snap) {
+  return JSON.stringify(snapshotPlain_(snap));
+}
+
+function snapshot_() {
+  var cache = snapshotCache_();
+  if (cache) {
+    var hit = cache.get(SNAPSHOT_KEY);
+    if (hit) {
+      try { return JSON.parse(hit); } catch (e) { /* 깨진 캐시는 버리고 새로 읽습니다 */ }
+    }
+  }
+  var snap = {};
+  SNAPSHOT_TABLES.forEach(function (t) { snap[t] = readTable_(t); });
+  var json = snapshotJson_(snap);
+  if (cache && json.length <= SNAPSHOT_MAX_CHARS) {
+    try { cache.put(SNAPSHOT_KEY, json, SNAPSHOT_TTL); } catch (e) { /* 한도 초과 등은 캐시 없이 진행 */ }
+  }
+  return JSON.parse(json);
+}
+
+function invalidateSnapshot_() {
+  var cache = snapshotCache_();
+  if (!cache) return;
+  try { cache.remove(SNAPSHOT_KEY); } catch (e) { /* 캐시 삭제 실패는 무시 */ }
+}
+
 function appendRow_(name, obj) {
   var sh = sheet_(name);
   var head = header_(name);
@@ -163,9 +223,27 @@ function json_(obj) {
 function ok_(data) { return { ok: true, data: data || {} }; }
 function err_(msg) { return { ok: false, error: String(msg) }; }
 
+/* 시트를 바꾸는 액션. 성공하면 공용 스냅샷 캐시를 지워 다음 조회에 바로 반영합니다. */
+var WRITE_ACTIONS = {
+  'like': 1, 'gem.run': 1, 'gem.create': 1, 'material.create': 1, 'post.create': 1,
+  'comment.create': 1, 'club.apply': 1, 'club.decide': 1, 'club.post.create': 1,
+  'idea.create': 1, 'idea.vote': 1, 'reserve.create': 1, 'admin.decide': 1, 'admin.room.save': 1
+};
+
 function route(action, p) {
+  var out;
   try {
-    if (action === 'ping') return ok_({ time: new Date().toISOString(), version: '2.0' });
+    out = handle_(action, p);
+  } catch (e) {
+    return err_(e && e.message ? e.message : e);
+  }
+  if (out && out.ok && WRITE_ACTIONS[action]) invalidateSnapshot_();
+  return out;
+}
+
+function handle_(action, p) {
+  try {
+    if (action === 'ping') return ok_({ time: new Date().toISOString(), version: '3.0' });
     if (action === 'bootstrap') return ok_(bootstrap_(p));
     if (action === 'like') return ok_(like_(p));
     if (action === 'gem.run') return ok_(gemRun_(p));
@@ -194,10 +272,11 @@ function bootstrap_(p) {
   var device = str_(p.device, 60);
   var email = str_(p.email, 120).toLowerCase();
   var isAdmin = !!p.pin && String(p.pin) === adminPin_();
-  var lock = LockService.getScriptLock();
-  try { lock.waitLock(10000); } catch (e) {}
+  /* 읽기는 공용 스냅샷(30초 캐시)을 쓰므로 스크립트 잠금을 잡지 않습니다.
+     예전에는 동시 접속이 잠금 대기로 줄을 서 50명이 함께 들어오면 느려졌습니다. */
+  var snap = snapshot_();
 
-  var gems = readTable_('Gems').map(function (g) {
+  var gems = snap.Gems.map(function (g) {
     return {
       id: g.id, title: g.title, tagline: g.tagline, author: g.author, role: g.role,
       category: g.category, aiStage: Number(g.aiStage) || 3, official: bool_(g.official),
@@ -209,13 +288,13 @@ function bootstrap_(p) {
   });
 
   var myLikes = {};
-  readTable_('Likes').forEach(function (l) { if (String(l.device) === device) myLikes[l.gemId] = true; });
+  snap.Likes.forEach(function (l) { if (String(l.device) === device) myLikes[l.gemId] = true; });
 
-  var materials = readTable_('Materials').map(function (m) {
+  var materials = snap.Materials.map(function (m) {
     return { id: m.id, room: m.room, title: m.title, type: m.type, author: m.author, url: m.url, note: m.note, createdAt: m.createdAt };
   });
 
-  var comments = readTable_('Comments').map(function (c) {
+  var comments = snap.Comments.map(function (c) {
     return { id: c.id, postId: c.postId, author: c.author, body: c.body, createdAt: c.createdAt };
   });
 
@@ -223,7 +302,7 @@ function bootstrap_(p) {
      신청(ClubApps)에는 학교 계정 이메일과 기기 토큰을 함께 저장해
      로그인 전후 모두 본인 신청을 찾을 수 있게 합니다.
      동아리 글은 Posts에 grade='동아리:<동아리 id>', kind='notice'|'post'로 저장합니다. */
-  var clubAppsAll = readTable_('ClubApps').map(function (a) {
+  var clubAppsAll = snap.ClubApps.map(function (a) {
     return {
       id: a.id, clubId: a.clubId, name: a.name, studentId: a.studentId, grade: a.grade,
       motivation: a.motivation, status: a.status === 'received' ? 'pending' : a.status,
@@ -242,7 +321,7 @@ function bootstrap_(p) {
   var memberOf = {};
   myApps.forEach(function (a) { if (a.status === 'approved') memberOf[a.clubId] = true; });
 
-  var clubs = readTable_('Clubs').map(function (c) {
+  var clubs = snap.Clubs.map(function (c) {
     var list = clubAppsAll.filter(function (a) { return String(a.clubId) === String(c.id); });
     return {
       id: c.id, name: c.name, category: c.category, description: c.description,
@@ -257,7 +336,7 @@ function bootstrap_(p) {
   var leaderOf = {};
   clubs.forEach(function (c) { if (email && c.leaderEmail && c.leaderEmail === email) leaderOf[c.id] = true; });
 
-  var posts = readTable_('Posts').map(function (p2) {
+  var posts = snap.Posts.map(function (p2) {
     return {
       id: p2.id, grade: p2.grade, kind: String(p2.kind || 'post'), author: p2.author, title: p2.title,
       body: p2.body, createdAt: p2.createdAt,
@@ -272,28 +351,24 @@ function bootstrap_(p) {
     return !!memberOf[cid] || !!leaderOf[cid] || isAdmin;
   });
 
-  var clubs = readTable_('Clubs').map(function (c) {
-    return { id: c.id, name: c.name, category: c.category, description: c.description, recruiting: bool_(c.recruiting), contact: c.contact };
-  });
-
-  var rooms = readTable_('Rooms').map(function (r) {
+  var rooms = snap.Rooms.map(function (r) {
     return { id: r.id, no: r.no, name: r.name, floor: r.floor, capacity: Number(r.capacity) || 0, active: bool_(r.active), hours: r.hours, note: r.note };
   });
 
-  var reservations = readTable_('Reservations').filter(function (r) { return r.status !== 'rejected'; }).map(function (r) {
+  var reservations = snap.Reservations.filter(function (r) { return r.status !== 'rejected'; }).map(function (r) {
     var row = { id: r.id, roomId: r.roomId, date: String(r.date).slice(0, 10), start: r.start, end: r.end, purpose: r.purpose, status: r.status, createdAt: r.createdAt };
     if (r.status === 'approved') { row.applicant = r.applicant; row.dept = r.dept; }
     if (isAdmin) { row.applicant = r.applicant; row.dept = r.dept; row.phone = r.phone; row.memo = r.memo; }
     return row;
   });
 
-  var ideas = readTable_('Ideas').map(function (i) {
+  var ideas = snap.Ideas.map(function (i) {
     return { id: i.id, title: i.title, body: i.body, author: i.author, createdAt: i.createdAt, votes: Number(i.votes) || 0 };
   });
   var myVotes = {};
-  readTable_('IdeaVotes').forEach(function (v) { if (String(v.device) === device) myVotes[v.ideaId] = true; });
+  snap.IdeaVotes.forEach(function (v) { if (String(v.device) === device) myVotes[v.ideaId] = true; });
 
-  var notices = readTable_('Notices').filter(function (n) {
+  var notices = snap.Notices.filter(function (n) {
     return String(n.title || '') !== '' || String(n.url || '') !== '';
   }).map(function (n) {
     return { id: n.id, kind: n.kind, title: n.title, body: n.body, url: n.url, source: n.source, updatedAt: n.updatedAt };
@@ -312,7 +387,6 @@ function bootstrap_(p) {
   } else if (leaderIds.length) {
     out.clubApps = clubAppsAll.filter(function (a) { return leaderIds.indexOf(String(a.clubId)) >= 0; }).map(publicApp_);
   }
-  lock.releaseLock();
   return out;
 }
 
