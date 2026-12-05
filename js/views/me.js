@@ -42,7 +42,7 @@ export function openMe() {
 
     '<h4 class="sec">이 허브에 대하여</h4>' +
     '<p class="desc" style="font-size:13px">동의대학교 한의과대학 AI 앱스토어입니다. Gem 공유와 랭킹, 교실 자료실, 학년 라운지, 동아리 신청, 호실 예약·조교 승인, 기능 제안을 한 곳에서 다룹니다.<br /><br />' +
-    '2단계로 Gem 실행수 집계·QR 공유·학사 정보 탭을 더했습니다. @g.deu.ac.kr 로그인은 Google Cloud OAuth 클라이언트 ID를 넣으면 켜지고, 학교 공지·규정 실시간 RAG는 3단계 과제입니다.</p>' +
+    '2단계로 Gem 실행수 집계·QR 공유·학사 정보 탭을 더했고, 학교 계정(@g.deu.ac.kr) 로그인과 홈 화면 설치(PWA)를 켰습니다. 학교 공지·규정 실시간 RAG는 3단계 과제입니다.</p>' +
     '<div class="kv"><span>문의</span><b>학과사무실 051-890-3305</b></div>' +
     '<div class="kv"><span>운영</span><b>동의대 한의과대학 AI 허브</b></div>' +
     '<p class="small-note" style="margin-top:10px">이름·연락처는 예약 승인과 동아리 안내에만 쓰입니다. 체험 모드에서는 서버로 전송되지 않습니다.</p>';
