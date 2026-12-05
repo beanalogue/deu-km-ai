@@ -2610,6 +2610,9 @@ const {renderInfo} = __mods['views_notices'];
 const M = { room: '전체' };
 let loungeGrade = '';
 
+/* 내 정보에서 구분을 바꾸면 라운지를 그 구분의 기본 게시판으로 다시 엽니다. */
+document.addEventListener('deu:role', () => { loungeGrade = ''; });
+
 function render(root, params) {
   const tab = (params && params.tab) || 'materials';
   const s = getState();
@@ -3322,7 +3325,10 @@ function openMe() {
       // 교원·조교로 바꿔도 학생 때 학년을 기억해 두었다가 돌아오면 되살립니다.
       gradeMemo: list.length ? grade : (prev.gradeMemo || ''),
     });
-    closeSheet(); toast('저장했습니다'); refresh();
+    closeSheet();
+    window.dispatchEvent(new Event('deu:role'));
+    toast('저장했습니다');
+    refresh();
   });
 
   sheet.querySelector('#expBtn').addEventListener('click', () => {

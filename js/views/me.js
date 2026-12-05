@@ -66,7 +66,10 @@ export function openMe() {
       // 교원·조교로 바꿔도 학생 때 학년을 기억해 두었다가 돌아오면 되살립니다.
       gradeMemo: list.length ? grade : (prev.gradeMemo || ''),
     });
-    closeSheet(); toast('저장했습니다'); refresh();
+    closeSheet();
+    window.dispatchEvent(new Event('deu:role'));
+    toast('저장했습니다');
+    refresh();
   });
 
   sheet.querySelector('#expBtn').addEventListener('click', () => {
