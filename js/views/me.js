@@ -63,8 +63,9 @@ export function openMe() {
       name: sheet.querySelector('#meName').value.trim(),
       role,
       grade,
-      // 교원·조교로 바꿔도 학생 때 학년을 기억해 두었다가 돌아오면 되살립니다.
-      gradeMemo: list.length ? grade : (prev.gradeMemo || ''),
+      // 교원·조교로 바꿔도 학부 학년·대학원 과정을 따로 기억해 두었다가 돌아오면 되살립니다.
+      gradeMemo: role === 'student' ? grade : (prev.gradeMemo || ''),
+      gradMemo: role === 'grad' ? grade : (prev.gradMemo || ''),
     });
     closeSheet();
     window.dispatchEvent(new Event('deu:role'));
@@ -116,19 +117,24 @@ function mountRoleForm(sheet) {
   if (!roleSel || !gradeField || !gradeSel) return;
 
   const me = getMe();
+  // 역할을 오갈 때 각 역할에서 마지막으로 고른 값을 기억합니다(학부 학년 / 대학원 과정).
+  const picked = { student: me.gradeMemo || '', grad: me.gradMemo || '' };
+  if (me.role === 'student' || me.role === 'grad') picked[me.role] = me.grade;
   const sync = () => {
     const role = roleSel.value;
     const list = gradesFor(role);
+    const prevRole = gradeField.dataset.role || '';
     if (list.length) {
-      // 같은 역할 안에서 보던 값을 지키고, 역할이 바뀌면 학년 기억(gradeMemo)이나 기본값을 씁니다.
-      const prevRole = gradeField.dataset.role || '';
-      const cand = prevRole === role ? gradeSel.value : (me.gradeMemo || me.grade || '');
+      if (prevRole && prevRole !== role && gradesFor(prevRole).length) picked[prevRole] = gradeSel.value;
+      const cand = picked[role] || '';
       const keep = list.indexOf(cand) >= 0 ? cand : defaultGrade(role);
+      picked[role] = keep;
       gradeSel.innerHTML = list.map((g) => '<option' + (g === keep ? ' selected' : '') + '>' + esc(g) + '</option>').join('');
       gradeField.dataset.role = role;
       gradeField.style.display = '';
       roleRow.style.gridTemplateColumns = '';
     } else {
+      if (prevRole && prevRole !== role && gradesFor(prevRole).length) picked[prevRole] = gradeSel.value;
       gradeSel.innerHTML = '';
       gradeField.dataset.role = role;
       gradeField.style.display = 'none';
@@ -142,6 +148,7 @@ function mountRoleForm(sheet) {
   gradeField.dataset.role = me.role;
   roleSel.addEventListener('change', sync);
   gradeSel.addEventListener('change', () => {
+    if (gradesFor(roleSel.value).length) picked[roleSel.value] = gradeSel.value;
     if (profile) profile.innerHTML = profileChips({ role: roleSel.value, grade: gradeSel.value });
   });
 }

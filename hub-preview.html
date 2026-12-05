@@ -1454,16 +1454,17 @@ function defaultGrade(role) { return roleMeta(role).defaultGrade || ''; }
 /* 저장된 프로필을 역할에 맞춰 정리합니다.
    - 교원·운영·조교에게는 학년을 남기지 않습니다(예전에 저장된 값도 지웁니다).
    - 역할에 없는 학년 값(예: 대학원생인데 '본3')은 그 역할의 기본값으로 바꿉니다.
-   - 바꾸기 전 학년은 gradeMemo에 남겨, 다시 학생으로 돌아오면 되살립니다. */
+   - 학부 학년(gradeMemo)과 대학원 과정(gradMemo)을 따로 기억해, 역할을 오가도 되살립니다. */
 function normalizeMe(me) {
-  const m = Object.assign({ name: '', role: 'student', grade: '', gradeMemo: '' }, me || {});
+  const m = Object.assign({ name: '', role: 'student', grade: '', gradeMemo: '', gradMemo: '' }, me || {});
   m.role = roleMeta(m.role).value;
   const list = gradesFor(m.role);
   if (!list.length) { m.grade = ''; return m; }
+  const memoKey = m.role === 'grad' ? 'gradMemo' : 'gradeMemo';
   if (list.indexOf(m.grade) < 0) {
-    m.grade = list.indexOf(m.gradeMemo) >= 0 ? m.gradeMemo : defaultGrade(m.role);
+    m.grade = list.indexOf(m[memoKey]) >= 0 ? m[memoKey] : defaultGrade(m.role);
   }
-  m.gradeMemo = m.grade;
+  m[memoKey] = m.grade;
   return m;
 }
 
@@ -3322,8 +3323,9 @@ function openMe() {
       name: sheet.querySelector('#meName').value.trim(),
       role,
       grade,
-      // 교원·조교로 바꿔도 학생 때 학년을 기억해 두었다가 돌아오면 되살립니다.
-      gradeMemo: list.length ? grade : (prev.gradeMemo || ''),
+      // 교원·조교로 바꿔도 학부 학년·대학원 과정을 따로 기억해 두었다가 돌아오면 되살립니다.
+      gradeMemo: role === 'student' ? grade : (prev.gradeMemo || ''),
+      gradMemo: role === 'grad' ? grade : (prev.gradMemo || ''),
     });
     closeSheet();
     window.dispatchEvent(new Event('deu:role'));
@@ -3375,19 +3377,24 @@ function mountRoleForm(sheet) {
   if (!roleSel || !gradeField || !gradeSel) return;
 
   const me = getMe();
+  // 역할을 오갈 때 각 역할에서 마지막으로 고른 값을 기억합니다(학부 학년 / 대학원 과정).
+  const picked = { student: me.gradeMemo || '', grad: me.gradMemo || '' };
+  if (me.role === 'student' || me.role === 'grad') picked[me.role] = me.grade;
   const sync = () => {
     const role = roleSel.value;
     const list = gradesFor(role);
+    const prevRole = gradeField.dataset.role || '';
     if (list.length) {
-      // 같은 역할 안에서 보던 값을 지키고, 역할이 바뀌면 학년 기억(gradeMemo)이나 기본값을 씁니다.
-      const prevRole = gradeField.dataset.role || '';
-      const cand = prevRole === role ? gradeSel.value : (me.gradeMemo || me.grade || '');
+      if (prevRole && prevRole !== role && gradesFor(prevRole).length) picked[prevRole] = gradeSel.value;
+      const cand = picked[role] || '';
       const keep = list.indexOf(cand) >= 0 ? cand : defaultGrade(role);
+      picked[role] = keep;
       gradeSel.innerHTML = list.map((g) => '<option' + (g === keep ? ' selected' : '') + '>' + esc(g) + '</option>').join('');
       gradeField.dataset.role = role;
       gradeField.style.display = '';
       roleRow.style.gridTemplateColumns = '';
     } else {
+      if (prevRole && prevRole !== role && gradesFor(prevRole).length) picked[prevRole] = gradeSel.value;
       gradeSel.innerHTML = '';
       gradeField.dataset.role = role;
       gradeField.style.display = 'none';
@@ -3401,6 +3408,7 @@ function mountRoleForm(sheet) {
   gradeField.dataset.role = me.role;
   roleSel.addEventListener('change', sync);
   gradeSel.addEventListener('change', () => {
+    if (gradesFor(roleSel.value).length) picked[roleSel.value] = gradeSel.value;
     if (profile) profile.innerHTML = profileChips({ role: roleSel.value, grade: gradeSel.value });
   });
 }

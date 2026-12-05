@@ -168,16 +168,17 @@ export function defaultGrade(role) { return roleMeta(role).defaultGrade || ''; }
 /* 저장된 프로필을 역할에 맞춰 정리합니다.
    - 교원·운영·조교에게는 학년을 남기지 않습니다(예전에 저장된 값도 지웁니다).
    - 역할에 없는 학년 값(예: 대학원생인데 '본3')은 그 역할의 기본값으로 바꿉니다.
-   - 바꾸기 전 학년은 gradeMemo에 남겨, 다시 학생으로 돌아오면 되살립니다. */
+   - 학부 학년(gradeMemo)과 대학원 과정(gradMemo)을 따로 기억해, 역할을 오가도 되살립니다. */
 export function normalizeMe(me) {
-  const m = Object.assign({ name: '', role: 'student', grade: '', gradeMemo: '' }, me || {});
+  const m = Object.assign({ name: '', role: 'student', grade: '', gradeMemo: '', gradMemo: '' }, me || {});
   m.role = roleMeta(m.role).value;
   const list = gradesFor(m.role);
   if (!list.length) { m.grade = ''; return m; }
+  const memoKey = m.role === 'grad' ? 'gradMemo' : 'gradeMemo';
   if (list.indexOf(m.grade) < 0) {
-    m.grade = list.indexOf(m.gradeMemo) >= 0 ? m.gradeMemo : defaultGrade(m.role);
+    m.grade = list.indexOf(m[memoKey]) >= 0 ? m[memoKey] : defaultGrade(m.role);
   }
-  m.gradeMemo = m.grade;
+  m[memoKey] = m.grade;
   return m;
 }
 
