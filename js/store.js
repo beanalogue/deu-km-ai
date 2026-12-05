@@ -1,5 +1,5 @@
 import { SEED, DEMO_GEM_IDS, NOTICES_SEED } from './seed.js';
-import { normalizeMe } from './ui.js';
+import { normalizeMe, toast } from './ui.js';
 import { API_URL, DEMO_ADMIN_PIN } from './config.js';
 
 const LS_STATE = 'deu.km.hub.state.v1';
@@ -25,7 +25,7 @@ export function deviceId() {
 /* 동아리 신청을 본인 계정 기준으로 찾기 위한 값들.
    서버에는 Google 로그인 이메일(email)과 기기 토큰(device)을 함께 보냅니다. */
 const LS_AUTH = 'deu.km.hub.auth.v1';
-const LS_MYAPPS = 'deu.km.hub.myapps.v1';
+const LS_OVERLAY = 'deu.km.hub.cluboverlay.v1';
 
 export function myEmail() {
   try {
@@ -34,13 +34,31 @@ export function myEmail() {
   } catch (e) { return ''; }
 }
 
-/* 서버가 내 신청을 돌려주지 않는 경우(백엔드 미배포 등)에도 화면에 남도록
-   이 브라우저에 마지막 신청을 적어 둡니다. */
-function readMyAppsLocal() {
-  try { return JSON.parse(localStorage.getItem(LS_MYAPPS) || '[]') || []; } catch (e) { return []; }
+/* 동아리 전용 기능(신청·승인·글)은 백엔드가 아직 모를 수 있습니다.
+   서버가 거절하면 이 브라우저에 먼저 쌓아 두고(오버레이), 서버가 받으면 이 오버레이는
+   같은 id/동아리 기준으로 서버 값이 이저니다. 백엔드를 올려도 자동으로 정리됩니다. */
+function readOverlay() {
+  try {
+    const o = JSON.parse(localStorage.getItem(LS_OVERLAY) || 'null') || {};
+    return { apps: Array.isArray(o.apps) ? o.apps : [], posts: Array.isArray(o.posts) ? o.posts : [] };
+  } catch (e) { return { apps: [], posts: [] }; }
 }
-function writeMyAppsLocal(list) {
-  try { localStorage.setItem(LS_MYAPPS, JSON.stringify(list)); } catch (e) { /* ignore */ }
+function writeOverlay(o) {
+  try { localStorage.setItem(LS_OVERLAY, JSON.stringify(o)); } catch (e) { /* ignore */ }
+}
+function addOverlayApp(a) {
+  if (!a || !a.clubId) return;
+  const o = readOverlay();
+  o.apps = o.apps.filter((x) => String(x.id) !== String(a.id) && String(x.clubId) !== String(a.clubId));
+  o.apps.push(a);
+  writeOverlay(o);
+}
+function addOverlayPost(p) {
+  if (!p || !p.id) return;
+  const o = readOverlay();
+  o.posts = o.posts.filter((x) => String(x.id) !== String(p.id));
+  o.posts.push(p);
+  writeOverlay(o);
 }
 
 /* 동아리 신청 상태를 정리합니다 — 받은 신청 · 내 신청 · 동아리별 인원.
@@ -48,19 +66,29 @@ function writeMyAppsLocal(list) {
 function normalizeClubs(s) {
   const mail = myEmail();
   const dev = deviceId();
+  const overlay = readOverlay();
   if (!Array.isArray(s.clubApps)) s.clubApps = [];
   s.clubApps.forEach((a) => { if (a.status === 'received') a.status = 'pending'; });
 
-  const mine = Array.isArray(s.myClubApps) && s.myClubApps.length
-    ? s.myClubApps
+  // 오버레이(이 브라우저에 먼저 저장한 신청)를 서버 값 위에 올립니다.
+  overlay.apps.forEach((a) => {
+    const i = s.clubApps.findIndex((x) => String(x.id) === String(a.id) || String(x.clubId) === String(a.clubId));
+    if (i >= 0) s.clubApps[i] = Object.assign({}, s.clubApps[i], a);
+    else s.clubApps.push(a);
+  });
+
+  const mine = (Array.isArray(s.myClubApps) && s.myClubApps.length)
+    ? s.myClubApps.slice()
     : s.clubApps.filter((a) =>
         (a.email && mail && String(a.email).toLowerCase() === mail) ||
         (!a.email && a.device && a.device === dev));
 
-  // 서버가 준 내 신청을 우선하고, 없으면 이 브라우저에 적어 둔 신청을 덧붙입니다.
   const byClub = {};
-  readMyAppsLocal().forEach((a) => { if (a && a.clubId) byClub[a.clubId] = a; });
   mine.forEach((a) => { if (a && a.clubId) byClub[a.clubId] = a; });
+  overlay.apps.forEach((a) => {
+    if (a.email && mail && String(a.email).toLowerCase() === mail) byClub[a.clubId] = a;
+    else if (!a.email && dev && a.device === dev) byClub[a.clubId] = a;
+  });
   s.myClubApps = Object.keys(byClub).map((k) => byClub[k]);
 
   s.clubs = (s.clubs || []).map((c) => {
@@ -68,10 +96,20 @@ function normalizeClubs(s) {
     const members = list.filter((a) => a.status === 'approved').length;
     const pending = list.filter((a) => a.status === 'pending').length;
     return Object.assign({}, c, {
-      members: typeof c.members === 'number' ? c.members : members,
-      pending: typeof c.pending === 'number' ? c.pending : pending,
+      members: Math.max(typeof c.members === 'number' ? c.members : 0, members),
+      pending: Math.max(typeof c.pending === 'number' ? c.pending : 0, pending),
     });
   });
+}
+
+/* 오버레이에 쌓인 동아리 글도 화면에 합칩니다. */
+function withOverlayPosts(posts) {
+  const overlay = readOverlay();
+  const list = Array.isArray(posts) ? posts.slice() : [];
+  overlay.posts.forEach((p) => {
+    if (!list.some((x) => String(x.id) === String(p.id))) list.push(p);
+  });
+  return list;
 }
 
 export function myClubApp(clubId) {
@@ -191,6 +229,7 @@ export async function load() {
       mergeQuestions(state.gems);
       mergeDemo(state.gems);
       state.notices = mergeNotices(d.notices);
+      state.posts = withOverlayPosts(state.posts);
       normalizeClubs(state);
       return state;
     } catch (e) {
@@ -198,6 +237,7 @@ export async function load() {
       mode = 'local';
       state = readLocal();
       state.offline = true;
+      state.posts = withOverlayPosts(state.posts);
       normalizeClubs(state);
       return state;
     }
@@ -205,11 +245,15 @@ export async function load() {
   state = readLocal();
   mergeDemo(state.gems);
   state.notices = mergeNotices(state.notices);
+  state.posts = withOverlayPosts(state.posts);
   normalizeClubs(state);
   return state;
 }
 
 /* ---------- helpers ---------- */
+/* 서버(백엔드)가 아직 모를 수 있는 동아리 기능 — 알 수 없는 action 응답이면 이 브라우저에서 먼저 처리합니다. */
+const CLUB_SOFT_ACTIONS = { 'club.apply': 1, 'club.decide': 1, 'club.post.create': 1 };
+
 const uid = (p) => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const nowISO = () => new Date().toISOString();
 
@@ -346,22 +390,33 @@ export async function act(action, payload = {}) {
   busy = true;
   try {
     if (mode === 'live') {
-      const d = await call(action, payload);
-      // 동아리 신청은 서버가 내 신청 목록을 돌려주기 전에도 화면에 남도록 적어 둡니다.
-      if (action === 'club.apply' && d && d.application) {
-        const saved = readMyAppsLocal().filter((a) => String(a.clubId) !== String(d.application.clubId));
-        saved.push(Object.assign({}, d.application, { email: payload.email || myEmail() }));
-        writeMyAppsLocal(saved);
+      try {
+        const d = await call(action, payload);
+        // 동아리 신청은 서버가 내 신청 목록을 돌려주기 전에도 화면에 남도록 적어 둡니다.
+        if (action === 'club.apply' && d && d.application) {
+          addOverlayApp(Object.assign({}, d.application, { email: payload.email || myEmail() }));
+        }
+        await load();
+        return d;
+      } catch (err) {
+        /* 백엔드가 아직 동아리 전용 기능(v3)을 모르는 경우, 화면이 멈추지 않도록
+           이 브라우저에서 먼저 동작하게 합니다. 백엔드를 올리면 자동으로 서버 저장으로 바뀝니다. */
+        if (CLUB_SOFT_ACTIONS[action] && /알 수 없는 action|unknown action/i.test(String(err.message || ''))) {
+          const out = localMutate(action, payload);
+          if (action === 'club.apply' && out && out.application) addOverlayApp(out.application);
+          if (action === 'club.decide' && out && out.application) addOverlayApp(out.application);
+          if (action === 'club.post.create' && out && out.post) addOverlayPost(out.post);
+          normalizeClubs(state);
+          toast('동아리 저장소가 아직 업데이트 전이라 이 브라우저에만 저장했습니다');
+          return out;
+        }
+        throw err;
       }
-      await load();
-      return d;
     }
     const out = localMutate(action, payload);
-    if (action === 'club.apply' && out && out.application) {
-      const saved = readMyAppsLocal().filter((a) => String(a.clubId) !== String(out.application.clubId));
-      saved.push(out.application);
-      writeMyAppsLocal(saved);
-    }
+    if (action === 'club.apply' && out && out.application) addOverlayApp(out.application);
+    if (action === 'club.decide' && out && out.application) addOverlayApp(out.application);
+    if (action === 'club.post.create' && out && out.post) addOverlayPost(out.post);
     writeLocal();
     normalizeClubs(state);
     return out;

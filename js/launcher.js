@@ -205,3 +205,6 @@ document.addEventListener('pointerdown', (e) => {
   if (t.closest && t.closest('#modalRoot')) return; // 공유 시트 안을 누를 땐 런처를 유지
   closeLauncher();
 });
+
+/* 화면을 옮기면 런처는 닫습니다(다른 탭·동아리 공간으로 이동할 때 남지 않도록). */
+window.addEventListener('hashchange', closeLauncher);
