@@ -9,7 +9,8 @@
  * 요청자의 email·device로 계산하고, 시트를 바꾸는 쓰기 액션이 성공하면 캐시를 지웁니다.
  */
 
-var DEFAULT_SHEET_ID = '1CXHXOQR4dLOGli15LGb0umhB9xDfk_bQ9OTpYop68K0';
+/* 기본 시트 = snrlab 소유 DEU_KM_AI_Hub_DB. 스크립트 속성 SPREADSHEET_ID가 있으면 그 값이 우선합니다. */
+var DEFAULT_SHEET_ID = '1oV6ndR8e5B1kA-besMYnKLUsTbX7F-0Kovr92_FqpDA';
 
 var TABS = {
   Gems: ['id', 'title', 'tagline', 'author', 'role', 'category', 'aiStage', 'official', 'link', 'prompt', 'usage', 'tags', 'likes', 'createdAt', 'questions', 'runs', 'demo'],
