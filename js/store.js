@@ -6,6 +6,7 @@ const LS_STATE = 'deu.km.hub.state.v1';
 const LS_ME = 'deu.km.hub.me.v1';
 const SS_PIN = 'deu.km.hub.pin';
 const LS_DEV = 'deu.km.hub.device.v1';
+const LS_CACHE = 'deu.km.hub.bootstrap.cache.v2';
 
 let state = null;
 let mode = API_URL ? 'live' : 'local';
@@ -219,6 +220,47 @@ function mergeNotices(notices) {
 export function getState() { if (!state) state = readLocal(); return state; }
 export function getMode() { return mode; }
 
+/* ---------- bootstrap cache (SWR) ---------- */
+function readCache() {
+  try { const raw = localStorage.getItem(LS_CACHE); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+}
+function writeCache(d) {
+  try { localStorage.setItem(LS_CACHE, JSON.stringify(d)); } catch (e) {}
+}
+export function hasCache() { return !!localStorage.getItem(LS_CACHE); }
+
+function applyBootstrap(d) {
+  state = Object.assign(emptyState(), d);
+  if (!state.myLikes) state.myLikes = {};
+  if (!state.myVotes) state.myVotes = {};
+  mergeQuestions(state.gems);
+  mergeDemo(state.gems);
+  state.notices = mergeNotices(d.notices);
+  state.posts = withOverlayPosts(state.posts);
+  normalizeClubs(state);
+  return state;
+}
+
+export async function loadCached() {
+  const d = readCache();
+  if (!d) return null;
+  applyBootstrap(d);
+  return state;
+}
+
+export async function loadBackground() {
+  if (mode !== 'live') return;
+  try {
+    const d = await call('bootstrap');
+    applyBootstrap(d);
+    writeCache(d);
+    document.dispatchEvent(new CustomEvent('app:bg-refresh'));
+  } catch (e) {
+    console.warn('백그라운드 갱신 실패:', e.message);
+    document.dispatchEvent(new CustomEvent('app:bg-refresh-fail'));
+  }
+}
+
 /* ---------- network ---------- */
 async function call(action, payload = {}) {
   const body = JSON.stringify({ action, payload, device: deviceId(), pin: getPin(), email: myEmail() });
@@ -238,14 +280,8 @@ export async function load() {
   if (mode === 'live') {
     try {
       const d = await call('bootstrap');
-      state = Object.assign(emptyState(), d);
-      if (!state.myLikes) state.myLikes = {};
-      if (!state.myVotes) state.myVotes = {};
-      mergeQuestions(state.gems);
-      mergeDemo(state.gems);
-      state.notices = mergeNotices(d.notices);
-      state.posts = withOverlayPosts(state.posts);
-      normalizeClubs(state);
+      applyBootstrap(d);
+      writeCache(d);
       return state;
     } catch (e) {
       console.warn('API 연결 실패, 체험 모드로 전환:', e.message);

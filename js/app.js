@@ -1,4 +1,4 @@
-import { load, getState, getMe, setMe } from './store.js';
+import { load, loadCached, loadBackground, hasCache, getState, getMe, setMe } from './store.js';
 import { $, closeSheet, toast, icon, esc, attr } from './ui.js';
 import * as home from './views/home.js';
 import * as gems from './views/gems.js';
@@ -97,15 +97,28 @@ $('#searchBtn').addEventListener('click', () => {
   }, 200);
 });
 
-async function boot() {
-  try {
-    await load();
-  } catch (e) {
-    console.error(e);
-    view().innerHTML = '<div class="empty" style="margin-top:40px"><strong>데이터를 불러오지 못했습니다</strong>' +
-      '잠시 후 새로고침해 주세요. 계속되면 학과사무실(051-890-3305)로 알려 주세요.</div>';
-    return;
-  }
+/* ── 동기 인디케이터 ─────────────────────────────────────────────────────── */
+function showSyncBar() {
+  const bar = document.getElementById('syncBar');
+  if (bar) bar.hidden = false;
+}
+function hideSyncBar() {
+  const bar = document.getElementById('syncBar');
+  if (!bar) return;
+  bar.classList.add('sync-done');
+  setTimeout(() => { bar.hidden = true; bar.classList.remove('sync-done'); }, 350);
+}
+
+document.addEventListener('app:bg-refresh', () => {
+  hideSyncBar();
+  const y = window.scrollY;
+  renderRoute(false);
+  window.scrollTo({ top: y });
+});
+document.addEventListener('app:bg-refresh-fail', hideSyncBar);
+
+/* ── 공통 부트 후처리 ────────────────────────────────────────────────────── */
+function afterBoot() {
   renderRoute(true);
   if (!getState()) view().innerHTML = '<div class="empty">데이터가 없습니다</div>';
   renderWho();
@@ -127,6 +140,27 @@ async function boot() {
 
   // 미로그인 시 원터치 로그인 게이트 표시
   setTimeout(showLoginGate, 400);
+}
+
+async function boot() {
+  if (hasCache()) {
+    // SWR: 캐시 데이터로 즉시 렌더 → 백그라운드 갱신
+    await loadCached();
+    afterBoot();
+    showSyncBar();
+    loadBackground();
+  } else {
+    // 첫 방문: 스켈레톤 UI 표시 중 → API 완료 후 렌더
+    try {
+      await load();
+    } catch (e) {
+      console.error(e);
+      view().innerHTML = '<div class="empty" style="margin-top:40px"><strong>데이터를 불러오지 못했습니다</strong>' +
+        '잠시 후 새로고침해 주세요. 계속되면 학과사무실(051-890-3305)로 알려 주세요.</div>';
+      return;
+    }
+    afterBoot();
+  }
 }
 
 function renderWho() {

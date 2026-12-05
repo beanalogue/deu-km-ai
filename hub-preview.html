@@ -743,6 +743,23 @@ a.mat{color:inherit;text-decoration:none}
 .rep-banner{display:flex;align-items:center;gap:8px;padding:9px 13px;border-radius:11px;background:#f8f4e5;border:1px solid #e0cc80;font-size:13px;margin-bottom:10px}
 .rep-banner a{color:var(--brand)}
 
+/* ---------- skeleton ---------- */
+.skel{background:linear-gradient(90deg,#ede9e0 25%,#f5f3ee 50%,#ede9e0 75%);background-size:200% 100%;animation:skel-shimmer 1.7s ease-in-out infinite;border-radius:8px}
+@keyframes skel-shimmer{0%{background-position:200% center}100%{background-position:-200% center}}
+.skel-section{margin:0 0 28px}
+.skel-hero{height:168px;border-radius:24px;margin-bottom:28px}
+.skel-h2{height:16px;width:36%;border-radius:6px;margin-bottom:14px}
+.skel-row{height:52px;border-radius:14px;margin-bottom:8px}
+.skel-row:last-child{margin-bottom:0}
+.skel-card{height:158px;border-radius:16px}
+@media(prefers-reduced-motion:reduce){.skel{animation:none;background:#ede9e0}}
+
+/* ---------- sync bar ---------- */
+.sync-bar{display:flex;align-items:center;gap:7px;padding:5px 20px;background:var(--brand-tint);border-bottom:1px solid #d2e8de;font-size:12px;color:var(--brand-2);transition:opacity .32s ease,transform .32s ease}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:var(--brand);flex:none;animation:sync-pulse 1.4s ease infinite}
+@keyframes sync-pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.sync-bar.sync-done{opacity:0;transform:translateY(-4px);pointer-events:none}
+
 </style>
 <style>
 /* ── S&R Lab 시그니처 스플래시 (첫 접속 진입 애니메이션) ──────────────────
@@ -750,22 +767,22 @@ a.mat{color:inherit;text-decoration:none}
    언더라인 진행 모션 후 약 0.9초 뒤 페이드아웃. 자바스크립트가 없어도
    CSS 애니메이션만으로 사라지도록 했습니다. */
 #sr-splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;
-  background:#F8FAFC;animation:sr-splash-out .45s ease 1.05s forwards}
+  background:#F8FAFC;animation:sr-splash-out .32s ease .68s forwards}
 #sr-splash .sr-in{display:grid;justify-items:center;text-align:center;padding:0 24px}
-#sr-splash .sr-emblem{width:84px;height:84px;animation:sr-emblem-in .55s cubic-bezier(.2,.7,.25,1) both}
+#sr-splash .sr-emblem{width:84px;height:84px;animation:sr-emblem-in .46s cubic-bezier(.2,.7,.25,1) both}
 #sr-splash .sr-title{margin:18px 0 0;font-size:clamp(17px,4.6vw,20px);font-weight:700;
-  letter-spacing:-.02em;color:#0F172A;animation:sr-fade-up .5s ease .18s both}
+  letter-spacing:-.02em;color:#0F172A;animation:sr-fade-up .4s ease .14s both}
 #sr-splash .sr-sub{margin:6px 0 0;font-size:11px;font-weight:500;letter-spacing:.16em;
-  color:#1B4332;opacity:.72;animation:sr-fade-up .5s ease .3s both}
+  color:#1B4332;opacity:.72;animation:sr-fade-up .4s ease .24s both}
 #sr-splash .sr-line{margin-top:20px;width:132px;height:2px;border-radius:2px;background:#E2E8F0;overflow:hidden}
 #sr-splash .sr-line span{display:block;height:100%;width:0;border-radius:2px;
-  background:linear-gradient(90deg,#0F766E,#1B4332);animation:sr-line .9s cubic-bezier(.4,0,.2,1) .1s forwards}
+  background:linear-gradient(90deg,#0F766E,#1B4332);animation:sr-line .72s cubic-bezier(.4,0,.2,1) .06s forwards}
 @keyframes sr-emblem-in{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
 @keyframes sr-fade-up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @keyframes sr-line{to{width:100%}}
 @keyframes sr-splash-out{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion: reduce){
-  #sr-splash{animation:sr-splash-out .2s ease .2s forwards}
+  #sr-splash{animation:sr-splash-out .15s ease .1s forwards}
   #sr-splash .sr-emblem,#sr-splash .sr-title,#sr-splash .sr-sub{animation:none}
   #sr-splash .sr-line span{animation:none;width:100%}
 }
@@ -796,7 +813,7 @@ a.mat{color:inherit;text-decoration:none}
   (function () {
     var el = document.getElementById('sr-splash');
     if (!el) return;
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1800);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1100);
   })();
 </script>
 
@@ -838,10 +855,28 @@ a.mat{color:inherit;text-decoration:none}
   </nav>
 </header>
 
+<div id="syncBar" class="sync-bar" hidden>
+  <span class="sync-dot" aria-hidden="true"></span>
+  <span>최신 데이터로 갱신 중</span>
+</div>
+
 <main id="view" tabindex="-1">
-  <div class="loading">
-    <span class="spinner" aria-hidden="true"></span>
-    <p>불러오는 중…</p>
+  <div class="skel-view" aria-hidden="true">
+    <div class="skel skel-hero"></div>
+    <div class="skel-section">
+      <div class="skel skel-h2"></div>
+      <div class="skel skel-row"></div>
+      <div class="skel skel-row"></div>
+      <div class="skel skel-row"></div>
+    </div>
+    <div class="skel-section">
+      <div class="skel skel-h2"></div>
+      <div class="gem-grid">
+        <div class="skel skel-card"></div>
+        <div class="skel skel-card"></div>
+        <div class="skel skel-card"></div>
+      </div>
+    </div>
   </div>
 </main>
 
@@ -2065,6 +2100,7 @@ const LS_STATE = 'deu.km.hub.state.v1';
 const LS_ME = 'deu.km.hub.me.v1';
 const SS_PIN = 'deu.km.hub.pin';
 const LS_DEV = 'deu.km.hub.device.v1';
+const LS_CACHE = 'deu.km.hub.bootstrap.cache.v2';
 
 let state = null;
 let mode = API_URL ? 'live' : 'local';
@@ -2278,6 +2314,47 @@ function mergeNotices(notices) {
 function getState() { if (!state) state = readLocal(); return state; }
 function getMode() { return mode; }
 
+/* ---------- bootstrap cache (SWR) ---------- */
+function readCache() {
+  try { const raw = localStorage.getItem(LS_CACHE); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+}
+function writeCache(d) {
+  try { localStorage.setItem(LS_CACHE, JSON.stringify(d)); } catch (e) {}
+}
+function hasCache() { return !!localStorage.getItem(LS_CACHE); }
+
+function applyBootstrap(d) {
+  state = Object.assign(emptyState(), d);
+  if (!state.myLikes) state.myLikes = {};
+  if (!state.myVotes) state.myVotes = {};
+  mergeQuestions(state.gems);
+  mergeDemo(state.gems);
+  state.notices = mergeNotices(d.notices);
+  state.posts = withOverlayPosts(state.posts);
+  normalizeClubs(state);
+  return state;
+}
+
+async function loadCached() {
+  const d = readCache();
+  if (!d) return null;
+  applyBootstrap(d);
+  return state;
+}
+
+async function loadBackground() {
+  if (mode !== 'live') return;
+  try {
+    const d = await call('bootstrap');
+    applyBootstrap(d);
+    writeCache(d);
+    document.dispatchEvent(new CustomEvent('app:bg-refresh'));
+  } catch (e) {
+    console.warn('백그라운드 갱신 실패:', e.message);
+    document.dispatchEvent(new CustomEvent('app:bg-refresh-fail'));
+  }
+}
+
 /* ---------- network ---------- */
 async function call(action, payload = {}) {
   const body = JSON.stringify({ action, payload, device: deviceId(), pin: getPin(), email: myEmail() });
@@ -2297,14 +2374,8 @@ async function load() {
   if (mode === 'live') {
     try {
       const d = await call('bootstrap');
-      state = Object.assign(emptyState(), d);
-      if (!state.myLikes) state.myLikes = {};
-      if (!state.myVotes) state.myVotes = {};
-      mergeQuestions(state.gems);
-      mergeDemo(state.gems);
-      state.notices = mergeNotices(d.notices);
-      state.posts = withOverlayPosts(state.posts);
-      normalizeClubs(state);
+      applyBootstrap(d);
+      writeCache(d);
       return state;
     } catch (e) {
       console.warn('API 연결 실패, 체험 모드로 전환:', e.message);
@@ -2540,7 +2611,7 @@ function publicStats() {
   return { gems: s.gems.length, todayRes, weekPosts, likes, runs, rooms: s.rooms.filter((r) => r.active).length };
 }
 
-return {deviceId, myEmail, myClubApp, isClubMember, isClubLeader, clubStats, getMe, setMe, getPin, setPin, isAdmin, resetLocal, getState, getMode, load, act, trackGemRun, adminLogin, publicStats};
+return {deviceId, myEmail, myClubApp, isClubMember, isClubLeader, clubStats, getMe, setMe, getPin, setPin, isAdmin, resetLocal, getState, getMode, hasCache, loadCached, loadBackground, load, act, trackGemRun, adminLogin, publicStats};
 })();
 __mods['qr'] = (function(){
 const {esc, attr, icon, toast, openSheet} = __mods['ui'];
@@ -5128,7 +5199,7 @@ function maybeShowWelcome() {
 return {welcomeSeen, markWelcomeSeen, openWelcome, maybeShowWelcome};
 })();
 __mods['app'] = (function(){
-const {load, getState, getMe, setMe} = __mods['store'];
+const {load, loadCached, loadBackground, hasCache, getState, getMe, setMe} = __mods['store'];
 const {$, closeSheet, toast, icon, esc, attr} = __mods['ui'];
 const home = __mods['views_home'];
 const gems = __mods['views_gems'];
@@ -5226,15 +5297,28 @@ $('#searchBtn').addEventListener('click', () => {
   }, 200);
 });
 
-async function boot() {
-  try {
-    await load();
-  } catch (e) {
-    console.error(e);
-    view().innerHTML = '<div class="empty" style="margin-top:40px"><strong>데이터를 불러오지 못했습니다</strong>' +
-      '잠시 후 새로고침해 주세요. 계속되면 학과사무실(051-890-3305)로 알려 주세요.</div>';
-    return;
-  }
+/* ── 동기 인디케이터 ─────────────────────────────────────────────────────── */
+function showSyncBar() {
+  const bar = document.getElementById('syncBar');
+  if (bar) bar.hidden = false;
+}
+function hideSyncBar() {
+  const bar = document.getElementById('syncBar');
+  if (!bar) return;
+  bar.classList.add('sync-done');
+  setTimeout(() => { bar.hidden = true; bar.classList.remove('sync-done'); }, 350);
+}
+
+document.addEventListener('app:bg-refresh', () => {
+  hideSyncBar();
+  const y = window.scrollY;
+  renderRoute(false);
+  window.scrollTo({ top: y });
+});
+document.addEventListener('app:bg-refresh-fail', hideSyncBar);
+
+/* ── 공통 부트 후처리 ────────────────────────────────────────────────────── */
+function afterBoot() {
   renderRoute(true);
   if (!getState()) view().innerHTML = '<div class="empty">데이터가 없습니다</div>';
   renderWho();
@@ -5256,6 +5340,27 @@ async function boot() {
 
   // 미로그인 시 원터치 로그인 게이트 표시
   setTimeout(showLoginGate, 400);
+}
+
+async function boot() {
+  if (hasCache()) {
+    // SWR: 캐시 데이터로 즉시 렌더 → 백그라운드 갱신
+    await loadCached();
+    afterBoot();
+    showSyncBar();
+    loadBackground();
+  } else {
+    // 첫 방문: 스켈레톤 UI 표시 중 → API 완료 후 렌더
+    try {
+      await load();
+    } catch (e) {
+      console.error(e);
+      view().innerHTML = '<div class="empty" style="margin-top:40px"><strong>데이터를 불러오지 못했습니다</strong>' +
+        '잠시 후 새로고침해 주세요. 계속되면 학과사무실(051-890-3305)로 알려 주세요.</div>';
+      return;
+    }
+    afterBoot();
+  }
 }
 
 function renderWho() {
