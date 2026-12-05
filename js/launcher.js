@@ -1,4 +1,4 @@
-import { esc, attr, icon, toast, copyText, aiBadge, fmtDate, catIcon, refresh } from './ui.js';
+import { esc, attr, icon, toast, copyText, aiBadge, roleBadge, fmtDate, catIcon, refresh } from './ui.js';
 import { getState, act, trackGemRun } from './store.js';
 import { openShare } from './qr.js';
 import { googleServiceUrl, googleAccountNote, isGoogleServiceUrl } from './auth.js';
@@ -118,7 +118,7 @@ export function openLauncher(id) {
         qs.map((q) => '<button class="gl-q" data-gl-copy="' + attr(q) + '"><span>' + esc(q) + '</span>' + icon('copy') + '</button>').join('') +
         (isGem ? '' : promptSection) +
         '<div class="gl-foot">' +
-          '<span>' + esc(g.author) + ' · ' + fmtDate(g.createdAt, true) + '</span>' +
+          '<span>' + esc(g.author) + (g.role ? ' ' + roleBadge(g.role) : '') + ' · ' + fmtDate(g.createdAt, true) + '</span>' +
           '<button class="badge line gl-share" data-gl-share2>' + icon('qr') + ' QR 공유</button>' +
           '<button class="badge' + (getState().myLikes[g.id] ? ' red' : '') + ' gl-like" data-gl-like>' + icon('heart') + ' 좋아요 ' + (g.likes || 0) + '</button>' +
         '</div>' +

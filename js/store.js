@@ -7,6 +7,8 @@ const LS_ME = 'deu.km.hub.me.v1';
 const SS_PIN = 'deu.km.hub.pin';
 const LS_DEV = 'deu.km.hub.device.v1';
 const LS_CACHE = 'deu.km.hub.bootstrap.cache.v2';
+const LS_MY_GEMS = 'deu.km.hub.mygems.v1';
+const LS_MAT_REQ = 'deu.km.hub.matreq.v1';
 
 let state = null;
 let mode = API_URL ? 'live' : 'local';
@@ -21,6 +23,30 @@ export function deviceId() {
     localStorage.setItem(LS_DEV, d);
   }
   return d;
+}
+
+/* ── 내가 만든 Gem 추적 (device 기준 localStorage) ─────────────────────── */
+function addMyGem(id) {
+  if (!id) return;
+  try {
+    const list = JSON.parse(localStorage.getItem(LS_MY_GEMS) || '[]');
+    if (list.indexOf(id) < 0) list.push(id);
+    localStorage.setItem(LS_MY_GEMS, JSON.stringify(list));
+  } catch (e) {}
+}
+export function getMyGemIds() {
+  try { return JSON.parse(localStorage.getItem(LS_MY_GEMS) || '[]'); } catch (e) { return []; }
+}
+
+/* ── 학생 자료 요청 (localStorage 전용, 백엔드 미구현) ─────────────────── */
+export function getMatRequests(room) {
+  try {
+    const list = JSON.parse(localStorage.getItem(LS_MAT_REQ) || '[]');
+    return room ? list.filter((r) => r.room === room) : list;
+  } catch (e) { return []; }
+}
+function saveMatRequests(list) {
+  try { localStorage.setItem(LS_MAT_REQ, JSON.stringify(list)); } catch (e) {}
 }
 
 /* 동아리 신청을 본인 계정 기준으로 찾기 위한 값들.
@@ -302,8 +328,11 @@ export async function load() {
 }
 
 /* ---------- helpers ---------- */
-/* 서버(백엔드)가 아직 모를 수 있는 동아리 기능 — 알 수 없는 action 응답이면 이 브라우저에서 먼저 처리합니다. */
-const CLUB_SOFT_ACTIONS = { 'club.apply': 1, 'club.decide': 1, 'club.post.create': 1 };
+/* 서버(백엔드)가 아직 모를 수 있는 기능 — 알 수 없는 action 응답이면 이 브라우저에서 먼저 처리합니다. */
+const CLUB_SOFT_ACTIONS = {
+  'club.apply': 1, 'club.decide': 1, 'club.post.create': 1,
+  'material.request.create': 1, 'material.request.resolve': 1,
+};
 
 const uid = (p) => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const nowISO = () => new Date().toISOString();
@@ -338,6 +367,7 @@ function localMutate(action, p) {
         likes: 0, createdAt: nowISO(),
       };
       s.gems.unshift(g);
+      addMyGem(g.id);
       return { gem: g };
     }
     case 'material.create': {
@@ -424,6 +454,25 @@ function localMutate(action, p) {
       r.decidedAt = nowISO();
       return { reservation: r };
     }
+    case 'material.request.create': {
+      if (!p.room || !p.title) throw new Error('교실과 요청 제목이 필요합니다');
+      const req = {
+        id: uid('mreq'), room: p.room, title: p.title.trim(), body: (p.body || '').trim(),
+        author: (p.author || '학생').trim(), createdAt: nowISO(), status: 'open', adminNote: '',
+      };
+      const reqs = getMatRequests();
+      reqs.unshift(req);
+      saveMatRequests(reqs);
+      return { request: req };
+    }
+    case 'material.request.resolve': {
+      if (!p.id) throw new Error('요청 ID가 없습니다');
+      const list = getMatRequests();
+      const idx = list.findIndex((r) => String(r.id) === String(p.id));
+      if (idx >= 0) list[idx] = Object.assign({}, list[idx], { status: p.status || 'done', adminNote: (p.adminNote || '').trim() });
+      saveMatRequests(list);
+      return { id: p.id, status: p.status || 'done' };
+    }
     case 'admin.room.save': {
       if (p.pin !== (getPin() || DEMO_ADMIN_PIN)) throw new Error('조교 PIN이 맞지 않습니다');
       const cur = s.rooms.find((x) => x.id === p.room.id);
@@ -447,10 +496,12 @@ export async function act(action, payload = {}) {
         if (action === 'club.apply' && d && d.application) {
           addOverlayApp(Object.assign({}, d.application, { email: payload.email || myEmail() }));
         }
+        // Gem 등록 시 내 Gem 목록에 추가합니다.
+        if (action === 'gem.create' && d && d.gem && d.gem.id) addMyGem(d.gem.id);
         await load();
         return d;
       } catch (err) {
-        /* 백엔드가 아직 동아리 전용 기능(v3)을 모르는 경우, 화면이 멈추지 않도록
+        /* 백엔드가 아직 모르는 기능(동아리·자료요청 등)은 화면이 멈추지 않도록
            이 브라우저에서 먼저 동작하게 합니다. 백엔드를 올리면 자동으로 서버 저장으로 바뀝니다. */
         if (CLUB_SOFT_ACTIONS[action] && /알 수 없는 action|unknown action/i.test(String(err.message || ''))) {
           const out = localMutate(action, payload);
@@ -458,7 +509,9 @@ export async function act(action, payload = {}) {
           if (action === 'club.decide' && out && out.application) addOverlayApp(out.application);
           if (action === 'club.post.create' && out && out.post) addOverlayPost(out.post);
           normalizeClubs(state);
-          toast('동아리 저장소가 아직 업데이트 전이라 이 브라우저에만 저장했습니다');
+          if (action === 'club.apply' || action === 'club.decide' || action === 'club.post.create') {
+            toast('동아리 저장소가 아직 업데이트 전이라 이 브라우저에만 저장했습니다');
+          }
           return out;
         }
         throw err;

@@ -1,4 +1,4 @@
-import { act, getState, getMe, myEmail, myClubApp, isClubMember, isClubLeader, clubStats, isAdmin } from '../store.js';
+import { act, getState, getMe, myEmail, myClubApp, isClubMember, isClubLeader, clubStats, isAdmin, getMatRequests } from '../store.js';
 import { materialRow, postRow, clubCard, statusBadge, placeLabel } from '../cards.js';
 import { esc, attr, icon, toast, openSheet, closeSheet, refresh, fmtRel, fmtDate, initials, gradesFor, gradeLabelFor } from '../ui.js';
 import { COHORT_BOARDS, GRADE_TO_COHORT, COHORT_TO_GRADE } from '../seed.js';
@@ -7,6 +7,12 @@ import { googleServiceUrl, googleAccountNote, isGoogleServiceUrl } from '../auth
 
 const M = { room: '전체' };
 let loungeGrade = '';
+
+/* 한의과대학 교실 기본 목록 — 시트에 없어도 필터에 나타납니다 */
+const DEFAULT_CLASSROOMS = [
+  '한방내과', '한방신경정신과', '침구학', '상한론', '방제학', '본초학',
+  '한방부인과', '한방소아과', '한방안이비인후과', '사상의학',
+];
 
 /* ── 과대(학기 시즌제) localStorage 헬퍼 ──────────────────────────────
    구조: { current: '2026-2학기', seasons: { '2026-2학기': { '22학번': { name, email }, … } } } */
@@ -50,23 +56,33 @@ export function render(root, params) {
   if (tab === 'club') return renderClubSpace(root, subtabs, params && params.id);
   if (tab === 'info') return renderInfo(root, subtabs);
 
-  const rooms = ['전체'].concat(Array.from(new Set(s.materials.map((m) => m.room))));
+  const dynamicRooms = Array.from(new Set(s.materials.map((m) => m.room)));
+  const allRooms = Array.from(new Set(DEFAULT_CLASSROOMS.concat(dynamicRooms)));
+  const roomChips = ['전체'].concat(allRooms);
   let list = s.materials.slice();
   if (M.room !== '전체') list = list.filter((m) => m.room === M.room);
   list.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+
+  const admin = isAdmin();
+  const requests = getMatRequests(M.room === '전체' ? '' : M.room);
 
   root.innerHTML = subtabs +
     '<div class="page-head"><div><h1>교실 자료실</h1><p>교수·교실이 공개한 강의안, NotebookLM 소스, 참고자료를 모았습니다.</p></div>' +
     '<button class="btn primary" id="newMat">' + icon('plus') + '자료 올리기</button></div>' +
     '<div class="chips scroll" style="margin-bottom:14px">' +
-      rooms.map((r) => '<button class="chip' + (M.room === r ? ' on' : '') + '" data-room="' + esc(r) + '">' + esc(r) + '</button>').join('') +
+      roomChips.map((r) => '<button class="chip' + (M.room === r ? ' on' : '') + '" data-room="' + esc(r) + '">' + esc(r) + '</button>').join('') +
     '</div>' +
+    (M.room !== '전체' ? '<div class="classroom-banner"><strong>' + esc(M.room) + '</strong> 자료실</div>' : '') +
     (list.length ? '<div class="rows">' + list.map(materialRow).join('') + '</div>'
       : '<div class="empty"><strong>자료가 없습니다</strong>해당 교실의 첫 자료를 올려 보세요.</div>') +
-    '<p class="small-note" style="margin-top:14px">자료 링크는 공개 가능한 것만 올려 주세요. 환자 정보·미공개 연구 데이터는 올리지 않습니다.</p>';
+    '<p class="small-note" style="margin-top:14px">자료 링크는 공개 가능한 것만 올려 주세요. 환자 정보·미공개 연구 데이터는 올리지 않습니다.</p>' +
+    renderMatRequests(requests, M.room, admin);
 
   root.querySelectorAll('[data-room]').forEach((b) => b.addEventListener('click', () => { M.room = b.dataset.room; refresh(); }));
   root.querySelector('#newMat').addEventListener('click', openMaterialForm);
+  const newReqBtn = root.querySelector('#newMatReq');
+  if (newReqBtn) newReqBtn.addEventListener('click', () => openMatRequestForm(M.room));
+  root.querySelectorAll('[data-resolve-req]').forEach((b) => b.addEventListener('click', () => resolveMatRequest(b.dataset.resolveReq)));
 }
 
 function renderLounges(root, subtabs) {
@@ -378,6 +394,84 @@ export function openMaterialForm() {
       closeSheet(); toast('자료를 올렸습니다'); M.room = '전체'; refresh();
     } catch (err) { btn.disabled = false; toast(err.message); }
   });
+}
+
+/* ── 학생 자료 요청 렌더·폼·처리 ─────────────────────────────────────── */
+
+function renderMatRequests(requests, room, admin) {
+  const title = room && room !== '전체' ? esc(room) + ' 자료 요청' : '교실별 자료 요청';
+  const rows = requests.map((r) => {
+    const done = r.status === 'done';
+    return '<div class="mat-req-row' + (done ? ' done' : '') + '">' +
+      '<div class="mat-req-main">' +
+        (done ? '<span class="badge green">완료</span>' : '<span class="badge ochre">요청 중</span>') + ' ' +
+        '<strong>' + esc(r.title) + '</strong>' +
+        (r.body ? '<p>' + esc(r.body) + '</p>' : '') +
+        (r.adminNote ? '<p class="mat-req-note">' + icon('check') + ' ' + esc(r.adminNote) + '</p>' : '') +
+        '<span class="post-meta"><span class="badge line">' + esc(r.room) + '</span><span>' + esc(r.author) + '</span><span>·</span><span>' + fmtRel(r.createdAt) + '</span></span>' +
+      '</div>' +
+      (admin && !done ? '<button class="btn sm primary" data-resolve-req="' + esc(r.id) + '">완료 처리</button>' : '') +
+    '</div>';
+  }).join('');
+
+  return '<section class="section" style="margin-top:20px">' +
+    '<div class="section-head"><h2>🙋 학생 자료 요청</h2>' +
+      '<button class="btn sm" id="newMatReq">' + icon('plus') + '요청 작성</button>' +
+    '</div>' +
+    (requests.length
+      ? '<div class="rows">' + rows + '</div>'
+      : '<div class="empty" style="padding:18px"><strong>요청이 없습니다</strong>' +
+          (room && room !== '전체' ? esc(room) + ' 교실에 ' : '') + '필요한 강의·실습 자료를 요청해 보세요.</div>') +
+    '<p class="small-note" style="margin-top:8px">교원·조교가 자료를 등록하면 위 자료실에 올라옵니다. 요청은 이 브라우저에 저장됩니다.</p>' +
+  '</section>';
+}
+
+function openMatRequestForm(room) {
+  const me = getMe();
+  const s = getState();
+  const rooms = Array.from(new Set(DEFAULT_CLASSROOMS.concat(s.materials.map((m) => m.room))));
+  const body =
+    '<form class="form" id="matReqForm">' +
+      '<div class="field"><label for="mrRoom">교실</label>' +
+        '<select class="input" id="mrRoom">' +
+          rooms.map((r) => '<option' + (r === room && room !== '전체' ? ' selected' : '') + '>' + esc(r) + '</option>').join('') +
+        '</select>' +
+      '</div>' +
+      '<div class="field"><label for="mrTitle">요청 자료 제목 / 주제</label>' +
+        '<input class="input" id="mrTitle" maxlength="80" required placeholder="예: 7주차 화병 처방 슬라이드 올려 주세요" /></div>' +
+      '<div class="field"><label for="mrBody">추가 설명 <span class="hint">선택</span></label>' +
+        '<textarea class="input" id="mrBody" rows="3" placeholder="강의 날짜, 파일 형식 등 구체적인 내용"></textarea></div>' +
+      '<div class="field"><label for="mrAuthor">이름 / 학번</label>' +
+        '<input class="input" id="mrAuthor" value="' + attr(me.name || '') + '" placeholder="표시될 이름" /></div>' +
+      '<div class="form-foot"><button type="button" class="btn" data-close>취소</button><button class="btn primary">요청 등록</button></div>' +
+    '</form>';
+  const sheet = openSheet({ title: '자료 요청 작성', sub: '교원·조교에게 전달됩니다', body });
+  sheet.querySelector('#matReqForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const title = sheet.querySelector('#mrTitle').value.trim();
+    const selectedRoom = sheet.querySelector('#mrRoom').value;
+    if (!title || !selectedRoom) return toast('교실과 제목을 채워 주세요');
+    const btn = sheet.querySelector('button.primary');
+    btn.disabled = true;
+    try {
+      await act('material.request.create', {
+        room: selectedRoom,
+        title,
+        body: sheet.querySelector('#mrBody').value.trim(),
+        author: sheet.querySelector('#mrAuthor').value.trim() || '학생',
+      });
+      closeSheet(); toast('요청을 등록했습니다'); refresh();
+    } catch (err) { btn.disabled = false; toast(err.message); }
+  });
+}
+
+async function resolveMatRequest(id) {
+  const note = prompt('완료 메모를 입력하세요 (선택)');
+  if (note === null) return; // 취소
+  try {
+    await act('material.request.resolve', { id, status: 'done', adminNote: note || '' });
+    toast('자료 요청을 완료 처리했습니다'); refresh();
+  } catch (e) { toast(e.message); }
 }
 
 export function openPost(id) {

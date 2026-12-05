@@ -1966,7 +1966,7 @@ function catIcon(c) { return CAT_ICON[c] || '✨'; }
 return {esc, attr, icon, toast, refresh, openSheet, closeSheet, copyText, fmtDate, fmtRel, todayStr, addDays, dowOf, initials, aiBadge, roleMeta, roleLabel, gradesFor, gradeLabelFor, defaultGrade, normalizeMe, roleBadge, profileChips, deptFor, purposeExample, catIcon, $, $$, CAT_ICON};
 })();
 __mods['cards'] = (function(){
-const {esc, icon, fmtDate, fmtRel, aiBadge, roleBadge, catIcon, initials} = __mods['ui'];
+const {esc, icon, fmtDate, fmtRel, aiBadge, roleBadge, roleLabel, catIcon, initials} = __mods['ui'];
 const {googleServiceUrl} = __mods['auth'];
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -1985,7 +1985,7 @@ function gemCard(g) {
     '<p>' + esc(g.tagline || g.usage || '') + '</p>' +
     '<div class="gem-tags"><span class="badge gray">' + esc(g.category) + '</span>' + aiBadge(g.aiStage) +
     (g.demo ? '<span class="badge gray" title="1단계 시연용 예시 데이터입니다">예시</span>' : '') + '</div>' +
-    '<div class="gem-foot"><span class="who">' + esc(g.author) + '</span>' +
+    '<div class="gem-foot"><span class="who">' + esc(g.author) + (g.role ? ' <span class="badge gray creator-role">' + esc(roleLabel(g.role)) + '</span>' : '') + '</span>' +
     '<span class="like">' + icon('heart') + esc(g.likes || 0) + '</span>' +
     '<span class="runs" data-runs="' + esc(g.id) + '" title="Gem 실행수">' + icon('play') + esc(g.runs || 0) + '</span>' +
     '<button type="button" class="gem-qr" data-qr-gem="' + esc(g.id) + '" aria-label="' + esc(g.title) + ' QR로 공유">' + icon('qr') + '</button>' +
@@ -2101,6 +2101,8 @@ const LS_ME = 'deu.km.hub.me.v1';
 const SS_PIN = 'deu.km.hub.pin';
 const LS_DEV = 'deu.km.hub.device.v1';
 const LS_CACHE = 'deu.km.hub.bootstrap.cache.v2';
+const LS_MY_GEMS = 'deu.km.hub.mygems.v1';
+const LS_MAT_REQ = 'deu.km.hub.matreq.v1';
 
 let state = null;
 let mode = API_URL ? 'live' : 'local';
@@ -2115,6 +2117,30 @@ function deviceId() {
     localStorage.setItem(LS_DEV, d);
   }
   return d;
+}
+
+/* ── 내가 만든 Gem 추적 (device 기준 localStorage) ─────────────────────── */
+function addMyGem(id) {
+  if (!id) return;
+  try {
+    const list = JSON.parse(localStorage.getItem(LS_MY_GEMS) || '[]');
+    if (list.indexOf(id) < 0) list.push(id);
+    localStorage.setItem(LS_MY_GEMS, JSON.stringify(list));
+  } catch (e) {}
+}
+function getMyGemIds() {
+  try { return JSON.parse(localStorage.getItem(LS_MY_GEMS) || '[]'); } catch (e) { return []; }
+}
+
+/* ── 학생 자료 요청 (localStorage 전용, 백엔드 미구현) ─────────────────── */
+function getMatRequests(room) {
+  try {
+    const list = JSON.parse(localStorage.getItem(LS_MAT_REQ) || '[]');
+    return room ? list.filter((r) => r.room === room) : list;
+  } catch (e) { return []; }
+}
+function saveMatRequests(list) {
+  try { localStorage.setItem(LS_MAT_REQ, JSON.stringify(list)); } catch (e) {}
 }
 
 /* 동아리 신청을 본인 계정 기준으로 찾기 위한 값들.
@@ -2396,8 +2422,11 @@ async function load() {
 }
 
 /* ---------- helpers ---------- */
-/* 서버(백엔드)가 아직 모를 수 있는 동아리 기능 — 알 수 없는 action 응답이면 이 브라우저에서 먼저 처리합니다. */
-const CLUB_SOFT_ACTIONS = { 'club.apply': 1, 'club.decide': 1, 'club.post.create': 1 };
+/* 서버(백엔드)가 아직 모를 수 있는 기능 — 알 수 없는 action 응답이면 이 브라우저에서 먼저 처리합니다. */
+const CLUB_SOFT_ACTIONS = {
+  'club.apply': 1, 'club.decide': 1, 'club.post.create': 1,
+  'material.request.create': 1, 'material.request.resolve': 1,
+};
 
 const uid = (p) => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const nowISO = () => new Date().toISOString();
@@ -2432,6 +2461,7 @@ function localMutate(action, p) {
         likes: 0, createdAt: nowISO(),
       };
       s.gems.unshift(g);
+      addMyGem(g.id);
       return { gem: g };
     }
     case 'material.create': {
@@ -2518,6 +2548,25 @@ function localMutate(action, p) {
       r.decidedAt = nowISO();
       return { reservation: r };
     }
+    case 'material.request.create': {
+      if (!p.room || !p.title) throw new Error('교실과 요청 제목이 필요합니다');
+      const req = {
+        id: uid('mreq'), room: p.room, title: p.title.trim(), body: (p.body || '').trim(),
+        author: (p.author || '학생').trim(), createdAt: nowISO(), status: 'open', adminNote: '',
+      };
+      const reqs = getMatRequests();
+      reqs.unshift(req);
+      saveMatRequests(reqs);
+      return { request: req };
+    }
+    case 'material.request.resolve': {
+      if (!p.id) throw new Error('요청 ID가 없습니다');
+      const list = getMatRequests();
+      const idx = list.findIndex((r) => String(r.id) === String(p.id));
+      if (idx >= 0) list[idx] = Object.assign({}, list[idx], { status: p.status || 'done', adminNote: (p.adminNote || '').trim() });
+      saveMatRequests(list);
+      return { id: p.id, status: p.status || 'done' };
+    }
     case 'admin.room.save': {
       if (p.pin !== (getPin() || DEMO_ADMIN_PIN)) throw new Error('조교 PIN이 맞지 않습니다');
       const cur = s.rooms.find((x) => x.id === p.room.id);
@@ -2541,10 +2590,12 @@ async function act(action, payload = {}) {
         if (action === 'club.apply' && d && d.application) {
           addOverlayApp(Object.assign({}, d.application, { email: payload.email || myEmail() }));
         }
+        // Gem 등록 시 내 Gem 목록에 추가합니다.
+        if (action === 'gem.create' && d && d.gem && d.gem.id) addMyGem(d.gem.id);
         await load();
         return d;
       } catch (err) {
-        /* 백엔드가 아직 동아리 전용 기능(v3)을 모르는 경우, 화면이 멈추지 않도록
+        /* 백엔드가 아직 모르는 기능(동아리·자료요청 등)은 화면이 멈추지 않도록
            이 브라우저에서 먼저 동작하게 합니다. 백엔드를 올리면 자동으로 서버 저장으로 바뀝니다. */
         if (CLUB_SOFT_ACTIONS[action] && /알 수 없는 action|unknown action/i.test(String(err.message || ''))) {
           const out = localMutate(action, payload);
@@ -2552,7 +2603,9 @@ async function act(action, payload = {}) {
           if (action === 'club.decide' && out && out.application) addOverlayApp(out.application);
           if (action === 'club.post.create' && out && out.post) addOverlayPost(out.post);
           normalizeClubs(state);
-          toast('동아리 저장소가 아직 업데이트 전이라 이 브라우저에만 저장했습니다');
+          if (action === 'club.apply' || action === 'club.decide' || action === 'club.post.create') {
+            toast('동아리 저장소가 아직 업데이트 전이라 이 브라우저에만 저장했습니다');
+          }
           return out;
         }
         throw err;
@@ -2611,7 +2664,7 @@ function publicStats() {
   return { gems: s.gems.length, todayRes, weekPosts, likes, runs, rooms: s.rooms.filter((r) => r.active).length };
 }
 
-return {deviceId, myEmail, myClubApp, isClubMember, isClubLeader, clubStats, getMe, setMe, getPin, setPin, isAdmin, resetLocal, getState, getMode, hasCache, loadCached, loadBackground, load, act, trackGemRun, adminLogin, publicStats};
+return {deviceId, getMyGemIds, getMatRequests, myEmail, myClubApp, isClubMember, isClubLeader, clubStats, getMe, setMe, getPin, setPin, isAdmin, resetLocal, getState, getMode, hasCache, loadCached, loadBackground, load, act, trackGemRun, adminLogin, publicStats};
 })();
 __mods['qr'] = (function(){
 const {esc, attr, icon, toast, openSheet} = __mods['ui'];
@@ -2723,7 +2776,7 @@ function openShare(gemId) {
 return {shareUrl, hasQrLib, makeQr, copyLink, openShare};
 })();
 __mods['launcher'] = (function(){
-const {esc, attr, icon, toast, copyText, aiBadge, fmtDate, catIcon, refresh} = __mods['ui'];
+const {esc, attr, icon, toast, copyText, aiBadge, roleBadge, fmtDate, catIcon, refresh} = __mods['ui'];
 const {getState, act, trackGemRun} = __mods['store'];
 const {openShare} = __mods['qr'];
 const {googleServiceUrl, googleAccountNote, isGoogleServiceUrl} = __mods['auth'];
@@ -2842,7 +2895,7 @@ function openLauncher(id) {
         qs.map((q) => '<button class="gl-q" data-gl-copy="' + attr(q) + '"><span>' + esc(q) + '</span>' + icon('copy') + '</button>').join('') +
         (isGem ? '' : promptSection) +
         '<div class="gl-foot">' +
-          '<span>' + esc(g.author) + ' · ' + fmtDate(g.createdAt, true) + '</span>' +
+          '<span>' + esc(g.author) + (g.role ? ' ' + roleBadge(g.role) : '') + ' · ' + fmtDate(g.createdAt, true) + '</span>' +
           '<button class="badge line gl-share" data-gl-share2>' + icon('qr') + ' QR 공유</button>' +
           '<button class="badge' + (getState().myLikes[g.id] ? ' red' : '') + ' gl-like" data-gl-like>' + icon('heart') + ' 좋아요 ' + (g.likes || 0) + '</button>' +
         '</div>' +
@@ -3323,7 +3376,7 @@ function renderInfo(root, subtabs) {
 return {renderInfo};
 })();
 __mods['views_campus'] = (function(){
-const {act, getState, getMe, myEmail, myClubApp, isClubMember, isClubLeader, clubStats, isAdmin} = __mods['store'];
+const {act, getState, getMe, myEmail, myClubApp, isClubMember, isClubLeader, clubStats, isAdmin, getMatRequests} = __mods['store'];
 const {materialRow, postRow, clubCard, statusBadge, placeLabel} = __mods['cards'];
 const {esc, attr, icon, toast, openSheet, closeSheet, refresh, fmtRel, fmtDate, initials, gradesFor, gradeLabelFor} = __mods['ui'];
 const {COHORT_BOARDS, GRADE_TO_COHORT, COHORT_TO_GRADE} = __mods['seed'];
@@ -3331,6 +3384,12 @@ const {renderInfo} = __mods['views_notices'];
 const {googleServiceUrl, googleAccountNote, isGoogleServiceUrl} = __mods['auth'];
 const M = { room: '전체' };
 let loungeGrade = '';
+
+/* 한의과대학 교실 기본 목록 — 시트에 없어도 필터에 나타납니다 */
+const DEFAULT_CLASSROOMS = [
+  '한방내과', '한방신경정신과', '침구학', '상한론', '방제학', '본초학',
+  '한방부인과', '한방소아과', '한방안이비인후과', '사상의학',
+];
 
 /* ── 과대(학기 시즌제) localStorage 헬퍼 ──────────────────────────────
    구조: { current: '2026-2학기', seasons: { '2026-2학기': { '22학번': { name, email }, … } } } */
@@ -3374,23 +3433,33 @@ function render(root, params) {
   if (tab === 'club') return renderClubSpace(root, subtabs, params && params.id);
   if (tab === 'info') return renderInfo(root, subtabs);
 
-  const rooms = ['전체'].concat(Array.from(new Set(s.materials.map((m) => m.room))));
+  const dynamicRooms = Array.from(new Set(s.materials.map((m) => m.room)));
+  const allRooms = Array.from(new Set(DEFAULT_CLASSROOMS.concat(dynamicRooms)));
+  const roomChips = ['전체'].concat(allRooms);
   let list = s.materials.slice();
   if (M.room !== '전체') list = list.filter((m) => m.room === M.room);
   list.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+
+  const admin = isAdmin();
+  const requests = getMatRequests(M.room === '전체' ? '' : M.room);
 
   root.innerHTML = subtabs +
     '<div class="page-head"><div><h1>교실 자료실</h1><p>교수·교실이 공개한 강의안, NotebookLM 소스, 참고자료를 모았습니다.</p></div>' +
     '<button class="btn primary" id="newMat">' + icon('plus') + '자료 올리기</button></div>' +
     '<div class="chips scroll" style="margin-bottom:14px">' +
-      rooms.map((r) => '<button class="chip' + (M.room === r ? ' on' : '') + '" data-room="' + esc(r) + '">' + esc(r) + '</button>').join('') +
+      roomChips.map((r) => '<button class="chip' + (M.room === r ? ' on' : '') + '" data-room="' + esc(r) + '">' + esc(r) + '</button>').join('') +
     '</div>' +
+    (M.room !== '전체' ? '<div class="classroom-banner"><strong>' + esc(M.room) + '</strong> 자료실</div>' : '') +
     (list.length ? '<div class="rows">' + list.map(materialRow).join('') + '</div>'
       : '<div class="empty"><strong>자료가 없습니다</strong>해당 교실의 첫 자료를 올려 보세요.</div>') +
-    '<p class="small-note" style="margin-top:14px">자료 링크는 공개 가능한 것만 올려 주세요. 환자 정보·미공개 연구 데이터는 올리지 않습니다.</p>';
+    '<p class="small-note" style="margin-top:14px">자료 링크는 공개 가능한 것만 올려 주세요. 환자 정보·미공개 연구 데이터는 올리지 않습니다.</p>' +
+    renderMatRequests(requests, M.room, admin);
 
   root.querySelectorAll('[data-room]').forEach((b) => b.addEventListener('click', () => { M.room = b.dataset.room; refresh(); }));
   root.querySelector('#newMat').addEventListener('click', openMaterialForm);
+  const newReqBtn = root.querySelector('#newMatReq');
+  if (newReqBtn) newReqBtn.addEventListener('click', () => openMatRequestForm(M.room));
+  root.querySelectorAll('[data-resolve-req]').forEach((b) => b.addEventListener('click', () => resolveMatRequest(b.dataset.resolveReq)));
 }
 
 function renderLounges(root, subtabs) {
@@ -3702,6 +3771,84 @@ function openMaterialForm() {
       closeSheet(); toast('자료를 올렸습니다'); M.room = '전체'; refresh();
     } catch (err) { btn.disabled = false; toast(err.message); }
   });
+}
+
+/* ── 학생 자료 요청 렌더·폼·처리 ─────────────────────────────────────── */
+
+function renderMatRequests(requests, room, admin) {
+  const title = room && room !== '전체' ? esc(room) + ' 자료 요청' : '교실별 자료 요청';
+  const rows = requests.map((r) => {
+    const done = r.status === 'done';
+    return '<div class="mat-req-row' + (done ? ' done' : '') + '">' +
+      '<div class="mat-req-main">' +
+        (done ? '<span class="badge green">완료</span>' : '<span class="badge ochre">요청 중</span>') + ' ' +
+        '<strong>' + esc(r.title) + '</strong>' +
+        (r.body ? '<p>' + esc(r.body) + '</p>' : '') +
+        (r.adminNote ? '<p class="mat-req-note">' + icon('check') + ' ' + esc(r.adminNote) + '</p>' : '') +
+        '<span class="post-meta"><span class="badge line">' + esc(r.room) + '</span><span>' + esc(r.author) + '</span><span>·</span><span>' + fmtRel(r.createdAt) + '</span></span>' +
+      '</div>' +
+      (admin && !done ? '<button class="btn sm primary" data-resolve-req="' + esc(r.id) + '">완료 처리</button>' : '') +
+    '</div>';
+  }).join('');
+
+  return '<section class="section" style="margin-top:20px">' +
+    '<div class="section-head"><h2>🙋 학생 자료 요청</h2>' +
+      '<button class="btn sm" id="newMatReq">' + icon('plus') + '요청 작성</button>' +
+    '</div>' +
+    (requests.length
+      ? '<div class="rows">' + rows + '</div>'
+      : '<div class="empty" style="padding:18px"><strong>요청이 없습니다</strong>' +
+          (room && room !== '전체' ? esc(room) + ' 교실에 ' : '') + '필요한 강의·실습 자료를 요청해 보세요.</div>') +
+    '<p class="small-note" style="margin-top:8px">교원·조교가 자료를 등록하면 위 자료실에 올라옵니다. 요청은 이 브라우저에 저장됩니다.</p>' +
+  '</section>';
+}
+
+function openMatRequestForm(room) {
+  const me = getMe();
+  const s = getState();
+  const rooms = Array.from(new Set(DEFAULT_CLASSROOMS.concat(s.materials.map((m) => m.room))));
+  const body =
+    '<form class="form" id="matReqForm">' +
+      '<div class="field"><label for="mrRoom">교실</label>' +
+        '<select class="input" id="mrRoom">' +
+          rooms.map((r) => '<option' + (r === room && room !== '전체' ? ' selected' : '') + '>' + esc(r) + '</option>').join('') +
+        '</select>' +
+      '</div>' +
+      '<div class="field"><label for="mrTitle">요청 자료 제목 / 주제</label>' +
+        '<input class="input" id="mrTitle" maxlength="80" required placeholder="예: 7주차 화병 처방 슬라이드 올려 주세요" /></div>' +
+      '<div class="field"><label for="mrBody">추가 설명 <span class="hint">선택</span></label>' +
+        '<textarea class="input" id="mrBody" rows="3" placeholder="강의 날짜, 파일 형식 등 구체적인 내용"></textarea></div>' +
+      '<div class="field"><label for="mrAuthor">이름 / 학번</label>' +
+        '<input class="input" id="mrAuthor" value="' + attr(me.name || '') + '" placeholder="표시될 이름" /></div>' +
+      '<div class="form-foot"><button type="button" class="btn" data-close>취소</button><button class="btn primary">요청 등록</button></div>' +
+    '</form>';
+  const sheet = openSheet({ title: '자료 요청 작성', sub: '교원·조교에게 전달됩니다', body });
+  sheet.querySelector('#matReqForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const title = sheet.querySelector('#mrTitle').value.trim();
+    const selectedRoom = sheet.querySelector('#mrRoom').value;
+    if (!title || !selectedRoom) return toast('교실과 제목을 채워 주세요');
+    const btn = sheet.querySelector('button.primary');
+    btn.disabled = true;
+    try {
+      await act('material.request.create', {
+        room: selectedRoom,
+        title,
+        body: sheet.querySelector('#mrBody').value.trim(),
+        author: sheet.querySelector('#mrAuthor').value.trim() || '학생',
+      });
+      closeSheet(); toast('요청을 등록했습니다'); refresh();
+    } catch (err) { btn.disabled = false; toast(err.message); }
+  });
+}
+
+async function resolveMatRequest(id) {
+  const note = prompt('완료 메모를 입력하세요 (선택)');
+  if (note === null) return; // 취소
+  try {
+    await act('material.request.resolve', { id, status: 'done', adminNote: note || '' });
+    toast('자료 요청을 완료 처리했습니다'); refresh();
+  } catch (e) { toast(e.message); }
 }
 
 function openPost(id) {
@@ -4301,8 +4448,8 @@ function readChecks() {
 return {render};
 })();
 __mods['views_me'] = (function(){
-const {getMe, setMe, getMode, getState, resetLocal, isAdmin, setPin} = __mods['store'];
-const {esc, attr, icon, toast, openSheet, closeSheet, refresh, profileChips, gradesFor, gradeLabelFor, defaultGrade} = __mods['ui'];
+const {getMe, setMe, getMode, getState, resetLocal, isAdmin, setPin, getMyGemIds} = __mods['store'];
+const {esc, attr, icon, toast, openSheet, closeSheet, refresh, profileChips, gradesFor, gradeLabelFor, defaultGrade, fmtDate} = __mods['ui'];
 const {ROLES, COHORT_BOARDS, GRADE_TO_COHORT} = __mods['seed'];
 const {getUser, signOut, authConfigured, renderSignInButton, authBadge, initAuth} = __mods['auth'];
 const {GOOGLE_CLIENT_ID} = __mods['config'];
@@ -4311,6 +4458,9 @@ function openMe() {
   const me = getMe();
   const s = getState();
   const live = getMode() === 'live';
+  const myGemIds = getMyGemIds();
+  const myGems = s.gems.filter((g) => myGemIds.indexOf(g.id) >= 0);
+  const sortedByScore = s.gems.slice().sort((a, b) => ((b.runs || 0) + (b.likes || 0) * 2) - ((a.runs || 0) + (a.likes || 0) * 2));
   const hasGrades = gradesFor(me.role).length > 0;
   const studentCohorts = COHORT_BOARDS.filter((c) => c !== '대학원');
   const defaultCohort = (me.cohort && studentCohorts.indexOf(me.cohort) >= 0)
@@ -4340,6 +4490,8 @@ function openMe() {
     '</form>' +
 
     accountBlock() +
+
+    myGemsSection(myGems, sortedByScore) +
 
     '<h4 class="sec">연결 상태</h4>' +
     '<div class="kv"><span>데이터</span><b>' + (live ? 'Google Sheets 연동' : '이 브라우저에만 저장') + '</b></div>' +
@@ -4413,6 +4565,39 @@ function openMe() {
 
   const sb = sheet.querySelector('#statsBtn');
   if (sb) sb.addEventListener('click', () => { closeSheet(); setTimeout(openAdminStats, 60); });
+
+  sheet.querySelectorAll('[data-open-gem]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const id = el.dataset.openGem;
+      closeSheet();
+      location.hash = '#/gems';
+      import('../launcher.js').then((m) => setTimeout(() => m.openLauncher(id), 120));
+    });
+  });
+}
+
+function myGemsSection(myGems, sortedByScore) {
+  if (!myGems.length) {
+    return '<h4 class="sec">✨ 내가 만든 Gem</h4>' +
+      '<div class="my-gems-empty">' +
+        '<p class="small-note" style="margin:0">아직 등록한 Gem이 없습니다.</p>' +
+        '<a class="btn sm" href="#/gems" data-close style="display:inline-flex;margin-top:8px">나도 Gem 등록하기 →</a>' +
+      '</div>';
+  }
+  const cards = myGems.map((g) => {
+    const rank = sortedByScore.findIndex((x) => x.id === g.id) + 1;
+    return '<button class="my-gem-card" data-open-gem="' + esc(g.id) + '" type="button">' +
+      '<span class="my-gem-title">' + esc(g.title) + '</span>' +
+      '<span class="my-gem-stats">' +
+        icon('play') + '<b>' + esc(g.runs || 0) + '</b> 실행 &nbsp;' +
+        icon('heart') + '<b>' + esc(g.likes || 0) + '</b> 좋아요 &nbsp;' +
+        '<span class="badge line">전체 ' + rank + '위</span>' +
+      '</span>' +
+      '<span class="my-gem-meta">' + esc(fmtDate(g.createdAt, true)) + '</span>' +
+    '</button>';
+  }).join('');
+  return '<h4 class="sec">✨ 내가 만든 Gem</h4>' +
+    '<div class="my-gems-grid">' + cards + '</div>';
 }
 
 /* 구분별 안내 — 학년을 물을지, 어디에 쓰이는지 한 줄로 알려 줍니다. */

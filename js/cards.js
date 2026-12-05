@@ -1,4 +1,4 @@
-import { esc, icon, fmtDate, fmtRel, aiBadge, roleBadge, catIcon, initials } from './ui.js';
+import { esc, icon, fmtDate, fmtRel, aiBadge, roleBadge, roleLabel, catIcon, initials } from './ui.js';
 import { googleServiceUrl } from './auth.js';
 
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
@@ -18,7 +18,7 @@ export function gemCard(g) {
     '<p>' + esc(g.tagline || g.usage || '') + '</p>' +
     '<div class="gem-tags"><span class="badge gray">' + esc(g.category) + '</span>' + aiBadge(g.aiStage) +
     (g.demo ? '<span class="badge gray" title="1단계 시연용 예시 데이터입니다">예시</span>' : '') + '</div>' +
-    '<div class="gem-foot"><span class="who">' + esc(g.author) + '</span>' +
+    '<div class="gem-foot"><span class="who">' + esc(g.author) + (g.role ? ' <span class="badge gray creator-role">' + esc(roleLabel(g.role)) + '</span>' : '') + '</span>' +
     '<span class="like">' + icon('heart') + esc(g.likes || 0) + '</span>' +
     '<span class="runs" data-runs="' + esc(g.id) + '" title="Gem 실행수">' + icon('play') + esc(g.runs || 0) + '</span>' +
     '<button type="button" class="gem-qr" data-qr-gem="' + esc(g.id) + '" aria-label="' + esc(g.title) + ' QR로 공유">' + icon('qr') + '</button>' +

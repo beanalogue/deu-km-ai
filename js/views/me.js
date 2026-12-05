@@ -1,5 +1,5 @@
-import { getMe, setMe, getMode, getState, resetLocal, isAdmin, setPin } from '../store.js';
-import { esc, attr, icon, toast, openSheet, closeSheet, refresh, profileChips, gradesFor, gradeLabelFor, defaultGrade } from '../ui.js';
+import { getMe, setMe, getMode, getState, resetLocal, isAdmin, setPin, getMyGemIds } from '../store.js';
+import { esc, attr, icon, toast, openSheet, closeSheet, refresh, profileChips, gradesFor, gradeLabelFor, defaultGrade, fmtDate } from '../ui.js';
 import { ROLES, COHORT_BOARDS, GRADE_TO_COHORT } from '../seed.js';
 import { getUser, signOut, authConfigured, renderSignInButton, authBadge, initAuth } from '../auth.js';
 import { GOOGLE_CLIENT_ID } from '../config.js';
@@ -9,6 +9,9 @@ export function openMe() {
   const me = getMe();
   const s = getState();
   const live = getMode() === 'live';
+  const myGemIds = getMyGemIds();
+  const myGems = s.gems.filter((g) => myGemIds.indexOf(g.id) >= 0);
+  const sortedByScore = s.gems.slice().sort((a, b) => ((b.runs || 0) + (b.likes || 0) * 2) - ((a.runs || 0) + (a.likes || 0) * 2));
   const hasGrades = gradesFor(me.role).length > 0;
   const studentCohorts = COHORT_BOARDS.filter((c) => c !== '대학원');
   const defaultCohort = (me.cohort && studentCohorts.indexOf(me.cohort) >= 0)
@@ -38,6 +41,8 @@ export function openMe() {
     '</form>' +
 
     accountBlock() +
+
+    myGemsSection(myGems, sortedByScore) +
 
     '<h4 class="sec">연결 상태</h4>' +
     '<div class="kv"><span>데이터</span><b>' + (live ? 'Google Sheets 연동' : '이 브라우저에만 저장') + '</b></div>' +
@@ -111,6 +116,39 @@ export function openMe() {
 
   const sb = sheet.querySelector('#statsBtn');
   if (sb) sb.addEventListener('click', () => { closeSheet(); setTimeout(openAdminStats, 60); });
+
+  sheet.querySelectorAll('[data-open-gem]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const id = el.dataset.openGem;
+      closeSheet();
+      location.hash = '#/gems';
+      import('../launcher.js').then((m) => setTimeout(() => m.openLauncher(id), 120));
+    });
+  });
+}
+
+function myGemsSection(myGems, sortedByScore) {
+  if (!myGems.length) {
+    return '<h4 class="sec">✨ 내가 만든 Gem</h4>' +
+      '<div class="my-gems-empty">' +
+        '<p class="small-note" style="margin:0">아직 등록한 Gem이 없습니다.</p>' +
+        '<a class="btn sm" href="#/gems" data-close style="display:inline-flex;margin-top:8px">나도 Gem 등록하기 →</a>' +
+      '</div>';
+  }
+  const cards = myGems.map((g) => {
+    const rank = sortedByScore.findIndex((x) => x.id === g.id) + 1;
+    return '<button class="my-gem-card" data-open-gem="' + esc(g.id) + '" type="button">' +
+      '<span class="my-gem-title">' + esc(g.title) + '</span>' +
+      '<span class="my-gem-stats">' +
+        icon('play') + '<b>' + esc(g.runs || 0) + '</b> 실행 &nbsp;' +
+        icon('heart') + '<b>' + esc(g.likes || 0) + '</b> 좋아요 &nbsp;' +
+        '<span class="badge line">전체 ' + rank + '위</span>' +
+      '</span>' +
+      '<span class="my-gem-meta">' + esc(fmtDate(g.createdAt, true)) + '</span>' +
+    '</button>';
+  }).join('');
+  return '<h4 class="sec">✨ 내가 만든 Gem</h4>' +
+    '<div class="my-gems-grid">' + cards + '</div>';
 }
 
 /* 구분별 안내 — 학년을 물을지, 어디에 쓰이는지 한 줄로 알려 줍니다. */
