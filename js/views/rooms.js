@@ -1,5 +1,5 @@
 import { act, getState, getMe, isAdmin, adminLogin, setPin, getPin } from '../store.js';
-import { esc, attr, icon, toast, openSheet, closeSheet, refresh, todayStr, addDays, dowOf, fmtDate } from '../ui.js';
+import { esc, attr, icon, toast, openSheet, closeSheet, refresh, todayStr, addDays, dowOf, fmtDate, deptFor, purposeExample } from '../ui.js';
 import { reservedChip } from '../cards.js';
 
 let selectedDate = todayStr();
@@ -160,10 +160,10 @@ function openReserveForm(room, date, start) {
         '<div class="field"><label for="rStart">시작</label><input class="input" value="' + attr(start) + '" disabled /></div>' +
         '<div class="field"><label for="rEnd">종료</label><select class="input" id="rEnd">' + endOptions + '</select></div>' +
       '</div>' +
-      '<div class="field"><label for="rPurpose">사용 목적</label><input class="input" id="rPurpose" required maxlength="60" placeholder="예: 본3 조별 발표 준비" /></div>' +
+      '<div class="field"><label for="rPurpose">사용 목적</label><input class="input" id="rPurpose" required maxlength="60" placeholder="' + attr(purposeExample(me.role)) + '" /></div>' +
       '<div class="grid-2">' +
         '<div class="field"><label for="rName">신청자</label><input class="input" id="rName" value="' + attr(me.name || '') + '" required /></div>' +
-        '<div class="field"><label for="rDept">소속</label><input class="input" id="rDept" value="' + attr(me.role === 'faculty' ? '한의과대학' : '한의학과') + '" /></div>' +
+        '<div class="field"><label for="rDept">소속</label><input class="input" id="rDept" value="' + attr(deptFor(me.role)) + '" /></div>' +
       '</div>' +
       '<div class="field"><label for="rPhone">연락처 <span class="hint">조교가 급히 연락할 때만 씁니다</span></label><input class="input" id="rPhone" inputmode="tel" placeholder="010-0000-0000" /></div>' +
       '<label class="check"><input type="checkbox" id="rAgree" /> 사용 후 정리하고, 승인 없이 시간을 변경하지 않겠습니다.</label>' +

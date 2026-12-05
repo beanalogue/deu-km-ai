@@ -1,7 +1,7 @@
 import { act, getState, getMe } from '../store.js';
 import { materialRow, postRow, clubCard, statusBadge } from '../cards.js';
-import { esc, attr, icon, toast, openSheet, closeSheet, refresh, fmtRel, fmtDate, initials } from '../ui.js';
-import { GRADES } from '../seed.js';
+import { esc, attr, icon, toast, openSheet, closeSheet, refresh, fmtRel, fmtDate, initials, gradesFor, gradeLabelFor } from '../ui.js';
+import { LOUNGE_BOARDS } from '../seed.js';
 import { renderInfo } from './notices.js';
 
 const M = { room: '전체' };
@@ -45,19 +45,25 @@ export function render(root, params) {
 function renderLounges(root, subtabs) {
   const s = getState();
   const me = getMe();
-  if (!loungeGrade) loungeGrade = me.grade || '본3';
+  if (!loungeGrade) loungeGrade = defaultBoard(me);
   const list = s.posts.filter((p) => p.grade === loungeGrade).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   root.innerHTML = subtabs +
-    '<div class="page-head"><div><h1>학년 라운지</h1><p>같은 학년끼리 질문·스터디 모집·시험 정보를 나눕니다.</p></div>' +
+    '<div class="page-head"><div><h1>학년 라운지</h1><p>같은 학년끼리 질문·스터디 모집·시험 정보를 나눕니다. 대학원생은 「대학원」 게시판을 씁니다.</p></div>' +
     '<button class="btn primary" id="newPost">' + icon('plus') + '글쓰기</button></div>' +
     '<div class="chips scroll" style="margin-bottom:14px">' +
-      GRADES.map((g) => '<button class="chip' + (loungeGrade === g ? ' on' : '') + '" data-grade="' + esc(g) + '">' + esc(g) + '</button>').join('') +
+      LOUNGE_BOARDS.map((g) => '<button class="chip' + (loungeGrade === g ? ' on' : '') + '" data-grade="' + esc(g) + '">' + esc(g) + '</button>').join('') +
     '</div>' +
     (list.length ? '<div class="rows">' + list.map(postRow).join('') + '</div>'
       : '<div class="empty"><strong>' + esc(loungeGrade) + ' 라운지가 조용합니다</strong>첫 글을 남겨 보세요.</div>');
 
   root.querySelectorAll('[data-grade]').forEach((b) => b.addEventListener('click', () => { loungeGrade = b.dataset.grade; refresh(); }));
   root.querySelector('#newPost').addEventListener('click', () => openPostForm(loungeGrade));
+}
+
+/* 열어 줄 라운지 기본값 — 학생은 자기 학년, 대학원생은 「대학원」, 그 외는 본3 */
+function defaultBoard(me) {
+  if (me.grade && LOUNGE_BOARDS.indexOf(me.grade) >= 0) return me.grade;
+  return me.role === 'grad' ? '대학원' : '본3';
 }
 
 function renderClubs(root, subtabs) {
@@ -169,13 +175,13 @@ export function openPostForm(grade) {
   const me = getMe();
   const body =
     '<form class="form" id="postForm">' +
-      '<div class="field"><label for="pGrade">라운지</label><select class="input" id="pGrade">' + GRADES.map((g) => '<option' + (g === grade ? ' selected' : '') + '>' + g + '</option>').join('') + '</select></div>' +
+      '<div class="field"><label for="pGrade">라운지</label><select class="input" id="pGrade">' + LOUNGE_BOARDS.map((g) => '<option' + (g === grade ? ' selected' : '') + '>' + esc(g) + '</option>').join('') + '</select></div>' +
       '<div class="field"><label for="pTitle">제목</label><input class="input" id="pTitle" maxlength="80" required placeholder="예: 기말 범위 정리해서 공유해요" /></div>' +
       '<div class="field"><label for="pBody">내용</label><textarea class="input" id="pBody" rows="6" required placeholder="질문, 모집, 정보 공유 모두 좋습니다."></textarea></div>' +
       '<div class="field"><label for="pAuthor">이름</label><input class="input" id="pAuthor" value="' + attr(me.name || '') + '" placeholder="표시될 이름" /></div>' +
       '<div class="form-foot"><button type="button" class="btn" data-close>취소</button><button class="btn primary">올리기</button></div>' +
     '</form>';
-  const sheet = openSheet({ title: '라운지 글쓰기', sub: '같은 학년에게만 보입니다', body });
+  const sheet = openSheet({ title: '라운지 글쓰기', sub: '선택한 라운지에만 보입니다', body });
   sheet.querySelector('#postForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const title = sheet.querySelector('#pTitle').value.trim();
@@ -199,16 +205,22 @@ export function openClubApply(id) {
   const c = s.clubs.find((x) => x.id === id);
   if (!c) return;
   const me = getMe();
+  // 학년·학번은 학부생·대학원생에게만 묻습니다(교원·운영·조교에게는 학생 전용 칸을 숨김).
+  const grades = gradesFor(me.role);
+  const studentFields =
+    '<div class="field"><label for="aGrade">' + esc(gradeLabelFor(me.role)) + '</label><select class="input" id="aGrade">' +
+      grades.map((g) => '<option' + (g === me.grade ? ' selected' : '') + '>' + esc(g) + '</option>').join('') + '</select></div>';
   const body =
     '<p class="desc">' + esc(c.description) + '</p>' +
     '<p class="small-note" style="margin:8px 0 14px">' + esc(c.contact || '') + '</p>' +
     '<form class="form" id="appForm">' +
-      '<div class="grid-2">' +
+      '<div class="grid-2"' + (grades.length ? '' : ' style="grid-template-columns:1fr"') + '>' +
         '<div class="field"><label for="aName">이름</label><input class="input" id="aName" value="' + attr(me.name || '') + '" required /></div>' +
-        '<div class="field"><label for="aGrade">학년</label><select class="input" id="aGrade">' + GRADES.map((g) => '<option' + (g === me.grade ? ' selected' : '') + '>' + g + '</option>').join('') + '</select></div>' +
+        (grades.length ? studentFields : '') +
       '</div>' +
-      '<div class="field"><label for="aSid">학번 <span class="hint">선택</span></label><input class="input" id="aSid" placeholder="동아리에서 확인용으로만 씁니다" /></div>' +
-      '<div class="field"><label for="aMot">지원 동기</label><textarea class="input" id="aMot" rows="3" required placeholder="간단히 적어 주세요"></textarea></div>' +
+      (grades.length ? '<div class="field"><label for="aSid">학번 <span class="hint">선택</span></label><input class="input" id="aSid" placeholder="동아리에서 확인용으로만 씁니다" /></div>' : '') +
+      '<div class="field"><label for="aMot">' + (grades.length ? '지원 동기' : '참여 목적') + '</label><textarea class="input" id="aMot" rows="3" required placeholder="간단히 적어 주세요"></textarea></div>' +
+      (grades.length ? '' : '<p class="small-note">교원·운영·조교는 학년·학번 없이 신청합니다. 동아리에서 확인이 필요하면 학과사무실로 연락드립니다.</p>') +
       '<div class="form-foot"><button type="button" class="btn" data-close>취소</button><button class="btn primary">신청하기</button></div>' +
     '</form>';
   const sheet = openSheet({ title: c.name + ' 신청', sub: c.category, body });
@@ -216,12 +228,14 @@ export function openClubApply(id) {
     e.preventDefault();
     const btn = sheet.querySelector('button.primary');
     btn.disabled = true;
+    const gradeSel = sheet.querySelector('#aGrade');
+    const sidEl = sheet.querySelector('#aSid');
     try {
       await act('club.apply', {
         clubId: c.id,
         name: sheet.querySelector('#aName').value.trim(),
-        grade: sheet.querySelector('#aGrade').value,
-        studentId: sheet.querySelector('#aSid').value.trim(),
+        grade: gradeSel ? gradeSel.value : '',
+        studentId: sidEl ? sidEl.value.trim() : '',
         motivation: sheet.querySelector('#aMot').value.trim(),
       });
       closeSheet(); toast('신청을 접수했습니다. 학과사무실에서 안내드립니다');

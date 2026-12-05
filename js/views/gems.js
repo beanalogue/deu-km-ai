@@ -1,5 +1,5 @@
 import { act, getState, getMe, isAdmin, adminLogin, setPin } from '../store.js';
-import { CATEGORIES } from '../seed.js';
+import { CATEGORIES, ROLES } from '../seed.js';
 import { gemCard } from '../cards.js';
 import { openLauncher } from '../launcher.js';
 import { esc, attr, icon, toast, openSheet, closeSheet, catIcon, refresh } from '../ui.js';
@@ -21,7 +21,7 @@ export function render(root, params) {
   else if (F.sort === 'name') list.sort((a, b) => a.title.localeCompare(b.title, 'ko'));
 
   root.innerHTML =
-    '<div class="page-head"><div><h1>AI 앱스토어</h1><p>학생·교원이 만든 Gem과 프롬프트를 등록하고, 써 보고, 순위로 확인합니다.</p></div>' +
+    '<div class="page-head"><div><h1>AI 앱스토어</h1><p>학부생·대학원생·교원이 만든 Gem과 프롬프트를 등록하고, 써 보고, 순위로 확인합니다.</p></div>' +
     '<button class="btn primary" id="newGem">' + icon('plus') + 'Gem 등록</button></div>' +
     '<div class="toolbar">' +
       '<div class="searchbar">' + icon('search') + '<input id="q" type="search" placeholder="Gem 이름, 용도, 태그로 검색" value="' + attr(F.q) + '" aria-label="검색" />' +
@@ -89,7 +89,9 @@ export function openGemForm() {
       '<div class="field"><label for="gLink">Gem 공유 링크 <span class="hint">선택</span></label><input class="input" id="gLink" type="url" placeholder="https://gemini.google.com/gem/…" /></div>' +
       '<div class="grid-2">' +
         '<div class="field"><label for="gAuthor">등록자 이름</label><input class="input" id="gAuthor" maxlength="24" value="' + attr(me.name || '') + '" placeholder="이름 또는 교실명" /></div>' +
-        '<div class="field"><label for="gRole">구분</label><select class="input" id="gRole"><option value="student">학생</option><option value="faculty">교원</option><option value="staff">운영·조교</option></select></div>' +
+        '<div class="field"><label for="gRole">구분</label><select class="input" id="gRole">' +
+          ROLES.map((r) => '<option value="' + r.value + '"' + (me.role === r.value ? ' selected' : '') + '>' + esc(r.label) + '</option>').join('') +
+        '</select></div>' +
       '</div>' +
       '<label class="check"><input type="checkbox" id="gAgree" /> 환자 정보·미공개 연구 데이터가 없는 프롬프트입니다.</label>' +
       '<div class="form-foot"><button type="button" class="btn" data-close>취소</button><button class="btn primary">등록</button></div>' +

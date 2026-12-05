@@ -1,6 +1,6 @@
 import { getMe, setMe, getMode, getState, resetLocal, isAdmin, setPin } from '../store.js';
-import { esc, attr, icon, toast, openSheet, closeSheet, refresh } from '../ui.js';
-import { GRADES } from '../seed.js';
+import { esc, attr, icon, toast, openSheet, closeSheet, refresh, profileChips, gradesFor, gradeLabelFor, defaultGrade } from '../ui.js';
+import { ROLES } from '../seed.js';
 import { getUser, signOut, authConfigured, renderSignInButton, authBadge, initAuth } from '../auth.js';
 import { GOOGLE_CLIENT_ID } from '../config.js';
 
@@ -8,19 +8,19 @@ export function openMe() {
   const me = getMe();
   const s = getState();
   const live = getMode() === 'live';
+  const hasGrades = gradesFor(me.role).length > 0;
   const body =
     '<form class="form" id="meForm">' +
+      '<div class="gd-meta" id="meProfile" style="margin-bottom:12px">' + profileChips(me) + '</div>' +
       '<div class="field"><label for="meName">이름 <span class="hint">예약·글에 표시됩니다</span></label>' +
         '<input class="input" id="meName" value="' + attr(me.name) + '" placeholder="예: 홍길동" /></div>' +
-      '<div class="grid-2">' +
+      '<div class="grid-2" id="meRoleRow"' + (hasGrades ? '' : ' style="grid-template-columns:1fr"') + '>' +
         '<div class="field"><label for="meRole">구분</label><select class="input" id="meRole">' +
-          '<option value="student"' + (me.role === 'student' ? ' selected' : '') + '>학생</option>' +
-          '<option value="faculty"' + (me.role === 'faculty' ? ' selected' : '') + '>교원</option>' +
-          '<option value="staff"' + (me.role === 'staff' ? ' selected' : '') + '>운영·조교</option>' +
-        '</select></div>' +
-        '<div class="field"><label for="meGrade">학년</label><select class="input" id="meGrade">' +
-          GRADES.map((g) => '<option' + (me.grade === g ? ' selected' : '') + '>' + g + '</option>').join('') +
-        '</select></div>' +
+          ROLES.map((r) => '<option value="' + r.value + '"' + (me.role === r.value ? ' selected' : '') + '>' + esc(r.label) + '</option>').join('') +
+        '</select><p class="small-note" id="meRoleHint" style="margin:6px 0 0">' + esc(roleHint(me.role)) + '</p></div>' +
+        '<div class="field" id="meGradeField"' + (hasGrades ? '' : ' style="display:none"') + '>' +
+          '<label for="meGrade" id="meGradeLabel">' + esc(gradeLabelFor(me.role)) + '</label><select class="input" id="meGrade">' +
+          gradeOptions(me.role, me.grade) + '</select></div>' +
       '</div>' +
       '<div class="form-foot"><button class="btn primary">저장</button></div>' +
     '</form>' +
@@ -47,16 +47,24 @@ export function openMe() {
     '<div class="kv"><span>운영</span><b>동의대 한의과대학 AI 허브</b></div>' +
     '<p class="small-note" style="margin-top:10px">이름·연락처는 예약 승인과 동아리 안내에만 쓰입니다. 체험 모드에서는 서버로 전송되지 않습니다.</p>';
 
-  const sheet = openSheet({ title: '내 정보 · 설정', sub: '이름·학년·연결 상태', body });
+  const sheet = openSheet({ title: '내 정보 · 설정', sub: '이름·구분·연결 상태', body });
 
   mountAccount(sheet);
+  mountRoleForm(sheet);
 
   sheet.querySelector('#meForm').addEventListener('submit', (e) => {
     e.preventDefault();
+    const role = sheet.querySelector('#meRole').value;
+    const list = gradesFor(role);
+    const gradeSel = sheet.querySelector('#meGrade');
+    const grade = list.length && gradeSel ? gradeSel.value : '';
+    const prev = getMe();
     setMe({
       name: sheet.querySelector('#meName').value.trim(),
-      role: sheet.querySelector('#meRole').value,
-      grade: sheet.querySelector('#meGrade').value,
+      role,
+      grade,
+      // 교원·조교로 바꿔도 학생 때 학년을 기억해 두었다가 돌아오면 되살립니다.
+      gradeMemo: list.length ? grade : (prev.gradeMemo || ''),
     });
     closeSheet(); toast('저장했습니다'); refresh();
   });
@@ -76,6 +84,63 @@ export function openMe() {
   });
   const po = sheet.querySelector('#pinOut');
   if (po) po.addEventListener('click', () => { setPin(''); closeSheet(); toast('조교 모드를 껐습니다'); refresh(); });
+}
+
+/* 구분별 안내 — 학년을 물을지, 어디에 쓰이는지 한 줄로 알려 줍니다. */
+function roleHint(role) {
+  if (role === 'faculty') return '학년은 묻지 않습니다. 예약 소속은 한의과대학으로 채워집니다.';
+  if (role === 'staff') return '학년은 묻지 않습니다. 예약 소속은 학과사무실로 채워집니다.';
+  if (role === 'grad') return '석·박사 과정을 고르면 학년 라운지의 「대학원」 게시판으로 들어갑니다.';
+  return '학년은 학년 라운지·동아리 신청에 쓰입니다.';
+}
+
+function gradeOptions(role, current) {
+  const list = gradesFor(role);
+  if (!list.length) return '';
+  const pick = list.indexOf(current) >= 0 ? current : defaultGrade(role);
+  return list.map((g) => '<option' + (g === pick ? ' selected' : '') + '>' + esc(g) + '</option>').join('');
+}
+
+/* 구분을 바꾸면 학년 칸을 바로 숨기거나 보여 줍니다(저장 전에도 화면이 어긋나지 않도록). */
+function mountRoleForm(sheet) {
+  const roleSel = sheet.querySelector('#meRole');
+  const gradeField = sheet.querySelector('#meGradeField');
+  const gradeSel = sheet.querySelector('#meGrade');
+  const roleRow = sheet.querySelector('#meRoleRow');
+  const hint = sheet.querySelector('#meRoleHint');
+  const label = sheet.querySelector('#meGradeLabel');
+  const profile = sheet.querySelector('#meProfile');
+  if (!roleSel || !gradeField || !gradeSel) return;
+
+  const me = getMe();
+  const sync = () => {
+    const role = roleSel.value;
+    const list = gradesFor(role);
+    if (list.length) {
+      // 같은 역할 안에서 보던 값을 지키고, 역할이 바뀌면 학년 기억(gradeMemo)이나 기본값을 씁니다.
+      const prevRole = gradeField.dataset.role || '';
+      const cand = prevRole === role ? gradeSel.value : (me.gradeMemo || me.grade || '');
+      const keep = list.indexOf(cand) >= 0 ? cand : defaultGrade(role);
+      gradeSel.innerHTML = list.map((g) => '<option' + (g === keep ? ' selected' : '') + '>' + esc(g) + '</option>').join('');
+      gradeField.dataset.role = role;
+      gradeField.style.display = '';
+      roleRow.style.gridTemplateColumns = '';
+    } else {
+      gradeSel.innerHTML = '';
+      gradeField.dataset.role = role;
+      gradeField.style.display = 'none';
+      roleRow.style.gridTemplateColumns = '1fr';
+    }
+    if (label) label.textContent = gradeLabelFor(role);
+    if (hint) hint.textContent = roleHint(role);
+    if (profile) profile.innerHTML = profileChips({ role, grade: list.length ? gradeSel.value : '' });
+  };
+
+  gradeField.dataset.role = me.role;
+  roleSel.addEventListener('change', sync);
+  gradeSel.addEventListener('change', () => {
+    if (profile) profile.innerHTML = profileChips({ role: roleSel.value, grade: gradeSel.value });
+  });
 }
 
 /* ── 학교 계정 로그인 블록 (2단계) ───────────────────────────────────

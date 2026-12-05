@@ -71,7 +71,7 @@ export function openShare(gemId) {
     '</div>' +
     '<p class="small-note" style="margin-top:12px">QR에는 이 허브의 주소만 담깁니다. Gem 자체(학칙·규정 도우미 등)는 <b>@g.deu.ac.kr 계정</b>으로 로그인한 사람만 열 수 있습니다.</p>';
 
-  const sheet = openSheet({ title: 'QR로 공유 · ' + g.title, sub: '학생·교원에게 이 Gem을 바로 전달', body });
+  const sheet = openSheet({ title: 'QR로 공유 · ' + g.title, sub: '학부생·대학원생·교원에게 이 Gem을 바로 전달', body });
 
   const box = sheet.querySelector('#qrBox');
   const ok = makeQr(box, url);

@@ -1,3 +1,5 @@
+import { ROLES } from './seed.js';
+
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
@@ -148,10 +150,67 @@ export function aiBadge(stage) {
   const map = { 1: 'AIAS 1 · 사용 금지', 2: 'AIAS 2 · AI 기획', 3: 'AIAS 3 · AI 협업', 4: 'AIAS 4 · 전면 활용', 5: 'AIAS 5 · AI 분석' };
   return '<span class="badge line">' + esc(map[stage] || 'AIAS ' + stage) + '</span>';
 }
+/* ── 사용자 구분(역할) 도우미 ────────────────────────────────────────────
+   역할마다 물어야 하는 값이 다릅니다. 학부생은 예1~본4, 대학원생은 석·박사 과정,
+   교원·운영·조교는 학년을 묻지 않습니다. 화면마다 같은 규칙을 쓰도록 모았습니다. */
+export function roleMeta(role) {
+  for (let i = 0; i < ROLES.length; i++) if (ROLES[i].value === role) return ROLES[i];
+  return ROLES[0];
+}
+export function roleLabel(role) { return roleMeta(role).label; }
+export function gradesFor(role) {
+  const m = roleMeta(role);
+  return m.grades ? m.grades.slice() : [];
+}
+export function gradeLabelFor(role) { return roleMeta(role).gradeLabel || '학년'; }
+export function defaultGrade(role) { return roleMeta(role).defaultGrade || ''; }
+
+/* 저장된 프로필을 역할에 맞춰 정리합니다.
+   - 교원·운영·조교에게는 학년을 남기지 않습니다(예전에 저장된 값도 지웁니다).
+   - 역할에 없는 학년 값(예: 대학원생인데 '본3')은 그 역할의 기본값으로 바꿉니다.
+   - 바꾸기 전 학년은 gradeMemo에 남겨, 다시 학생으로 돌아오면 되살립니다. */
+export function normalizeMe(me) {
+  const m = Object.assign({ name: '', role: 'student', grade: '', gradeMemo: '' }, me || {});
+  m.role = roleMeta(m.role).value;
+  const list = gradesFor(m.role);
+  if (!list.length) { m.grade = ''; return m; }
+  if (list.indexOf(m.grade) < 0) {
+    m.grade = list.indexOf(m.gradeMemo) >= 0 ? m.gradeMemo : defaultGrade(m.role);
+  }
+  m.gradeMemo = m.grade;
+  return m;
+}
+
 export function roleBadge(role) {
-  if (role === 'faculty') return '<span class="badge green">교원</span>';
-  if (role === 'staff') return '<span class="badge ochre">운영</span>';
-  return '<span class="badge">학생</span>';
+  const v = roleMeta(role).value;
+  if (v === 'faculty') return '<span class="badge green">교원</span>';
+  if (v === 'staff') return '<span class="badge ochre">운영·조교</span>';
+  if (v === 'grad') return '<span class="badge line">대학원생</span>';
+  return '<span class="badge">학부생</span>';
+}
+
+/* 프로필 배지 — 학년은 학년이 있는 역할에서만 붙습니다(교원 · 예과1학년 같은 표기 방지) */
+export function profileChips(me) {
+  const m = normalizeMe(me);
+  return roleBadge(m.role) + (m.grade ? '<span class="badge gray">' + esc(m.grade) + '</span>' : '');
+}
+
+/* 예약·동아리 신청 폼의 소속 기본값 */
+export function deptFor(role) {
+  const v = roleMeta(role).value;
+  if (v === 'faculty') return '한의과대학';
+  if (v === 'staff') return '학과사무실';
+  if (v === 'grad') return '한의학과 대학원';
+  return '한의학과';
+}
+
+/* 예약 목적 입력 예시 — 역할에 맞는 예시를 씁니다 */
+export function purposeExample(role) {
+  const v = roleMeta(role).value;
+  if (v === 'faculty') return '예: 교수회의';
+  if (v === 'staff') return '예: 학과 업무 협의';
+  if (v === 'grad') return '예: 대학원 세미나 준비';
+  return '예: 본3 조별 발표 준비';
 }
 export const CAT_ICON = {
   '학사·규정': '🏛️', '강의·학습': '📚', '논문·연구': '🔬', '임상·국시': '🩺', '행정·업무': '🗂️', '생활': '☕',

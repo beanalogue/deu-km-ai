@@ -20,6 +20,21 @@ export const AIAS = [
 
 export const GRADES = ['예1', '예2', '본1', '본2', '본3', '본4'];
 
+/* 대학원 과정 — 학부 학년(예1~본4)과 섞이지 않도록 따로 둡니다. */
+export const GRAD_GRADES = ['석사1', '석사2', '박사1', '박사2', '박사3', '석박통합'];
+
+/* 학년 라운지 게시판 — 학부 6개 + 대학원. Posts.grade 칸에 그대로 저장됩니다. */
+export const LOUNGE_BOARDS = GRADES.concat(['대학원']);
+
+/* 사용자 구분(역할). value는 Gems.role·ClubApps 등 시트에 저장되는 값입니다.
+   grades가 없는 역할(교원·운영·조교)은 학년을 묻지도, 저장하지도 않습니다. */
+export const ROLES = [
+  { value: 'student', label: '학부생', grades: GRADES, gradeLabel: '학년', defaultGrade: '본3' },
+  { value: 'grad', label: '대학원생', grades: GRAD_GRADES, gradeLabel: '과정·학년', defaultGrade: '석사1' },
+  { value: 'faculty', label: '교원' },
+  { value: 'staff', label: '운영·조교' },
+];
+
 const now = '2026-12-03T21:00:00+09:00';
 
 export const SEED = {

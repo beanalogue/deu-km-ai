@@ -4,12 +4,18 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>동의대 한의대 AI 허브 · DEU KM AI HUB</title>
-<meta name="description" content="동의대학교 한의과대학 AI 앱스토어 — 학생·교원이 만든 Gemini Gem 공유, 교실 자료실, 학년 라운지, 동아리, 한의학관 호실 예약, 기능 제안." />
-<meta name="theme-color" content="#14584c" />
+<meta name="description" content="동의대학교 한의과대학 AI 앱스토어 — 학부생·대학원생·교원이 만든 Gemini Gem 공유, 교실 자료실, 학년 라운지, 동아리, 한의학관 호실 예약, 기능 제안." />
+<meta name="theme-color" content="#0F766E" />
 <meta property="og:title" content="동의대 한의대 AI 허브" />
 <meta property="og:description" content="Gem 공유 · 교실 자료실 · 학년 라운지 · 호실 예약 · 기능 제안" />
 <meta property="og:type" content="website" />
+<link rel="manifest" href="manifest.webmanifest" />
 
+<link rel="apple-touch-icon" href="assets/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="DEU KM AI" />
+<meta name="mobile-web-app-capable" content="yes" />
 
 
 <style>
@@ -591,8 +597,62 @@ a.mat{color:inherit;text-decoration:none}
 }
 
 </style>
+<style>
+/* ── S&R Lab 시그니처 스플래시 (첫 접속 진입 애니메이션) ──────────────────
+   클린 화이트 #F8FAFC 바탕 + 딥틸 #0F766E·딥그린 #1B4332 엠블럼 스케일인,
+   언더라인 진행 모션 후 약 0.9초 뒤 페이드아웃. 자바스크립트가 없어도
+   CSS 애니메이션만으로 사라지도록 했습니다. */
+#sr-splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;
+  background:#F8FAFC;animation:sr-splash-out .45s ease 1.05s forwards}
+#sr-splash .sr-in{display:grid;justify-items:center;text-align:center;padding:0 24px}
+#sr-splash .sr-emblem{width:84px;height:84px;animation:sr-emblem-in .55s cubic-bezier(.2,.7,.25,1) both}
+#sr-splash .sr-title{margin:18px 0 0;font-size:clamp(17px,4.6vw,20px);font-weight:700;
+  letter-spacing:-.02em;color:#0F172A;animation:sr-fade-up .5s ease .18s both}
+#sr-splash .sr-sub{margin:6px 0 0;font-size:11px;font-weight:500;letter-spacing:.16em;
+  color:#1B4332;opacity:.72;animation:sr-fade-up .5s ease .3s both}
+#sr-splash .sr-line{margin-top:20px;width:132px;height:2px;border-radius:2px;background:#E2E8F0;overflow:hidden}
+#sr-splash .sr-line span{display:block;height:100%;width:0;border-radius:2px;
+  background:linear-gradient(90deg,#0F766E,#1B4332);animation:sr-line .9s cubic-bezier(.4,0,.2,1) .1s forwards}
+@keyframes sr-emblem-in{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
+@keyframes sr-fade-up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sr-line{to{width:100%}}
+@keyframes sr-splash-out{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion: reduce){
+  #sr-splash{animation:sr-splash-out .2s ease .2s forwards}
+  #sr-splash .sr-emblem,#sr-splash .sr-title,#sr-splash .sr-sub{animation:none}
+  #sr-splash .sr-line span{animation:none;width:100%}
+}
+</style>
 </head>
 <body>
+<div id="sr-splash" aria-hidden="true">
+  <div class="sr-in">
+    <svg class="sr-emblem" viewBox="0 0 100 100" fill="none" aria-hidden="true"
+         stroke="#0F766E" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <defs><clipPath id="srWaves"><circle cx="50" cy="50" r="32.8" /></clipPath></defs>
+      <g clip-path="url(#srWaves)" stroke-width="2.9">
+        <path d="M14 60q9 -7.2 18 0t18 0t18 0t18 0" />
+        <path d="M14 69q9 -8.2 18 0t18 0t18 0t18 0" />
+        <path d="M14 78q9 -6.8 18 0t18 0t18 0t18 0" />
+      </g>
+      <path d="M50 62c-.6-6-.6-13 0-20" stroke-width="3" />
+      <path d="M49 44.4c-5.4-2-15.5-8-19.6-16.4 8.2 2.4 17 8.4 19.6 16.4z" fill="#1B4332" stroke="#1B4332" stroke-width="1.2" />
+      <path d="M50.7 43c4.9-2.4 12.7-8.4 15.8-16.4-6.9 3-14.1 8.8-15.8 16.4z" fill="#1B4332" stroke="#1B4332" stroke-width="1.2" />
+      <circle cx="50" cy="50" r="34.6" />
+    </svg>
+    <p class="sr-title">동의대학교 한의과대학 AI Hub</p>
+    <p class="sr-sub">Developed by S&amp;R Lab</p>
+    <span class="sr-line"><span></span></span>
+  </div>
+</div>
+<script>
+  (function () {
+    var el = document.getElementById('sr-splash');
+    if (!el) return;
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1800);
+  })();
+</script>
+
 <a class="skip" href="#view">본문으로</a>
 
 <header class="topbar">
@@ -645,7 +705,8 @@ a.mat{color:inherit;text-decoration:none}
     </div>
     <p class="foot-note">
       2단계 운영 중입니다. <span class="badge gray">예시</span> 표시는 시연용 데이터이며,<br />
-      AI 활용·시험 윤리 안내는 교육혁신원 AX교육센터 자료를 따릅니다.
+      AI 활용·시험 윤리 안내는 교육혁신원 AX교육센터 자료를 따릅니다.<br />
+      <a href="privacy.html" style="text-decoration:underline">개인정보 처리 안내</a>
     </p>
   </div>
 </footer>
@@ -674,16 +735,14 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwY8b4wsyv2ZX1Pvg5I1kPe
 const DEMO_ADMIN_PIN = '3305';
 
 /* ── 학교 계정 로그인(2단계) ─────────────────────────────────────────────
-   Google Cloud에서 OAuth 클라이언트 ID(웹 애플리케이션)를 만들고 아래에 넣으면
-   상단 '내 정보'에서 @g.deu.ac.kr 계정으로 로그인할 수 있습니다.
-   비어 있으면 로그인 버튼은 '준비 중'으로 표시되고, 앱은 지금처럼
-   기기 토큰(브라우저 저장) 방식으로 그대로 동작합니다.
-
-   클라이언트 ID를 만들 때 넣을 값
+   2026-12-05 발급 — Google Cloud 프로젝트 `DEU-KM-AI`(소유 beanalogue.snrlab@gmail.com),
+   OAuth 클라이언트 `DEU KM AI Hub (GitHub Pages)` (웹 애플리케이션).
      승인된 JavaScript 원본: https://beanalogue.github.io
      승인된 리디렉션 URI:    https://beanalogue.github.io/deu-km-ai/
-   자세한 절차는 docs/운영가이드.md 「학교 계정 로그인 켜기」를 보세요. */
-const GOOGLE_CLIENT_ID = '';
+     동의 화면: 외부(External)·프로덕션 게시 → @g.deu.ac.kr·@deu.ac.kr 계정이 로그인
+   클라이언트 ID는 비밀이 아닙니다(브라우저 코드에 그대로 들어갑니다).
+   클라이언트 보안 비밀은 쓰지 않습니다. 절차는 docs/배포가이드.md 참고. */
+const GOOGLE_CLIENT_ID = '964513865978-qc781c0s4d46p9puc18aa0oil0vjh7kr.apps.googleusercontent.com';
 
 // 로그인 허용 도메인 (이 목록에 없는 계정은 '외부 계정'으로 표시됩니다)
 const ALLOWED_DOMAINS = ['g.deu.ac.kr', 'deu.ac.kr'];
@@ -715,6 +774,21 @@ const AIAS = [
 ];
 
 const GRADES = ['예1', '예2', '본1', '본2', '본3', '본4'];
+
+/* 대학원 과정 — 학부 학년(예1~본4)과 섞이지 않도록 따로 둡니다. */
+const GRAD_GRADES = ['석사1', '석사2', '박사1', '박사2', '박사3', '석박통합'];
+
+/* 학년 라운지 게시판 — 학부 6개 + 대학원. Posts.grade 칸에 그대로 저장됩니다. */
+const LOUNGE_BOARDS = GRADES.concat(['대학원']);
+
+/* 사용자 구분(역할). value는 Gems.role·ClubApps 등 시트에 저장되는 값입니다.
+   grades가 없는 역할(교원·운영·조교)은 학년을 묻지도, 저장하지도 않습니다. */
+const ROLES = [
+  { value: 'student', label: '학부생', grades: GRADES, gradeLabel: '학년', defaultGrade: '본3' },
+  { value: 'grad', label: '대학원생', grades: GRAD_GRADES, gradeLabel: '과정·학년', defaultGrade: '석사1' },
+  { value: 'faculty', label: '교원' },
+  { value: 'staff', label: '운영·조교' },
+];
 
 const now = '2026-12-03T21:00:00+09:00';
 
@@ -1208,9 +1282,10 @@ const INFO_LINKS = [
   { name: '도서관', desc: '자료 검색·열람실', url: 'https://lib.deu.ac.kr', tag: '도서관' },
 ];
 
-return {CATEGORIES, AIAS, GRADES, SEED, DEMO_GEM_IDS, NOTICES_SEED, INFO_LINKS};
+return {CATEGORIES, AIAS, GRADES, GRAD_GRADES, LOUNGE_BOARDS, ROLES, SEED, DEMO_GEM_IDS, NOTICES_SEED, INFO_LINKS};
 })();
 __mods['ui'] = (function(){
+const {ROLES} = __mods['seed'];
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
@@ -1361,17 +1436,74 @@ function aiBadge(stage) {
   const map = { 1: 'AIAS 1 · 사용 금지', 2: 'AIAS 2 · AI 기획', 3: 'AIAS 3 · AI 협업', 4: 'AIAS 4 · 전면 활용', 5: 'AIAS 5 · AI 분석' };
   return '<span class="badge line">' + esc(map[stage] || 'AIAS ' + stage) + '</span>';
 }
+/* ── 사용자 구분(역할) 도우미 ────────────────────────────────────────────
+   역할마다 물어야 하는 값이 다릅니다. 학부생은 예1~본4, 대학원생은 석·박사 과정,
+   교원·운영·조교는 학년을 묻지 않습니다. 화면마다 같은 규칙을 쓰도록 모았습니다. */
+function roleMeta(role) {
+  for (let i = 0; i < ROLES.length; i++) if (ROLES[i].value === role) return ROLES[i];
+  return ROLES[0];
+}
+function roleLabel(role) { return roleMeta(role).label; }
+function gradesFor(role) {
+  const m = roleMeta(role);
+  return m.grades ? m.grades.slice() : [];
+}
+function gradeLabelFor(role) { return roleMeta(role).gradeLabel || '학년'; }
+function defaultGrade(role) { return roleMeta(role).defaultGrade || ''; }
+
+/* 저장된 프로필을 역할에 맞춰 정리합니다.
+   - 교원·운영·조교에게는 학년을 남기지 않습니다(예전에 저장된 값도 지웁니다).
+   - 역할에 없는 학년 값(예: 대학원생인데 '본3')은 그 역할의 기본값으로 바꿉니다.
+   - 바꾸기 전 학년은 gradeMemo에 남겨, 다시 학생으로 돌아오면 되살립니다. */
+function normalizeMe(me) {
+  const m = Object.assign({ name: '', role: 'student', grade: '', gradeMemo: '' }, me || {});
+  m.role = roleMeta(m.role).value;
+  const list = gradesFor(m.role);
+  if (!list.length) { m.grade = ''; return m; }
+  if (list.indexOf(m.grade) < 0) {
+    m.grade = list.indexOf(m.gradeMemo) >= 0 ? m.gradeMemo : defaultGrade(m.role);
+  }
+  m.gradeMemo = m.grade;
+  return m;
+}
+
 function roleBadge(role) {
-  if (role === 'faculty') return '<span class="badge green">교원</span>';
-  if (role === 'staff') return '<span class="badge ochre">운영</span>';
-  return '<span class="badge">학생</span>';
+  const v = roleMeta(role).value;
+  if (v === 'faculty') return '<span class="badge green">교원</span>';
+  if (v === 'staff') return '<span class="badge ochre">운영·조교</span>';
+  if (v === 'grad') return '<span class="badge line">대학원생</span>';
+  return '<span class="badge">학부생</span>';
+}
+
+/* 프로필 배지 — 학년은 학년이 있는 역할에서만 붙습니다(교원 · 예과1학년 같은 표기 방지) */
+function profileChips(me) {
+  const m = normalizeMe(me);
+  return roleBadge(m.role) + (m.grade ? '<span class="badge gray">' + esc(m.grade) + '</span>' : '');
+}
+
+/* 예약·동아리 신청 폼의 소속 기본값 */
+function deptFor(role) {
+  const v = roleMeta(role).value;
+  if (v === 'faculty') return '한의과대학';
+  if (v === 'staff') return '학과사무실';
+  if (v === 'grad') return '한의학과 대학원';
+  return '한의학과';
+}
+
+/* 예약 목적 입력 예시 — 역할에 맞는 예시를 씁니다 */
+function purposeExample(role) {
+  const v = roleMeta(role).value;
+  if (v === 'faculty') return '예: 교수회의';
+  if (v === 'staff') return '예: 학과 업무 협의';
+  if (v === 'grad') return '예: 대학원 세미나 준비';
+  return '예: 본3 조별 발표 준비';
 }
 const CAT_ICON = {
   '학사·규정': '🏛️', '강의·학습': '📚', '논문·연구': '🔬', '임상·국시': '🩺', '행정·업무': '🗂️', '생활': '☕',
 };
 function catIcon(c) { return CAT_ICON[c] || '✨'; }
 
-return {esc, attr, icon, toast, refresh, openSheet, closeSheet, copyText, fmtDate, fmtRel, todayStr, addDays, dowOf, initials, aiBadge, roleBadge, catIcon, $, $$, CAT_ICON};
+return {esc, attr, icon, toast, refresh, openSheet, closeSheet, copyText, fmtDate, fmtRel, todayStr, addDays, dowOf, initials, aiBadge, roleMeta, roleLabel, gradesFor, gradeLabelFor, defaultGrade, normalizeMe, roleBadge, profileChips, deptFor, purposeExample, catIcon, $, $$, CAT_ICON};
 })();
 __mods['cards'] = (function(){
 const {esc, icon, fmtDate, fmtRel, aiBadge, roleBadge, catIcon, initials} = __mods['ui'];
@@ -1463,6 +1595,7 @@ return {gemCard, rankRow, materialRow, postRow, clubCard, noticeRow, statusBadge
 })();
 __mods['store'] = (function(){
 const {SEED, DEMO_GEM_IDS, NOTICES_SEED} = __mods['seed'];
+const {normalizeMe} = __mods['ui'];
 const {API_URL, DEMO_ADMIN_PIN} = __mods['config'];
 const LS_STATE = 'deu.km.hub.state.v1';
 const LS_ME = 'deu.km.hub.me.v1';
@@ -1484,9 +1617,11 @@ function deviceId() {
   return d;
 }
 
+/* 프로필은 역할에 맞게 정리해서 돌려줍니다(교원·조교에게 학년이 남지 않도록). */
 function getMe() {
-  try { return JSON.parse(localStorage.getItem(LS_ME)) || { name: '', role: 'student', grade: '본3' }; }
-  catch (e) { return { name: '', role: 'student', grade: '본3' }; }
+  let me = null;
+  try { me = JSON.parse(localStorage.getItem(LS_ME)); } catch (e) { me = null; }
+  return normalizeMe(me || { name: '', role: 'student', grade: '본3' });
 }
 function setMe(me) { localStorage.setItem(LS_ME, JSON.stringify(me)); }
 
@@ -1826,7 +1961,7 @@ function openShare(gemId) {
     '</div>' +
     '<p class="small-note" style="margin-top:12px">QR에는 이 허브의 주소만 담깁니다. Gem 자체(학칙·규정 도우미 등)는 <b>@g.deu.ac.kr 계정</b>으로 로그인한 사람만 열 수 있습니다.</p>';
 
-  const sheet = openSheet({ title: 'QR로 공유 · ' + g.title, sub: '학생·교원에게 이 Gem을 바로 전달', body });
+  const sheet = openSheet({ title: 'QR로 공유 · ' + g.title, sub: '학부생·대학원생·교원에게 이 Gem을 바로 전달', body });
 
   const box = sheet.querySelector('#qrBox');
   const ok = makeQr(box, url);
@@ -2273,7 +2408,7 @@ return {render};
 })();
 __mods['views_gems'] = (function(){
 const {act, getState, getMe, isAdmin, adminLogin, setPin} = __mods['store'];
-const {CATEGORIES} = __mods['seed'];
+const {CATEGORIES, ROLES} = __mods['seed'];
 const {gemCard} = __mods['cards'];
 const {openLauncher} = __mods['launcher'];
 const {esc, attr, icon, toast, openSheet, closeSheet, catIcon, refresh} = __mods['ui'];
@@ -2294,7 +2429,7 @@ function render(root, params) {
   else if (F.sort === 'name') list.sort((a, b) => a.title.localeCompare(b.title, 'ko'));
 
   root.innerHTML =
-    '<div class="page-head"><div><h1>AI 앱스토어</h1><p>학생·교원이 만든 Gem과 프롬프트를 등록하고, 써 보고, 순위로 확인합니다.</p></div>' +
+    '<div class="page-head"><div><h1>AI 앱스토어</h1><p>학부생·대학원생·교원이 만든 Gem과 프롬프트를 등록하고, 써 보고, 순위로 확인합니다.</p></div>' +
     '<button class="btn primary" id="newGem">' + icon('plus') + 'Gem 등록</button></div>' +
     '<div class="toolbar">' +
       '<div class="searchbar">' + icon('search') + '<input id="q" type="search" placeholder="Gem 이름, 용도, 태그로 검색" value="' + attr(F.q) + '" aria-label="검색" />' +
@@ -2362,7 +2497,9 @@ function openGemForm() {
       '<div class="field"><label for="gLink">Gem 공유 링크 <span class="hint">선택</span></label><input class="input" id="gLink" type="url" placeholder="https://gemini.google.com/gem/…" /></div>' +
       '<div class="grid-2">' +
         '<div class="field"><label for="gAuthor">등록자 이름</label><input class="input" id="gAuthor" maxlength="24" value="' + attr(me.name || '') + '" placeholder="이름 또는 교실명" /></div>' +
-        '<div class="field"><label for="gRole">구분</label><select class="input" id="gRole"><option value="student">학생</option><option value="faculty">교원</option><option value="staff">운영·조교</option></select></div>' +
+        '<div class="field"><label for="gRole">구분</label><select class="input" id="gRole">' +
+          ROLES.map((r) => '<option value="' + r.value + '"' + (me.role === r.value ? ' selected' : '') + '>' + esc(r.label) + '</option>').join('') +
+        '</select></div>' +
       '</div>' +
       '<label class="check"><input type="checkbox" id="gAgree" /> 환자 정보·미공개 연구 데이터가 없는 프롬프트입니다.</label>' +
       '<div class="form-foot"><button type="button" class="btn" data-close>취소</button><button class="btn primary">등록</button></div>' +
@@ -2467,8 +2604,8 @@ return {renderInfo};
 __mods['views_campus'] = (function(){
 const {act, getState, getMe} = __mods['store'];
 const {materialRow, postRow, clubCard, statusBadge} = __mods['cards'];
-const {esc, attr, icon, toast, openSheet, closeSheet, refresh, fmtRel, fmtDate, initials} = __mods['ui'];
-const {GRADES} = __mods['seed'];
+const {esc, attr, icon, toast, openSheet, closeSheet, refresh, fmtRel, fmtDate, initials, gradesFor, gradeLabelFor} = __mods['ui'];
+const {LOUNGE_BOARDS} = __mods['seed'];
 const {renderInfo} = __mods['views_notices'];
 const M = { room: '전체' };
 let loungeGrade = '';
@@ -2511,19 +2648,25 @@ function render(root, params) {
 function renderLounges(root, subtabs) {
   const s = getState();
   const me = getMe();
-  if (!loungeGrade) loungeGrade = me.grade || '본3';
+  if (!loungeGrade) loungeGrade = defaultBoard(me);
   const list = s.posts.filter((p) => p.grade === loungeGrade).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   root.innerHTML = subtabs +
-    '<div class="page-head"><div><h1>학년 라운지</h1><p>같은 학년끼리 질문·스터디 모집·시험 정보를 나눕니다.</p></div>' +
+    '<div class="page-head"><div><h1>학년 라운지</h1><p>같은 학년끼리 질문·스터디 모집·시험 정보를 나눕니다. 대학원생은 「대학원」 게시판을 씁니다.</p></div>' +
     '<button class="btn primary" id="newPost">' + icon('plus') + '글쓰기</button></div>' +
     '<div class="chips scroll" style="margin-bottom:14px">' +
-      GRADES.map((g) => '<button class="chip' + (loungeGrade === g ? ' on' : '') + '" data-grade="' + esc(g) + '">' + esc(g) + '</button>').join('') +
+      LOUNGE_BOARDS.map((g) => '<button class="chip' + (loungeGrade === g ? ' on' : '') + '" data-grade="' + esc(g) + '">' + esc(g) + '</button>').join('') +
     '</div>' +
     (list.length ? '<div class="rows">' + list.map(postRow).join('') + '</div>'
       : '<div class="empty"><strong>' + esc(loungeGrade) + ' 라운지가 조용합니다</strong>첫 글을 남겨 보세요.</div>');
 
   root.querySelectorAll('[data-grade]').forEach((b) => b.addEventListener('click', () => { loungeGrade = b.dataset.grade; refresh(); }));
   root.querySelector('#newPost').addEventListener('click', () => openPostForm(loungeGrade));
+}
+
+/* 열어 줄 라운지 기본값 — 학생은 자기 학년, 대학원생은 「대학원」, 그 외는 본3 */
+function defaultBoard(me) {
+  if (me.grade && LOUNGE_BOARDS.indexOf(me.grade) >= 0) return me.grade;
+  return me.role === 'grad' ? '대학원' : '본3';
 }
 
 function renderClubs(root, subtabs) {
@@ -2635,13 +2778,13 @@ function openPostForm(grade) {
   const me = getMe();
   const body =
     '<form class="form" id="postForm">' +
-      '<div class="field"><label for="pGrade">라운지</label><select class="input" id="pGrade">' + GRADES.map((g) => '<option' + (g === grade ? ' selected' : '') + '>' + g + '</option>').join('') + '</select></div>' +
+      '<div class="field"><label for="pGrade">라운지</label><select class="input" id="pGrade">' + LOUNGE_BOARDS.map((g) => '<option' + (g === grade ? ' selected' : '') + '>' + esc(g) + '</option>').join('') + '</select></div>' +
       '<div class="field"><label for="pTitle">제목</label><input class="input" id="pTitle" maxlength="80" required placeholder="예: 기말 범위 정리해서 공유해요" /></div>' +
       '<div class="field"><label for="pBody">내용</label><textarea class="input" id="pBody" rows="6" required placeholder="질문, 모집, 정보 공유 모두 좋습니다."></textarea></div>' +
       '<div class="field"><label for="pAuthor">이름</label><input class="input" id="pAuthor" value="' + attr(me.name || '') + '" placeholder="표시될 이름" /></div>' +
       '<div class="form-foot"><button type="button" class="btn" data-close>취소</button><button class="btn primary">올리기</button></div>' +
     '</form>';
-  const sheet = openSheet({ title: '라운지 글쓰기', sub: '같은 학년에게만 보입니다', body });
+  const sheet = openSheet({ title: '라운지 글쓰기', sub: '선택한 라운지에만 보입니다', body });
   sheet.querySelector('#postForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const title = sheet.querySelector('#pTitle').value.trim();
@@ -2665,16 +2808,22 @@ function openClubApply(id) {
   const c = s.clubs.find((x) => x.id === id);
   if (!c) return;
   const me = getMe();
+  // 학년·학번은 학부생·대학원생에게만 묻습니다(교원·운영·조교에게는 학생 전용 칸을 숨김).
+  const grades = gradesFor(me.role);
+  const studentFields =
+    '<div class="field"><label for="aGrade">' + esc(gradeLabelFor(me.role)) + '</label><select class="input" id="aGrade">' +
+      grades.map((g) => '<option' + (g === me.grade ? ' selected' : '') + '>' + esc(g) + '</option>').join('') + '</select></div>';
   const body =
     '<p class="desc">' + esc(c.description) + '</p>' +
     '<p class="small-note" style="margin:8px 0 14px">' + esc(c.contact || '') + '</p>' +
     '<form class="form" id="appForm">' +
-      '<div class="grid-2">' +
+      '<div class="grid-2"' + (grades.length ? '' : ' style="grid-template-columns:1fr"') + '>' +
         '<div class="field"><label for="aName">이름</label><input class="input" id="aName" value="' + attr(me.name || '') + '" required /></div>' +
-        '<div class="field"><label for="aGrade">학년</label><select class="input" id="aGrade">' + GRADES.map((g) => '<option' + (g === me.grade ? ' selected' : '') + '>' + g + '</option>').join('') + '</select></div>' +
+        (grades.length ? studentFields : '') +
       '</div>' +
-      '<div class="field"><label for="aSid">학번 <span class="hint">선택</span></label><input class="input" id="aSid" placeholder="동아리에서 확인용으로만 씁니다" /></div>' +
-      '<div class="field"><label for="aMot">지원 동기</label><textarea class="input" id="aMot" rows="3" required placeholder="간단히 적어 주세요"></textarea></div>' +
+      (grades.length ? '<div class="field"><label for="aSid">학번 <span class="hint">선택</span></label><input class="input" id="aSid" placeholder="동아리에서 확인용으로만 씁니다" /></div>' : '') +
+      '<div class="field"><label for="aMot">' + (grades.length ? '지원 동기' : '참여 목적') + '</label><textarea class="input" id="aMot" rows="3" required placeholder="간단히 적어 주세요"></textarea></div>' +
+      (grades.length ? '' : '<p class="small-note">교원·운영·조교는 학년·학번 없이 신청합니다. 동아리에서 확인이 필요하면 학과사무실로 연락드립니다.</p>') +
       '<div class="form-foot"><button type="button" class="btn" data-close>취소</button><button class="btn primary">신청하기</button></div>' +
     '</form>';
   const sheet = openSheet({ title: c.name + ' 신청', sub: c.category, body });
@@ -2682,12 +2831,14 @@ function openClubApply(id) {
     e.preventDefault();
     const btn = sheet.querySelector('button.primary');
     btn.disabled = true;
+    const gradeSel = sheet.querySelector('#aGrade');
+    const sidEl = sheet.querySelector('#aSid');
     try {
       await act('club.apply', {
         clubId: c.id,
         name: sheet.querySelector('#aName').value.trim(),
-        grade: sheet.querySelector('#aGrade').value,
-        studentId: sheet.querySelector('#aSid').value.trim(),
+        grade: gradeSel ? gradeSel.value : '',
+        studentId: sidEl ? sidEl.value.trim() : '',
         motivation: sheet.querySelector('#aMot').value.trim(),
       });
       closeSheet(); toast('신청을 접수했습니다. 학과사무실에서 안내드립니다');
@@ -2699,7 +2850,7 @@ return {render, openMaterial, openMaterialForm, openPost, openPostForm, openClub
 })();
 __mods['views_rooms'] = (function(){
 const {act, getState, getMe, isAdmin, adminLogin, setPin, getPin} = __mods['store'];
-const {esc, attr, icon, toast, openSheet, closeSheet, refresh, todayStr, addDays, dowOf, fmtDate} = __mods['ui'];
+const {esc, attr, icon, toast, openSheet, closeSheet, refresh, todayStr, addDays, dowOf, fmtDate, deptFor, purposeExample} = __mods['ui'];
 const {reservedChip} = __mods['cards'];
 let selectedDate = todayStr();
 let unsub = null;
@@ -2859,10 +3010,10 @@ function openReserveForm(room, date, start) {
         '<div class="field"><label for="rStart">시작</label><input class="input" value="' + attr(start) + '" disabled /></div>' +
         '<div class="field"><label for="rEnd">종료</label><select class="input" id="rEnd">' + endOptions + '</select></div>' +
       '</div>' +
-      '<div class="field"><label for="rPurpose">사용 목적</label><input class="input" id="rPurpose" required maxlength="60" placeholder="예: 본3 조별 발표 준비" /></div>' +
+      '<div class="field"><label for="rPurpose">사용 목적</label><input class="input" id="rPurpose" required maxlength="60" placeholder="' + attr(purposeExample(me.role)) + '" /></div>' +
       '<div class="grid-2">' +
         '<div class="field"><label for="rName">신청자</label><input class="input" id="rName" value="' + attr(me.name || '') + '" required /></div>' +
-        '<div class="field"><label for="rDept">소속</label><input class="input" id="rDept" value="' + attr(me.role === 'faculty' ? '한의과대학' : '한의학과') + '" /></div>' +
+        '<div class="field"><label for="rDept">소속</label><input class="input" id="rDept" value="' + attr(deptFor(me.role)) + '" /></div>' +
       '</div>' +
       '<div class="field"><label for="rPhone">연락처 <span class="hint">조교가 급히 연락할 때만 씁니다</span></label><input class="input" id="rPhone" inputmode="tel" placeholder="010-0000-0000" /></div>' +
       '<label class="check"><input type="checkbox" id="rAgree" /> 사용 후 정리하고, 승인 없이 시간을 변경하지 않겠습니다.</label>' +
@@ -2985,7 +3136,7 @@ function openIdeaForm() {
       '<div class="field"><label for="iAuthor">이름</label><input class="input" id="iAuthor" value="' + attr(me.name || '') + '" placeholder="표시될 이름" /></div>' +
       '<div class="form-foot"><button type="button" class="btn" data-close>취소</button><button class="btn primary">제안 등록</button></div>' +
     '</form>';
-  const sheet = openSheet({ title: '기능 제안', sub: '학생·교원 누구나', body });
+  const sheet = openSheet({ title: '기능 제안', sub: '학부생·대학원생·교원 누구나', body });
   sheet.querySelector('#ideaForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const title = sheet.querySelector('#iTitle').value.trim();
@@ -3105,27 +3256,27 @@ return {render};
 })();
 __mods['views_me'] = (function(){
 const {getMe, setMe, getMode, getState, resetLocal, isAdmin, setPin} = __mods['store'];
-const {esc, attr, icon, toast, openSheet, closeSheet, refresh} = __mods['ui'];
-const {GRADES} = __mods['seed'];
+const {esc, attr, icon, toast, openSheet, closeSheet, refresh, profileChips, gradesFor, gradeLabelFor, defaultGrade} = __mods['ui'];
+const {ROLES} = __mods['seed'];
 const {getUser, signOut, authConfigured, renderSignInButton, authBadge, initAuth} = __mods['auth'];
 const {GOOGLE_CLIENT_ID} = __mods['config'];
 function openMe() {
   const me = getMe();
   const s = getState();
   const live = getMode() === 'live';
+  const hasGrades = gradesFor(me.role).length > 0;
   const body =
     '<form class="form" id="meForm">' +
+      '<div class="gd-meta" id="meProfile" style="margin-bottom:12px">' + profileChips(me) + '</div>' +
       '<div class="field"><label for="meName">이름 <span class="hint">예약·글에 표시됩니다</span></label>' +
         '<input class="input" id="meName" value="' + attr(me.name) + '" placeholder="예: 홍길동" /></div>' +
-      '<div class="grid-2">' +
+      '<div class="grid-2" id="meRoleRow"' + (hasGrades ? '' : ' style="grid-template-columns:1fr"') + '>' +
         '<div class="field"><label for="meRole">구분</label><select class="input" id="meRole">' +
-          '<option value="student"' + (me.role === 'student' ? ' selected' : '') + '>학생</option>' +
-          '<option value="faculty"' + (me.role === 'faculty' ? ' selected' : '') + '>교원</option>' +
-          '<option value="staff"' + (me.role === 'staff' ? ' selected' : '') + '>운영·조교</option>' +
-        '</select></div>' +
-        '<div class="field"><label for="meGrade">학년</label><select class="input" id="meGrade">' +
-          GRADES.map((g) => '<option' + (me.grade === g ? ' selected' : '') + '>' + g + '</option>').join('') +
-        '</select></div>' +
+          ROLES.map((r) => '<option value="' + r.value + '"' + (me.role === r.value ? ' selected' : '') + '>' + esc(r.label) + '</option>').join('') +
+        '</select><p class="small-note" id="meRoleHint" style="margin:6px 0 0">' + esc(roleHint(me.role)) + '</p></div>' +
+        '<div class="field" id="meGradeField"' + (hasGrades ? '' : ' style="display:none"') + '>' +
+          '<label for="meGrade" id="meGradeLabel">' + esc(gradeLabelFor(me.role)) + '</label><select class="input" id="meGrade">' +
+          gradeOptions(me.role, me.grade) + '</select></div>' +
       '</div>' +
       '<div class="form-foot"><button class="btn primary">저장</button></div>' +
     '</form>' +
@@ -3147,21 +3298,29 @@ function openMe() {
 
     '<h4 class="sec">이 허브에 대하여</h4>' +
     '<p class="desc" style="font-size:13px">동의대학교 한의과대학 AI 앱스토어입니다. Gem 공유와 랭킹, 교실 자료실, 학년 라운지, 동아리 신청, 호실 예약·조교 승인, 기능 제안을 한 곳에서 다룹니다.<br /><br />' +
-    '2단계로 Gem 실행수 집계·QR 공유·학사 정보 탭을 더했습니다. @g.deu.ac.kr 로그인은 Google Cloud OAuth 클라이언트 ID를 넣으면 켜지고, 학교 공지·규정 실시간 RAG는 3단계 과제입니다.</p>' +
+    '2단계로 Gem 실행수 집계·QR 공유·학사 정보 탭을 더했고, 학교 계정(@g.deu.ac.kr) 로그인과 홈 화면 설치(PWA)를 켰습니다. 학교 공지·규정 실시간 RAG는 3단계 과제입니다.</p>' +
     '<div class="kv"><span>문의</span><b>학과사무실 051-890-3305</b></div>' +
     '<div class="kv"><span>운영</span><b>동의대 한의과대학 AI 허브</b></div>' +
     '<p class="small-note" style="margin-top:10px">이름·연락처는 예약 승인과 동아리 안내에만 쓰입니다. 체험 모드에서는 서버로 전송되지 않습니다.</p>';
 
-  const sheet = openSheet({ title: '내 정보 · 설정', sub: '이름·학년·연결 상태', body });
+  const sheet = openSheet({ title: '내 정보 · 설정', sub: '이름·구분·연결 상태', body });
 
   mountAccount(sheet);
+  mountRoleForm(sheet);
 
   sheet.querySelector('#meForm').addEventListener('submit', (e) => {
     e.preventDefault();
+    const role = sheet.querySelector('#meRole').value;
+    const list = gradesFor(role);
+    const gradeSel = sheet.querySelector('#meGrade');
+    const grade = list.length && gradeSel ? gradeSel.value : '';
+    const prev = getMe();
     setMe({
       name: sheet.querySelector('#meName').value.trim(),
-      role: sheet.querySelector('#meRole').value,
-      grade: sheet.querySelector('#meGrade').value,
+      role,
+      grade,
+      // 교원·조교로 바꿔도 학생 때 학년을 기억해 두었다가 돌아오면 되살립니다.
+      gradeMemo: list.length ? grade : (prev.gradeMemo || ''),
     });
     closeSheet(); toast('저장했습니다'); refresh();
   });
@@ -3181,6 +3340,63 @@ function openMe() {
   });
   const po = sheet.querySelector('#pinOut');
   if (po) po.addEventListener('click', () => { setPin(''); closeSheet(); toast('조교 모드를 껐습니다'); refresh(); });
+}
+
+/* 구분별 안내 — 학년을 물을지, 어디에 쓰이는지 한 줄로 알려 줍니다. */
+function roleHint(role) {
+  if (role === 'faculty') return '학년은 묻지 않습니다. 예약 소속은 한의과대학으로 채워집니다.';
+  if (role === 'staff') return '학년은 묻지 않습니다. 예약 소속은 학과사무실로 채워집니다.';
+  if (role === 'grad') return '석·박사 과정을 고르면 학년 라운지의 「대학원」 게시판으로 들어갑니다.';
+  return '학년은 학년 라운지·동아리 신청에 쓰입니다.';
+}
+
+function gradeOptions(role, current) {
+  const list = gradesFor(role);
+  if (!list.length) return '';
+  const pick = list.indexOf(current) >= 0 ? current : defaultGrade(role);
+  return list.map((g) => '<option' + (g === pick ? ' selected' : '') + '>' + esc(g) + '</option>').join('');
+}
+
+/* 구분을 바꾸면 학년 칸을 바로 숨기거나 보여 줍니다(저장 전에도 화면이 어긋나지 않도록). */
+function mountRoleForm(sheet) {
+  const roleSel = sheet.querySelector('#meRole');
+  const gradeField = sheet.querySelector('#meGradeField');
+  const gradeSel = sheet.querySelector('#meGrade');
+  const roleRow = sheet.querySelector('#meRoleRow');
+  const hint = sheet.querySelector('#meRoleHint');
+  const label = sheet.querySelector('#meGradeLabel');
+  const profile = sheet.querySelector('#meProfile');
+  if (!roleSel || !gradeField || !gradeSel) return;
+
+  const me = getMe();
+  const sync = () => {
+    const role = roleSel.value;
+    const list = gradesFor(role);
+    if (list.length) {
+      // 같은 역할 안에서 보던 값을 지키고, 역할이 바뀌면 학년 기억(gradeMemo)이나 기본값을 씁니다.
+      const prevRole = gradeField.dataset.role || '';
+      const cand = prevRole === role ? gradeSel.value : (me.gradeMemo || me.grade || '');
+      const keep = list.indexOf(cand) >= 0 ? cand : defaultGrade(role);
+      gradeSel.innerHTML = list.map((g) => '<option' + (g === keep ? ' selected' : '') + '>' + esc(g) + '</option>').join('');
+      gradeField.dataset.role = role;
+      gradeField.style.display = '';
+      roleRow.style.gridTemplateColumns = '';
+    } else {
+      gradeSel.innerHTML = '';
+      gradeField.dataset.role = role;
+      gradeField.style.display = 'none';
+      roleRow.style.gridTemplateColumns = '1fr';
+    }
+    if (label) label.textContent = gradeLabelFor(role);
+    if (hint) hint.textContent = roleHint(role);
+    if (profile) profile.innerHTML = profileChips({ role, grade: list.length ? gradeSel.value : '' });
+  };
+
+  gradeField.dataset.role = me.role;
+  roleSel.addEventListener('change', sync);
+  gradeSel.addEventListener('change', () => {
+    if (profile) profile.innerHTML = profileChips({ role: roleSel.value, grade: gradeSel.value });
+  });
 }
 
 /* ── 학교 계정 로그인 블록 (2단계) ───────────────────────────────────
@@ -3381,7 +3597,7 @@ async function boot() {
   // 첫 방문 안내
   if (!localStorage.getItem('deu.km.hub.seen')) {
     localStorage.setItem('deu.km.hub.seen', '1');
-    setTimeout(() => toast('처음 오셨네요. 오른쪽 위 사람 아이콘에서 이름을 설정하면 내 예약을 볼 수 있습니다'), 700);
+    setTimeout(() => toast('처음 오셨네요. 오른쪽 위 사람 아이콘에서 이름과 구분(학부생·대학원생·교원·운영·조교)을 설정하면 내 예약을 볼 수 있습니다'), 700);
   }
 }
 
@@ -3400,6 +3616,13 @@ boot();
 
 return {};
 })();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
+    });
+  }
 </script>
 </body>
 </html>

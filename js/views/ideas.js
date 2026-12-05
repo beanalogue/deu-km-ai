@@ -33,7 +33,7 @@ function openIdeaForm() {
       '<div class="field"><label for="iAuthor">이름</label><input class="input" id="iAuthor" value="' + attr(me.name || '') + '" placeholder="표시될 이름" /></div>' +
       '<div class="form-foot"><button type="button" class="btn" data-close>취소</button><button class="btn primary">제안 등록</button></div>' +
     '</form>';
-  const sheet = openSheet({ title: '기능 제안', sub: '학생·교원 누구나', body });
+  const sheet = openSheet({ title: '기능 제안', sub: '학부생·대학원생·교원 누구나', body });
   sheet.querySelector('#ideaForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const title = sheet.querySelector('#iTitle').value.trim();

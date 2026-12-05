@@ -1,4 +1,5 @@
 import { SEED, DEMO_GEM_IDS, NOTICES_SEED } from './seed.js';
+import { normalizeMe } from './ui.js';
 import { API_URL, DEMO_ADMIN_PIN } from './config.js';
 
 const LS_STATE = 'deu.km.hub.state.v1';
@@ -21,9 +22,11 @@ export function deviceId() {
   return d;
 }
 
+/* 프로필은 역할에 맞게 정리해서 돌려줍니다(교원·조교에게 학년이 남지 않도록). */
 export function getMe() {
-  try { return JSON.parse(localStorage.getItem(LS_ME)) || { name: '', role: 'student', grade: '본3' }; }
-  catch (e) { return { name: '', role: 'student', grade: '본3' }; }
+  let me = null;
+  try { me = JSON.parse(localStorage.getItem(LS_ME)); } catch (e) { me = null; }
+  return normalizeMe(me || { name: '', role: 'student', grade: '본3' });
 }
 export function setMe(me) { localStorage.setItem(LS_ME, JSON.stringify(me)); }
 

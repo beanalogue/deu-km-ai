@@ -117,7 +117,7 @@ async function boot() {
   // 첫 방문 안내
   if (!localStorage.getItem('deu.km.hub.seen')) {
     localStorage.setItem('deu.km.hub.seen', '1');
-    setTimeout(() => toast('처음 오셨네요. 오른쪽 위 사람 아이콘에서 이름을 설정하면 내 예약을 볼 수 있습니다'), 700);
+    setTimeout(() => toast('처음 오셨네요. 오른쪽 위 사람 아이콘에서 이름과 구분(학부생·대학원생·교원·운영·조교)을 설정하면 내 예약을 볼 수 있습니다'), 700);
   }
 }
 
