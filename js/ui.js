@@ -190,10 +190,12 @@ export function roleBadge(role) {
   return '<span class="badge">학부생</span>';
 }
 
-/* 프로필 배지 — 학년은 학년이 있는 역할에서만 붙습니다(교원 · 예과1학년 같은 표기 방지) */
+/* 프로필 배지 — 학년은 학년이 있는 역할에서만, 학번은 학부생에게만 붙습니다. */
 export function profileChips(me) {
   const m = normalizeMe(me);
-  return roleBadge(m.role) + (m.grade ? '<span class="badge gray">' + esc(m.grade) + '</span>' : '');
+  return roleBadge(m.role) +
+    (m.grade ? '<span class="badge gray">' + esc(m.grade) + '</span>' : '') +
+    (m.cohort && m.role === 'student' ? '<span class="badge line">' + esc(m.cohort) + '</span>' : '');
 }
 
 /* 예약·동아리 신청 폼의 소속 기본값 */

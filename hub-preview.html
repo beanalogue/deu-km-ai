@@ -731,6 +731,18 @@ a.mat{color:inherit;text-decoration:none}
 .inq-meta{display:flex;gap:6px;font-size:11.5px;color:var(--faint);align-items:center;flex-wrap:wrap}
 .inq-row svg{width:15px;height:15px;color:var(--faint);flex:none}
 
+/* ── 동기 라운지: 과대(학기 시즌제) 현황판 ─────────────────────────── */
+.reps-overview{background:#fffdf5;border:1px solid #e8d8a0;border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.reps-overview-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.reps-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:7px}
+.rep-entry{background:#fff;border:1px solid var(--line-soft);border-radius:10px;padding:8px 10px}
+.rep-entry-label{font-size:11.5px;color:var(--muted);margin-bottom:2px}
+.rep-entry-name{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:1px}
+.rep-entry-email{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rep-entry-email a{color:var(--brand)}
+.rep-banner{display:flex;align-items:center;gap:8px;padding:9px 13px;border-radius:11px;background:#f8f4e5;border:1px solid #e0cc80;font-size:13px;margin-bottom:10px}
+.rep-banner a{color:var(--brand)}
+
 </style>
 <style>
 /* ── S&R Lab 시그니처 스플래시 (첫 접속 진입 애니메이션) ──────────────────
@@ -917,8 +929,25 @@ const GRADES = ['예1', '예2', '본1', '본2', '본3', '본4'];
 /* 대학원 과정 — 학부 학년(예1~본4)과 섞이지 않도록 따로 둡니다. */
 const GRAD_GRADES = ['석사1', '석사2', '박사1', '박사2', '박사3', '석박통합'];
 
-/* 학년 라운지 게시판 — 학부 6개 + 대학원. Posts.grade 칸에 그대로 저장됩니다. */
+/* 학년 라운지 게시판 — 학부 6개 + 대학원. Posts.grade 칸에 그대로 저장됩니다. (하위 호환용) */
 const LOUNGE_BOARDS = GRADES.concat(['대학원']);
+
+/* 학번(동기)별 라운지 게시판 — 진급해도 동기방 글이 유지됩니다. Posts.grade에 그대로 저장됩니다. */
+const COHORT_BOARDS = ['26학번', '25학번', '24학번', '23학번', '22학번', '21학번', '대학원'];
+
+/* 2026학년도 기준 학년 → 학번 매핑 (기존 posts 호환 표시용) */
+const GRADE_TO_COHORT = {
+  '예1': '26학번', '예2': '25학번',
+  '본1': '24학번', '본2': '23학번',
+  '본3': '22학번', '본4': '21학번',
+};
+
+/* 학번 → 현재 학년 매핑 (2026학년도 기준, 과대 현황판 표시용) */
+const COHORT_TO_GRADE = {
+  '26학번': '예1', '25학번': '예2',
+  '24학번': '본1', '23학번': '본2',
+  '22학번': '본3', '21학번': '본4',
+};
 
 /* 사용자 구분(역할). value는 Gems.role·ClubApps 등 시트에 저장되는 값입니다.
    grades가 없는 역할(교원·운영·조교)은 학년을 묻지도, 저장하지도 않습니다. */
@@ -1463,7 +1492,7 @@ const INFO_LINKS = [
   { name: '도서관', desc: '자료 검색·열람실', url: 'https://lib.deu.ac.kr', tag: '도서관' },
 ];
 
-return {CATEGORIES, AIAS, GRADES, GRAD_GRADES, LOUNGE_BOARDS, ROLES, SEED, DEMO_GEM_IDS, CLUB_SEED_POSTS, NOTICES_SEED, INFO_LINKS};
+return {CATEGORIES, AIAS, GRADES, GRAD_GRADES, LOUNGE_BOARDS, COHORT_BOARDS, GRADE_TO_COHORT, COHORT_TO_GRADE, ROLES, SEED, DEMO_GEM_IDS, CLUB_SEED_POSTS, NOTICES_SEED, INFO_LINKS};
 })();
 __mods['auth'] = (function(){
 /* 학교 계정 로그인 (Google Identity Services)
@@ -1869,10 +1898,12 @@ function roleBadge(role) {
   return '<span class="badge">학부생</span>';
 }
 
-/* 프로필 배지 — 학년은 학년이 있는 역할에서만 붙습니다(교원 · 예과1학년 같은 표기 방지) */
+/* 프로필 배지 — 학년은 학년이 있는 역할에서만, 학번은 학부생에게만 붙습니다. */
 function profileChips(me) {
   const m = normalizeMe(me);
-  return roleBadge(m.role) + (m.grade ? '<span class="badge gray">' + esc(m.grade) + '</span>' : '');
+  return roleBadge(m.role) +
+    (m.grade ? '<span class="badge gray">' + esc(m.grade) + '</span>' : '') +
+    (m.cohort && m.role === 'student' ? '<span class="badge line">' + esc(m.cohort) + '</span>' : '');
 }
 
 /* 예약·동아리 신청 폼의 소속 기본값 */
@@ -2912,7 +2943,7 @@ function render(root) {
   const fresh = s.gems.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 6);
   const official = s.gems.filter((g) => g.official).slice(0, 3);
   const mats = s.materials.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 3);
-  // 동아리 공지·게시글(grade='동아리:…')은 홈 라운지 목록에서 빼고 학년 라운지만 보여 줍니다.
+  // 동아리 공지·게시글(grade='동아리:…')은 홈 라운지 목록에서 빼고 동기 라운지만 보여 줍니다.
   const loungePosts = s.posts.filter((p) => String(p.grade || '').indexOf('동아리:') !== 0);
   const posts = loungePosts.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 3);
   const todayRes = s.reservations.filter((r) => r.date === today && r.status !== 'rejected');
@@ -2931,7 +2962,7 @@ function render(root) {
       '<div class="hero-in"><div>' +
         '<span class="hero-kicker">' + icon('spark') + ' DEU KM AI HUB · 2단계</span>' +
         '<h1>한의대에서 만든 AI 도구를,<br /><em>한의대가 함께 씁니다.</em></h1>' +
-        '<p>Gem과 프롬프트를 올리고, 교실 자료와 학년 라운지에서 함께 쓰고, 호실을 예약하세요.</p>' +
+        '<p>Gem과 프롬프트를 올리고, 교실 자료와 동기 라운지에서 함께 쓰고, 호실을 예약하세요.</p>' +
         '<div class="hero-cta">' +
           '<a class="btn primary" href="#/store">Gem 둘러보기</a>' +
           '<a class="btn" href="#/rooms">호실 예약</a>' +
@@ -2963,7 +2994,7 @@ function render(root) {
           roomBlock('room-204', '204 · 세미나', '', 'r2') +
           roomBlock('room-205', '205 · 회의', '', 'r3') +
           roomBlock('room-313', '313 · 연구소', '', 'r4 bottom') +
-          '<a class="room lounge r5 bottom" href="#/campus/lounges"><b>학년 라운지</b></a>' +
+          '<a class="room lounge r5 bottom" href="#/campus/lounges"><b>동기 라운지</b></a>' +
           '<a class="room lounge r6 bottom" href="#/campus/materials"><b>교실 자료실</b></a>' +
           '<span class="avatar a1"></span><span class="avatar a2"></span><span class="avatar a3"></span>' +
         '</div>' +
@@ -2990,7 +3021,7 @@ function render(root) {
     '<section class="section two-col">' +
       '<div><div class="section-head"><h2>' + icon('book') + ' 교실 자료실</h2><a class="more" href="#/campus/materials">더 보기 →</a></div>' +
         '<div class="rows">' + mats.map(materialRow).join('') + '</div></div>' +
-      '<div><div class="section-head"><h2>' + icon('message') + ' 학년 라운지</h2><a class="more" href="#/campus/lounges">더 보기 →</a></div>' +
+      '<div><div class="section-head"><h2>' + icon('message') + ' 동기 라운지</h2><a class="more" href="#/campus/lounges">더 보기 →</a></div>' +
         '<div class="rows">' + posts.map(postRow).join('') + '</div></div>' +
     '</section>' +
 
@@ -3224,11 +3255,33 @@ __mods['views_campus'] = (function(){
 const {act, getState, getMe, myEmail, myClubApp, isClubMember, isClubLeader, clubStats, isAdmin} = __mods['store'];
 const {materialRow, postRow, clubCard, statusBadge, placeLabel} = __mods['cards'];
 const {esc, attr, icon, toast, openSheet, closeSheet, refresh, fmtRel, fmtDate, initials, gradesFor, gradeLabelFor} = __mods['ui'];
-const {LOUNGE_BOARDS} = __mods['seed'];
+const {COHORT_BOARDS, GRADE_TO_COHORT, COHORT_TO_GRADE} = __mods['seed'];
 const {renderInfo} = __mods['views_notices'];
 const {googleServiceUrl, googleAccountNote, isGoogleServiceUrl} = __mods['auth'];
 const M = { room: '전체' };
 let loungeGrade = '';
+
+/* ── 과대(학기 시즌제) localStorage 헬퍼 ──────────────────────────────
+   구조: { current: '2026-2학기', seasons: { '2026-2학기': { '22학번': { name, email }, … } } } */
+const LS_REPS = 'deu.km.hub.reps.v2';
+function getRepsData() {
+  try { return JSON.parse(localStorage.getItem(LS_REPS)) || { current: '2026-2학기', seasons: {} }; }
+  catch (e) { return { current: '2026-2학기', seasons: {} }; }
+}
+function saveRepsData(d) { try { localStorage.setItem(LS_REPS, JSON.stringify(d)); } catch (e) {} }
+function getReps(season) {
+  const d = getRepsData();
+  return (d.seasons && d.seasons[season]) || {};
+}
+function setRep(season, cohort, rep) {
+  const d = getRepsData();
+  if (!d.seasons) d.seasons = {};
+  if (!d.seasons[season]) d.seasons[season] = {};
+  if (rep && rep.name) d.seasons[season][cohort] = rep;
+  else delete d.seasons[season][cohort];
+  saveRepsData(d);
+}
+function setCurrentSeason(s) { const d = getRepsData(); d.current = s; saveRepsData(d); }
 
 /* 내 정보에서 구분을 바꾸면 라운지를 그 구분의 기본 게시판으로 다시 엽니다. */
 window.addEventListener('deu:role', () => { loungeGrade = ''; });
@@ -3273,24 +3326,74 @@ function renderLounges(root, subtabs) {
   const s = getState();
   const me = getMe();
   if (!loungeGrade) loungeGrade = defaultBoard(me);
-  const list = s.posts.filter((p) => p.grade === loungeGrade).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+
+  // 선택된 게시판 포스트: 새 학번 형식(26학번 등) + 구 학년 형식(예1~본4) 모두 포함합니다.
+  const legacyGrades = Object.entries(GRADE_TO_COHORT)
+    .filter(([, c]) => c === loungeGrade)
+    .map(([g]) => g);
+  const list = s.posts.filter((p) => {
+    const g = String(p.grade || '');
+    return g === loungeGrade || legacyGrades.indexOf(g) >= 0;
+  }).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+
+  const repsData = getRepsData();
+  const season = repsData.current || '2026-2학기';
+  const reps = getReps(season);
+  const admin = isAdmin();
+
+  // ── 과대 현황판 ───────────────────────────────────────────────────────
+  const studentCohorts = COHORT_BOARDS.filter((c) => c !== '대학원');
+  const repsRows = studentCohorts.map((c) => {
+    const grade = COHORT_TO_GRADE[c] || '';
+    const rep = reps[c];
+    return '<div class="rep-entry">' +
+      '<div class="rep-entry-label">' + esc(c) + (grade ? ' · ' + esc(grade) : '') + '</div>' +
+      (rep && rep.name
+        ? '<div class="rep-entry-name">🏅 ' + esc(rep.name) + '</div>' +
+          (rep.email ? '<div class="rep-entry-email"><a href="mailto:' + esc(rep.email) + '" title="공지 메일 보내기">📧 ' + esc(rep.email) + '</a></div>' : '')
+        : '<div class="rep-entry-name" style="color:var(--faint)">미정</div>') +
+    '</div>';
+  }).join('');
+
+  const repsSection =
+    '<div class="reps-overview">' +
+      '<div class="reps-overview-head">' +
+        '<span>🏅 ' + esc(season) + ' 과대 현황</span>' +
+        (admin ? '<button class="btn sm" id="editRepsBtn">과대 지정</button>' : '') +
+      '</div>' +
+      '<div class="reps-grid">' + repsRows + '</div>' +
+    '</div>';
+
+  // ── 현재 라운지 과대 배너 ─────────────────────────────────────────────
+  const curRep = loungeGrade !== '대학원' ? reps[loungeGrade] : null;
+  const repBanner = (curRep && curRep.name)
+    ? '<div class="rep-banner">🏅 ' + esc(season) + ' 과대: <strong>' + esc(curRep.name) + '</strong>' +
+        (curRep.email ? ' · <a href="mailto:' + esc(curRep.email) + '" style="color:var(--brand)">' + esc(curRep.email) + '</a>' : '') + '</div>'
+    : '';
+
   root.innerHTML = subtabs +
-    '<div class="page-head"><div><h1>학년 라운지</h1><p>같은 학년끼리 질문·스터디 모집·시험 정보를 나눕니다. 대학원생은 「대학원」 게시판을 씁니다.</p></div>' +
+    '<div class="page-head"><div><h1>동기 라운지</h1><p>같은 학번(동기)끼리 질문·스터디 모집·시험 정보를 나눕니다. 진급해도 동기방 글이 유지됩니다.</p></div>' +
     '<button class="btn primary" id="newPost">' + icon('plus') + '글쓰기</button></div>' +
+    repsSection +
     '<div class="chips scroll" style="margin-bottom:14px">' +
-      LOUNGE_BOARDS.map((g) => '<button class="chip' + (loungeGrade === g ? ' on' : '') + '" data-grade="' + esc(g) + '">' + esc(g) + '</button>').join('') +
+      COHORT_BOARDS.map((g) => '<button class="chip' + (loungeGrade === g ? ' on' : '') + '" data-grade="' + esc(g) + '">' + esc(g) + '</button>').join('') +
     '</div>' +
+    repBanner +
     (list.length ? '<div class="rows">' + list.map(postRow).join('') + '</div>'
       : '<div class="empty"><strong>' + esc(loungeGrade) + ' 라운지가 조용합니다</strong>첫 글을 남겨 보세요.</div>');
 
   root.querySelectorAll('[data-grade]').forEach((b) => b.addEventListener('click', () => { loungeGrade = b.dataset.grade; refresh(); }));
   root.querySelector('#newPost').addEventListener('click', () => openPostForm(loungeGrade));
+  const erb = root.querySelector('#editRepsBtn');
+  if (erb) erb.addEventListener('click', openRepsEdit);
 }
 
-/* 열어 줄 라운지 기본값 — 학생은 자기 학년, 대학원생은 「대학원」, 그 외는 본3 */
+/* 열어 줄 라운지 기본값 — 학번(cohort) 설정 → 학년 매핑 → 대학원 → 기본값 */
 function defaultBoard(me) {
-  if (me.grade && LOUNGE_BOARDS.indexOf(me.grade) >= 0) return me.grade;
-  return me.role === 'grad' ? '대학원' : '본3';
+  if (me.cohort && COHORT_BOARDS.indexOf(me.cohort) >= 0) return me.cohort;
+  if (me.role === 'grad') return '대학원';
+  if (me.grade && GRADE_TO_COHORT[me.grade]) return GRADE_TO_COHORT[me.grade];
+  return '22학번';
 }
 
 function renderClubs(root, subtabs) {
@@ -3570,7 +3673,7 @@ function openPostForm(grade) {
   const me = getMe();
   const body =
     '<form class="form" id="postForm">' +
-      '<div class="field"><label for="pGrade">라운지</label><select class="input" id="pGrade">' + LOUNGE_BOARDS.map((g) => '<option' + (g === grade ? ' selected' : '') + '>' + esc(g) + '</option>').join('') + '</select></div>' +
+      '<div class="field"><label for="pGrade">라운지</label><select class="input" id="pGrade">' + COHORT_BOARDS.map((g) => '<option' + (g === grade ? ' selected' : '') + '>' + esc(g) + '</option>').join('') + '</select></div>' +
       '<div class="field"><label for="pTitle">제목</label><input class="input" id="pTitle" maxlength="80" required placeholder="예: 기말 범위 정리해서 공유해요" /></div>' +
       '<div class="field"><label for="pBody">내용</label><textarea class="input" id="pBody" rows="6" required placeholder="질문, 모집, 정보 공유 모두 좋습니다."></textarea></div>' +
       '<div class="field"><label for="pAuthor">이름</label><input class="input" id="pAuthor" value="' + attr(me.name || '') + '" placeholder="표시될 이름" /></div>' +
@@ -3592,6 +3695,78 @@ function openPostForm(grade) {
       });
       closeSheet(); toast('글을 올렸습니다'); loungeGrade = sheet.querySelector('#pGrade').value; refresh();
     } catch (err) { btn.disabled = false; toast(err.message); }
+  });
+}
+
+/* ── 과대 지정 편집 폼 (조교 PIN 필요) ───────────────────────────────── */
+function openRepsEdit() {
+  const d = getRepsData();
+  const season = d.current || '2026-2학기';
+  const reps = getReps(season);
+  const studentCohorts = COHORT_BOARDS.filter((c) => c !== '대학원');
+
+  const cohortFields = studentCohorts.map((c) => {
+    const grade = COHORT_TO_GRADE[c] || '';
+    const rep = reps[c] || { name: '', email: '' };
+    return '<div class="field"><label>' + esc(c) + (grade ? ' <span class="hint">· ' + esc(grade) + '</span>' : '') + '</label>' +
+      '<div class="grid-2">' +
+        '<input class="input" data-rep-name="' + esc(c) + '" value="' + attr(rep.name || '') + '" placeholder="과대 이름" />' +
+        '<input class="input" data-rep-email="' + esc(c) + '" value="' + attr(rep.email || '') + '" placeholder="학번@g.deu.ac.kr" />' +
+      '</div></div>';
+  }).join('');
+
+  const knownSeasons = Object.keys(d.seasons || {});
+  if (!knownSeasons.includes(season)) knownSeasons.push(season);
+  const presets = ['2026-2학기', '2027-1학기', '2027-2학기'];
+  presets.forEach((p) => { if (!knownSeasons.includes(p)) knownSeasons.push(p); });
+  const seasonOpts = [...new Set(knownSeasons)]
+    .map((s) => '<option' + (s === season ? ' selected' : '') + '>' + esc(s) + '</option>')
+    .join('');
+
+  const body =
+    '<form class="form" id="repsForm">' +
+      '<div class="grid-2">' +
+        '<div class="field"><label for="rSeason">현재 학기</label>' +
+          '<select class="input" id="rSeason">' + seasonOpts + '</select></div>' +
+        '<div class="field"><label for="rSeasonNew">새 학기 추가 <span class="hint">선택</span></label>' +
+          '<input class="input" id="rSeasonNew" placeholder="예: 2027-1학기" /></div>' +
+      '</div>' +
+      '<p class="small-note" style="margin:-8px 0 10px">「현재 학기」를 바꾸면 해당 학기 과대 정보를 불러옵니다. 「새 학기 추가」를 채우면 그 학기로 저장됩니다.</p>' +
+      '<hr class="rule" />' +
+      cohortFields +
+      '<div class="form-foot"><button type="button" class="btn" data-close>취소</button><button class="btn primary">저장</button></div>' +
+    '</form>';
+
+  const sheet = openSheet({ title: '학기별 과대 지정', sub: season + ' · 조교 모드', body, wide: true });
+
+  const seasonSel = sheet.querySelector('#rSeason');
+  const loadSeason = (sel) => {
+    const r = getReps(sel);
+    sheet.querySelectorAll('[data-rep-name]').forEach((el) => {
+      el.value = (r[el.dataset.repName] || {}).name || '';
+    });
+    sheet.querySelectorAll('[data-rep-email]').forEach((el) => {
+      el.value = (r[el.dataset.repEmail] || {}).email || '';
+    });
+  };
+  seasonSel.addEventListener('change', () => loadSeason(seasonSel.value));
+
+  sheet.querySelector('#repsForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const newSeason = sheet.querySelector('#rSeasonNew').value.trim();
+    const targetSeason = newSeason || seasonSel.value;
+    studentCohorts.forEach((c) => {
+      const nameEl = sheet.querySelector('[data-rep-name="' + c + '"]');
+      const emailEl = sheet.querySelector('[data-rep-email="' + c + '"]');
+      setRep(targetSeason, c, {
+        name: nameEl ? nameEl.value.trim() : '',
+        email: emailEl ? emailEl.value.trim() : '',
+      });
+    });
+    setCurrentSeason(targetSeason);
+    closeSheet();
+    toast('과대 정보를 저장했습니다 (' + targetSeason + ')');
+    refresh();
   });
 }
 
@@ -4057,7 +4232,7 @@ return {render};
 __mods['views_me'] = (function(){
 const {getMe, setMe, getMode, getState, resetLocal, isAdmin, setPin} = __mods['store'];
 const {esc, attr, icon, toast, openSheet, closeSheet, refresh, profileChips, gradesFor, gradeLabelFor, defaultGrade} = __mods['ui'];
-const {ROLES} = __mods['seed'];
+const {ROLES, COHORT_BOARDS, GRADE_TO_COHORT} = __mods['seed'];
 const {getUser, signOut, authConfigured, renderSignInButton, authBadge, initAuth} = __mods['auth'];
 const {GOOGLE_CLIENT_ID} = __mods['config'];
 const {openAdminStats} = __mods['views_admin-stats'];
@@ -4066,6 +4241,10 @@ function openMe() {
   const s = getState();
   const live = getMode() === 'live';
   const hasGrades = gradesFor(me.role).length > 0;
+  const studentCohorts = COHORT_BOARDS.filter((c) => c !== '대학원');
+  const defaultCohort = (me.cohort && studentCohorts.indexOf(me.cohort) >= 0)
+    ? me.cohort
+    : (GRADE_TO_COHORT[me.grade] || '22학번');
   const body =
     '<form class="form" id="meForm">' +
       '<div class="gd-meta" id="meProfile" style="margin-bottom:12px">' + profileChips(me) + '</div>' +
@@ -4078,6 +4257,13 @@ function openMe() {
         '<div class="field" id="meGradeField"' + (hasGrades ? '' : ' style="display:none"') + '>' +
           '<label for="meGrade" id="meGradeLabel">' + esc(gradeLabelFor(me.role)) + '</label><select class="input" id="meGrade">' +
           gradeOptions(me.role, me.grade) + '</select></div>' +
+      '</div>' +
+      '<div class="field" id="meCohortField"' + (me.role === 'student' ? '' : ' style="display:none"') + '>' +
+        '<label for="meCohort">학번(입학년도) <span class="hint">동기 라운지에 쓰입니다</span></label>' +
+        '<select class="input" id="meCohort">' +
+          studentCohorts.map((c) => '<option' + (c === defaultCohort ? ' selected' : '') + '>' + esc(c) + '</option>').join('') +
+        '</select>' +
+        '<p class="small-note" style="margin:4px 0 0">내 학번 라운지를 기본으로 엽니다. 진급해도 학번은 바뀌지 않습니다.</p>' +
       '</div>' +
       '<div class="form-foot"><button class="btn primary">저장</button></div>' +
     '</form>' +
@@ -4103,7 +4289,7 @@ function openMe() {
       '<button class="btn primary" id="statsBtn">통계 대시보드 열기</button>' : '') +
 
     '<h4 class="sec">이 허브에 대하여</h4>' +
-    '<p class="desc" style="font-size:13px">동의대학교 한의과대학 AI 앱스토어입니다. Gem 공유와 랭킹, 교실 자료실, 학년 라운지, 동아리 신청, 호실 예약·조교 승인, 기능 제안을 한 곳에서 다룹니다.<br /><br />' +
+    '<p class="desc" style="font-size:13px">동의대학교 한의과대학 AI 앱스토어입니다. Gem 공유와 랭킹, 교실 자료실, 동기 라운지, 동아리 신청, 호실 예약·조교 승인, 기능 제안을 한 곳에서 다룹니다.<br /><br />' +
     '2단계로 Gem 실행수 집계·QR 공유·학사 정보 탭을 더했고, 학교 계정(@g.deu.ac.kr) 로그인과 홈 화면 설치(PWA)를 켰습니다. 학교 공지·규정 실시간 RAG는 3단계 과제입니다.</p>' +
     '<div class="kv"><span>문의</span><b>학과사무실 051-890-3305</b></div>' +
     '<div class="kv"><span>운영</span><b>동의대 한의과대학 AI 허브</b></div>' +
@@ -4120,11 +4306,14 @@ function openMe() {
     const list = gradesFor(role);
     const gradeSel = sheet.querySelector('#meGrade');
     const grade = list.length && gradeSel ? gradeSel.value : '';
+    const cohortSel = sheet.querySelector('#meCohort');
     const prev = getMe();
     setMe({
       name: sheet.querySelector('#meName').value.trim(),
       role,
       grade,
+      // 학번: 학부생일 때만 갱신, 아니면 이전 값 보존
+      cohort: role === 'student' ? (cohortSel ? cohortSel.value : (prev.cohort || '')) : (prev.cohort || ''),
       // 교원·조교로 바꿔도 학부 학년·대학원 과정을 따로 기억해 두었다가 돌아오면 되살립니다.
       gradeMemo: role === 'student' ? grade : (prev.gradeMemo || ''),
       gradMemo: role === 'grad' ? grade : (prev.gradMemo || ''),
@@ -4159,8 +4348,8 @@ function openMe() {
 function roleHint(role) {
   if (role === 'faculty') return '학년은 묻지 않습니다. 예약 소속은 한의과대학으로 채워집니다.';
   if (role === 'staff') return '학년은 묻지 않습니다. 예약 소속은 학과사무실로 채워집니다.';
-  if (role === 'grad') return '석·박사 과정을 고르면 학년 라운지의 「대학원」 게시판으로 들어갑니다.';
-  return '학년은 학년 라운지·동아리 신청에 쓰입니다.';
+  if (role === 'grad') return '석·박사 과정을 고르면 동기 라운지의 「대학원」 게시판으로 들어갑니다.';
+  return '학년은 동아리 신청에, 학번은 동기 라운지 기본 탭에 쓰입니다.';
 }
 
 function gradeOptions(role, current) {
@@ -4170,11 +4359,13 @@ function gradeOptions(role, current) {
   return list.map((g) => '<option' + (g === pick ? ' selected' : '') + '>' + esc(g) + '</option>').join('');
 }
 
-/* 구분을 바꾸면 학년 칸을 바로 숨기거나 보여 줍니다(저장 전에도 화면이 어긋나지 않도록). */
+/* 구분을 바꾸면 학년·학번 칸을 바로 숨기거나 보여 줍니다(저장 전에도 화면이 어긋나지 않도록). */
 function mountRoleForm(sheet) {
   const roleSel = sheet.querySelector('#meRole');
   const gradeField = sheet.querySelector('#meGradeField');
   const gradeSel = sheet.querySelector('#meGrade');
+  const cohortField = sheet.querySelector('#meCohortField');
+  const cohortSel = sheet.querySelector('#meCohort');
   const roleRow = sheet.querySelector('#meRoleRow');
   const hint = sheet.querySelector('#meRoleHint');
   const label = sheet.querySelector('#meGradeLabel');
@@ -4205,17 +4396,25 @@ function mountRoleForm(sheet) {
       gradeField.style.display = 'none';
       roleRow.style.gridTemplateColumns = '1fr';
     }
+    if (cohortField) cohortField.style.display = role === 'student' ? '' : 'none';
     if (label) label.textContent = gradeLabelFor(role);
     if (hint) hint.textContent = roleHint(role);
-    if (profile) profile.innerHTML = profileChips({ role, grade: list.length ? gradeSel.value : '' });
+    const cohortVal = (role === 'student' && cohortSel) ? cohortSel.value : '';
+    if (profile) profile.innerHTML = profileChips({ role, grade: list.length ? gradeSel.value : '', cohort: cohortVal });
   };
 
   gradeField.dataset.role = me.role;
   roleSel.addEventListener('change', sync);
   gradeSel.addEventListener('change', () => {
     if (gradesFor(roleSel.value).length) picked[roleSel.value] = gradeSel.value;
-    if (profile) profile.innerHTML = profileChips({ role: roleSel.value, grade: gradeSel.value });
+    const cohortVal = cohortSel ? cohortSel.value : '';
+    if (profile) profile.innerHTML = profileChips({ role: roleSel.value, grade: gradeSel.value, cohort: cohortVal });
   });
+  if (cohortSel) {
+    cohortSel.addEventListener('change', () => {
+      if (profile) profile.innerHTML = profileChips({ role: roleSel.value, grade: gradeSel ? gradeSel.value : '', cohort: cohortSel.value });
+    });
+  }
 }
 
 /* ── 학교 계정 로그인 블록 (2단계) ───────────────────────────────────

@@ -709,3 +709,15 @@ a.mat{color:inherit;text-decoration:none}
 .inq-main p{margin:0 0 4px;font-size:12.3px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .inq-meta{display:flex;gap:6px;font-size:11.5px;color:var(--faint);align-items:center;flex-wrap:wrap}
 .inq-row svg{width:15px;height:15px;color:var(--faint);flex:none}
+
+/* ── 동기 라운지: 과대(학기 시즌제) 현황판 ─────────────────────────── */
+.reps-overview{background:#fffdf5;border:1px solid #e8d8a0;border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.reps-overview-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.reps-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:7px}
+.rep-entry{background:#fff;border:1px solid var(--line-soft);border-radius:10px;padding:8px 10px}
+.rep-entry-label{font-size:11.5px;color:var(--muted);margin-bottom:2px}
+.rep-entry-name{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:1px}
+.rep-entry-email{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rep-entry-email a{color:var(--brand)}
+.rep-banner{display:flex;align-items:center;gap:8px;padding:9px 13px;border-radius:11px;background:#f8f4e5;border:1px solid #e0cc80;font-size:13px;margin-bottom:10px}
+.rep-banner a{color:var(--brand)}

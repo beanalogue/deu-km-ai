@@ -77,7 +77,7 @@ export function render(root) {
   const fresh = s.gems.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 6);
   const official = s.gems.filter((g) => g.official).slice(0, 3);
   const mats = s.materials.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 3);
-  // 동아리 공지·게시글(grade='동아리:…')은 홈 라운지 목록에서 빼고 학년 라운지만 보여 줍니다.
+  // 동아리 공지·게시글(grade='동아리:…')은 홈 라운지 목록에서 빼고 동기 라운지만 보여 줍니다.
   const loungePosts = s.posts.filter((p) => String(p.grade || '').indexOf('동아리:') !== 0);
   const posts = loungePosts.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 3);
   const todayRes = s.reservations.filter((r) => r.date === today && r.status !== 'rejected');
@@ -96,7 +96,7 @@ export function render(root) {
       '<div class="hero-in"><div>' +
         '<span class="hero-kicker">' + icon('spark') + ' DEU KM AI HUB · 2단계</span>' +
         '<h1>한의대에서 만든 AI 도구를,<br /><em>한의대가 함께 씁니다.</em></h1>' +
-        '<p>Gem과 프롬프트를 올리고, 교실 자료와 학년 라운지에서 함께 쓰고, 호실을 예약하세요.</p>' +
+        '<p>Gem과 프롬프트를 올리고, 교실 자료와 동기 라운지에서 함께 쓰고, 호실을 예약하세요.</p>' +
         '<div class="hero-cta">' +
           '<a class="btn primary" href="#/store">Gem 둘러보기</a>' +
           '<a class="btn" href="#/rooms">호실 예약</a>' +
@@ -128,7 +128,7 @@ export function render(root) {
           roomBlock('room-204', '204 · 세미나', '', 'r2') +
           roomBlock('room-205', '205 · 회의', '', 'r3') +
           roomBlock('room-313', '313 · 연구소', '', 'r4 bottom') +
-          '<a class="room lounge r5 bottom" href="#/campus/lounges"><b>학년 라운지</b></a>' +
+          '<a class="room lounge r5 bottom" href="#/campus/lounges"><b>동기 라운지</b></a>' +
           '<a class="room lounge r6 bottom" href="#/campus/materials"><b>교실 자료실</b></a>' +
           '<span class="avatar a1"></span><span class="avatar a2"></span><span class="avatar a3"></span>' +
         '</div>' +
@@ -155,7 +155,7 @@ export function render(root) {
     '<section class="section two-col">' +
       '<div><div class="section-head"><h2>' + icon('book') + ' 교실 자료실</h2><a class="more" href="#/campus/materials">더 보기 →</a></div>' +
         '<div class="rows">' + mats.map(materialRow).join('') + '</div></div>' +
-      '<div><div class="section-head"><h2>' + icon('message') + ' 학년 라운지</h2><a class="more" href="#/campus/lounges">더 보기 →</a></div>' +
+      '<div><div class="section-head"><h2>' + icon('message') + ' 동기 라운지</h2><a class="more" href="#/campus/lounges">더 보기 →</a></div>' +
         '<div class="rows">' + posts.map(postRow).join('') + '</div></div>' +
     '</section>' +
 
