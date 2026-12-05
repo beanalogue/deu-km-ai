@@ -1,6 +1,7 @@
 import { esc, attr, icon, toast, copyText, aiBadge, fmtDate, catIcon, refresh } from './ui.js';
 import { getState, act, trackGemRun } from './store.js';
 import { openShare } from './qr.js';
+import { googleServiceUrl, googleAccountNote, isGoogleServiceUrl } from './auth.js';
 
 const GEM_URL = /^https:\/\/gemini\.google\.com\/(?:u\/\d+\/)?gem\//;
 const GEMINI_HOME = 'https://gemini.google.com/app';
@@ -36,6 +37,18 @@ function hintFor(g) {
   if (GEM_URL.test(g.link || '')) return '@g.deu.ac.kr 계정으로 로그인되어 있어야 열립니다. 추천 질문은 복사해 대화창에 붙여 넣으면 됩니다.';
   if (g.link) return '이 Gem은 Gemini 밖의 도구로 연결됩니다. 새 창에서 열립니다.';
   return '아직 공식 Gem 링크가 없는 시연용 Gem입니다. 프롬프트를 자동으로 복사해 드리고 Gemini를 엽니다. Gemini에서 새 Gem을 만들고 지침 칸에 붙여 넣으세요.';
+}
+
+/* 이 Gem을 여는 주소 — 구글 서비스면 학교 계정으로 열리도록 바꿔 줍니다. */
+function runUrlFor(g) {
+  return googleServiceUrl(g.link || GEMINI_HOME);
+}
+
+/* 구글 링크일 때만 계정 안내 한 줄을 붙입니다. */
+function accountHtmlFor(g) {
+  if (!isGoogleServiceUrl(g.link || GEMINI_HOME)) return '';
+  const note = googleAccountNote();
+  return '<p class="gl-acct ' + note.tone + '">' + icon('google') + '<span>' + note.html + '</span></p>';
 }
 
 export function closeLauncher() {
@@ -77,7 +90,8 @@ export function openLauncher(id) {
         '<button class="gl-x" data-gl-close aria-label="닫기">' + icon('close') + '</button>' +
       '</div>' +
       '<div class="gl-body">' +
-        '<a class="btn primary gl-run" data-gl-run href="' + attr(g.link || GEMINI_HOME) + '" target="_blank" rel="noopener noreferrer">' + icon('spark') + '<span>' + runLabelFor(g) + '</span>' + icon('external') + '</a>' +
+        '<a class="btn primary gl-run" data-gl-run href="' + attr(runUrlFor(g)) + '" target="_blank" rel="noopener noreferrer">' + icon('spark') + '<span>' + runLabelFor(g) + '</span>' + icon('external') + '</a>' +
+        accountHtmlFor(g) +
         '<p class="gl-hint">' + esc(hintFor(g)) + '</p>' +
         '<h4 class="gl-sub">추천 질문</h4>' +
         qs.map((q) => '<button class="gl-q" data-gl-copy="' + attr(q) + '"><span>' + esc(q) + '</span>' + icon('copy') + '</button>').join('') +
@@ -109,7 +123,10 @@ export function openLauncher(id) {
   const share2 = hostEl.querySelector('[data-gl-share2]');
   if (share2) share2.addEventListener('click', () => openShare(g.id));
 
-  hostEl.querySelector('[data-gl-run]').addEventListener('click', () => {
+  hostEl.querySelector('[data-gl-run]').addEventListener('click', (e) => {
+    // 열기 직전에 주소를 다시 계산합니다(다른 탭에서 로그인했을 수 있음).
+    const a = e.currentTarget;
+    a.href = runUrlFor(g);
     // 실제 Gem이든 시연용이든 실행으로 집계합니다(숫자는 시트 Gems.runs에 남음).
     trackGemRun(g.id).then((n) => {
       const el = hostEl && hostEl.querySelector('[data-gl-runs]');

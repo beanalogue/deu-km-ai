@@ -490,6 +490,12 @@ table.aias tr:hover td{background:#fbfaf7}
 .gl-run{width:100%;height:46px;font-size:14.5px;gap:8px;border-radius:13px}
 .gl-run svg{width:17px;height:17px}
 .gl-hint{margin:8px 2px 0;font-size:11.4px;color:var(--faint);line-height:1.55}
+/* Google 링크를 어느 계정으로 여는지 한 줄로 알립니다 */
+.gl-acct{display:flex;gap:6px;align-items:flex-start;margin:9px 0 0;padding:8px 10px;border-radius:10px;font-size:11.4px;line-height:1.5;background:#f1f6f4;color:var(--ink-2)}
+.gl-acct svg{width:13px;height:13px;flex:none;margin-top:2px;color:var(--brand)}
+.gl-acct b{font-weight:600;color:var(--ink)}
+.gl-acct.warn{background:#fdf6e8;color:#7a5a1e}
+.gl-acct.warn svg{color:#b07d23}
 .gl-sub{margin:16px 0 8px;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.04em}
 .gl-q{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:10px 11px;border:1px solid var(--line);background:#fff;border-radius:12px;font-size:12.7px;line-height:1.45;margin-bottom:7px;color:var(--ink-2);transition:.14s}
 .gl-q:hover{border-color:#cfc8b9;background:#fdfcf9;color:var(--ink)}

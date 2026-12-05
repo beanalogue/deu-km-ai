@@ -3,6 +3,7 @@ import { materialRow, postRow, clubCard, statusBadge } from '../cards.js';
 import { esc, attr, icon, toast, openSheet, closeSheet, refresh, fmtRel, fmtDate, initials, gradesFor, gradeLabelFor } from '../ui.js';
 import { LOUNGE_BOARDS } from '../seed.js';
 import { renderInfo } from './notices.js';
+import { googleServiceUrl, googleAccountNote, isGoogleServiceUrl } from '../auth.js';
 
 const M = { room: '전체' };
 let loungeGrade = '';
@@ -80,12 +81,15 @@ function renderClubs(root, subtabs) {
 export function openMaterial(id) {
   const m = getState().materials.find((x) => x.id === id);
   if (!m) return;
+  const isGoogle = isGoogleServiceUrl(m.url);
+  const note = isGoogle ? googleAccountNote() : null;
   const body =
     '<div class="gd-head"><div class="gd-ico" aria-hidden="true">' + (m.type === 'NotebookLM' ? '📓' : m.type === '강의안' ? '📑' : '📎') + '</div>' +
       '<div><h2>' + esc(m.title) + '</h2><p>' + esc(m.room) + ' · ' + esc(m.author) + '</p></div></div>' +
     '<div class="gd-meta"><span class="badge line">' + esc(m.type) + '</span><span class="badge gray">' + fmtDate(m.createdAt) + '</span></div>' +
     '<p class="desc">' + esc(m.note || '설명이 없습니다.') + '</p>' +
-    (m.url ? '<div class="gd-actions"><a class="btn primary" href="' + attr(m.url) + '" target="_blank" rel="noopener">' + icon('external') + '자료 열기</a></div>' : '') +
+    (m.url ? '<div class="gd-actions"><a class="btn primary" href="' + attr(googleServiceUrl(m.url)) + '" target="_blank" rel="noopener">' + icon('external') + '자료 열기</a></div>' : '') +
+    (note ? '<p class="gl-acct ' + note.tone + '" style="margin-top:10px">' + icon('google') + '<span>' + note.html + '</span></p>' : '') +
     '<p class="small-note" style="margin-top:16px">이 자료는 해당 교실이 공개한 것입니다. 외부 공유 전에 교실에 확인하세요.</p>';
   const sheet = openSheet({ title: '자료 상세', sub: m.room, body });
   if (!m.url) {

@@ -86,8 +86,23 @@
 | QR 공유·딥링크 | ✅ 운영 | 카드 QR 버튼/런처 `QR 공유` → QR·링크 복사·이미지 저장·모바일 공유. 링크 `?gem=<id>`로 런처가 바로 열림 (qrcodejs 자체 호스팅) |
 | 학교 공지·학사자료 연결 | ✅ 준비 완료 | 캠퍼스 › **학사 정보** 탭: `Notices` 시트 + 학과·대학·DOOR·학사일정·도서관 바로가기 + 공식 Gem 연결 + 연동 단계 안내 |
 | 예시 데이터 표시 | ✅ 운영 | `demo` 칸 또는 `DEMO_GEM_IDS`로 카드·런처에 회색 `예시` 배지, `공식` 배지와 구분 |
-| `@g.deu.ac.kr` 로그인·역할 | ⏸ 설정 대기 | `js/auth.js`(GIS)·로그인 버튼·설정 안내 구현. **OAuth 클라이언트 ID**만 채우면 켜짐 — Cloud 약관 동의가 필요해 보류 (`docs/배포가이드.md`) |
+| `@g.deu.ac.kr` 로그인·역할 | ✅ 운영 | `js/auth.js`(GIS)·로그인 버튼·`학교 계정 인증` 배지. OAuth 클라이언트 ID 2026-12-05 발급(`js/config.js`) |
 
 - 로그인 클라이언트 ID가 없어도 앱은 그대로 동작합니다(기기 토큰 + 조교 PIN).
 - 로그인은 이름 표시·`학교 계정 인증` 배지용이고, 관리 권한은 계속 조교 PIN이 기준입니다.
 - 실시간 RAG(학교 공지·규정 챗봇)는 open-webui·Dify 도입과 학교 시스템 수집 정책 확인이 먼저라 3단계로 넘겼습니다.
+
+## Google 링크의 계정 고정 (2026-12-05)
+
+브라우저에 구글 계정이 여러 개 로그인돼 있으면 표시 없는 링크는 0번(맨 처음 로그인한) 계정으로 열립니다.
+학생·교원 대부분이 개인 지메일을 0번에 두고 있어서 Gem·드라이브 링크가 개인 계정으로 열리는 문제가 있었습니다.
+
+| 허브 로그인 상태 | Gem·자료 링크를 여는 주소 |
+| --- | --- |
+| 학교 계정(`@g.deu.ac.kr`·`@deu.ac.kr`) | `…?authuser=<학교 이메일>` — 그 계정으로 바로 열립니다. Gemini의 `/u/N/` 경로는 지웁니다 |
+| 로그인 없음 / 외부 계정 | `accounts.google.com/AccountChooser?continue=<원래 주소>` — 계정 선택창에서 학교 계정을 고르고 이어서 엽니다 |
+
+- 구현: `js/auth.js`의 `googleServiceUrl()`·`withGoogleAuth()`·`isGoogleServiceUrl()`. Gem 런처(`js/launcher.js`), 교실 자료실(`js/views/campus.js`), 학사 정보 공지 링크(`js/cards.js`)에 적용됩니다.
+- 런처·자료 화면에 지금 어느 계정으로 열리는지 한 줄로 안내합니다.
+- `authuser`는 숫자 인덱스 대신 이메일을 씁니다. 로그인 순서가 바뀌어도 링크가 깨지지 않습니다.
+- 단일 파일 빌드는 `python3 tools/build_preview.py hub.html`(그리고 `hub-preview.html`)로 다시 만듭니다. `js/auth.js`가 `js/ui.js`·`js/cards.js`보다 먼저 묶이도록 `MODULES` 순서를 조정했습니다.

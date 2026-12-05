@@ -1,4 +1,5 @@
 import { esc, icon, fmtDate, fmtRel, aiBadge, roleBadge, catIcon, initials } from './ui.js';
+import { googleServiceUrl } from './auth.js';
 
 export function gemCard(g) {
   return '<article class="gem-card" data-open-gem="' + esc(g.id) + '">' +
@@ -67,7 +68,7 @@ export function noticeRow(n) {
     '</span></span>' +
     (n.url ? '<span class="mat-side"><span class="badge line">바로가기</span></span>' : '');
   return n.url
-    ? '<a class="mat" href="' + esc(n.url) + '" target="_blank" rel="noopener noreferrer">' + inner + '</a>'
+    ? '<a class="mat" href="' + esc(googleServiceUrl(n.url)) + '" target="_blank" rel="noopener noreferrer">' + inner + '</a>'
     : '<div class="mat">' + inner + '</div>';
 }
 

@@ -103,3 +103,95 @@ export function authBadge(user) {
   if (user.verified) return '<span class="badge green">학교 계정 인증</span>';
   return '<span class="badge ochre">외부 계정</span>';
 }
+
+/* ── Google 서비스 링크의 계정 고정 ──────────────────────────────────────
+   브라우저에 구글 계정이 여러 개 로그인돼 있으면 아무 표시 없는 링크는 0번(맨 처음
+   로그인한) 계정으로 열립니다. 학생·교원 대부분이 개인 지메일을 0번으로 두고 있어서
+   Gem·드라이브 링크가 개인 계정으로 열리던 문제를 여기서 막습니다.
+     ① 허브에 학교 계정(@g.deu.ac.kr·@deu.ac.kr)으로 로그인 → 링크에 authuser=<학교 이메일>
+     ② 아직 학교 계정이 없거나 외부 계정 → Google 계정 선택창(AccountChooser)을 거쳐
+        사용자가 @g.deu.ac.kr을 직접 고르고 들어갑니다.
+   authuser는 이메일 주소를 받습니다(숫자 인덱스와 달리 로그인 순서가 바뀌어도 유지).
+   Gemini의 /u/1/ 경로는 경로가 우선하므로 함께 지웁니다. 2026-12-05 */
+const GOOGLE_HOSTS = new Set([
+  'gemini.google.com', 'aistudio.google.com', 'notebooklm.google.com',
+  'drive.google.com', 'docs.google.com', 'sheets.google.com', 'slides.google.com',
+  'forms.google.com', 'sites.google.com', 'groups.google.com', 'mail.google.com',
+  'calendar.google.com', 'meet.google.com', 'keep.google.com', 'classroom.google.com',
+  'colab.research.google.com', 'script.google.com', 'photos.google.com', 'jamboard.google.com',
+]);
+
+function absoluteUrl(url) {
+  const raw = String(url || '').trim();
+  if (!raw) return '';
+  // 'drive.google.com/...' 처럼 스킴 없이 저장된 값도 받아 줍니다.
+  return /^[\w.-]+\.google\.com(\/|$)/.test(raw) ? 'https://' + raw : raw;
+}
+
+export function isGoogleServiceUrl(url) {
+  const abs = absoluteUrl(url);
+  if (!abs) return false;
+  try { return GOOGLE_HOSTS.has(new URL(abs).hostname); } catch (e) { return false; }
+}
+
+/* 허브에 로그인한 학교 계정 이메일(없으면 ''). */
+export function schoolEmail() {
+  const u = getUser();
+  return u && domainAllowed(u.email) ? u.email : '';
+}
+
+/* 학교 계정 이메일을 authuser로 붙입니다. 기존 /u/N/ 경로와 authuser는 지웁니다.
+   email을 '' 로 주면 계정 지정 없이 경로만 정리한 주소를 돌려줍니다. */
+export function withGoogleAuth(url, email) {
+  const abs = absoluteUrl(url);
+  if (!abs || !isGoogleServiceUrl(abs)) return String(url || '').trim();
+  try {
+    const u = new URL(abs);
+    u.pathname = u.pathname.replace(/\/u\/\d+(?=\/|$)/, '');
+    u.searchParams.delete('authuser');
+    const mail = email === undefined ? schoolEmail() : email;
+    if (mail) u.searchParams.set('authuser', mail);
+    // '@'는 쿼리에서 인코딩하지 않아도 되고, 구글 예시 주소와 같은 모양으로 둡니다.
+    return u.toString().replace(/%40/g, '@');
+  } catch (e) { return String(url || '').trim(); }
+}
+
+/* 학교 계정이 없을 때 거쳐 갈 Google 계정 선택창 주소. */
+export function googleChooserUrl(url) {
+  if (!isGoogleServiceUrl(url)) return String(url || '').trim();
+  return 'https://accounts.google.com/AccountChooser?continue=' + encodeURIComponent(withGoogleAuth(url, ''));
+}
+
+/* 화면·앵커에서 Google 링크를 열 때 쓰는 최종 주소.
+   학교 계정으로 로그인했으면 그 계정으로 바로, 아니면 계정 선택창을 거칩니다. */
+export function googleServiceUrl(url) {
+  const abs = absoluteUrl(url);
+  if (!abs || !isGoogleServiceUrl(abs)) return String(url || '').trim();
+  const mail = schoolEmail();
+  if (mail) return withGoogleAuth(abs, mail);
+  return googleChooserUrl(abs);
+}
+
+/* 런처·자료 화면에 띄울 한 줄 안내. */
+export function googleAccountNote() {
+  const u = getUser();
+  if (u && domainAllowed(u.email)) {
+    return { tone: 'ok', html: '지금 학교 계정 <b>' + esc(u.email) + '</b>으로 열립니다.' };
+  }
+  if (u) {
+    return {
+      tone: 'warn',
+      html: '지금 로그인한 계정은 <b>' + esc(u.email) + '</b>(외부 계정)입니다. 링크를 열면 Google 계정 선택창이 뜨니 <b>@g.deu.ac.kr</b>을 골라 주세요.',
+    };
+  }
+  return {
+    tone: 'warn',
+    html: '아직 학교 계정으로 로그인하지 않았습니다. 링크를 열면 Google 계정 선택창이 뜨니 <b>@g.deu.ac.kr</b>을 고르세요. 오른쪽 위 사람 아이콘에서 로그인해 두면 다음부터는 바로 열립니다.',
+  };
+}
+
+function esc(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
