@@ -49,8 +49,9 @@ function writeOverlay(o) {
 function addOverlayApp(a) {
   if (!a || !a.clubId) return;
   const o = readOverlay();
-  o.apps = o.apps.filter((x) => String(x.id) !== String(a.id) && String(x.clubId) !== String(a.clubId));
-  o.apps.push(a);
+  const item = Object.assign({}, a, { status: a.status === 'received' ? 'pending' : a.status });
+  o.apps = o.apps.filter((x) => String(x.id) !== String(item.id) && String(x.clubId) !== String(item.clubId));
+  o.apps.push(item);
   writeOverlay(o);
 }
 function addOverlayPost(p) {
@@ -73,9 +74,10 @@ function normalizeClubs(s) {
 
   // 오버레이(이 브라우저에 먼저 저장한 신청)를 서버 값 위에 올립니다.
   overlay.apps.forEach((a) => {
-    const i = s.clubApps.findIndex((x) => String(x.id) === String(a.id) || String(x.clubId) === String(a.clubId));
-    if (i >= 0) s.clubApps[i] = Object.assign({}, s.clubApps[i], a);
-    else s.clubApps.push(a);
+    const item = Object.assign({}, a, { status: a.status === 'received' ? 'pending' : a.status });
+    const i = s.clubApps.findIndex((x) => String(x.id) === String(item.id) || String(x.clubId) === String(item.clubId));
+    if (i >= 0) s.clubApps[i] = Object.assign({}, s.clubApps[i], item);
+    else s.clubApps.push(item);
   });
 
   const mine = (Array.isArray(s.myClubApps) && s.myClubApps.length)
