@@ -10,7 +10,9 @@ export function render(root) {
   const fresh = s.gems.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 6);
   const official = s.gems.filter((g) => g.official).slice(0, 3);
   const mats = s.materials.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 3);
-  const posts = s.posts.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 3);
+  // 동아리 공지·게시글(grade='동아리:…')은 홈 라운지 목록에서 빼고 학년 라운지만 보여 줍니다.
+  const loungePosts = s.posts.filter((p) => String(p.grade || '').indexOf('동아리:') !== 0);
+  const posts = loungePosts.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 3);
   const todayRes = s.reservations.filter((r) => r.date === today && r.status !== 'rejected');
 
   const roomBlock = (id, label, sub, cls) => {
@@ -50,7 +52,7 @@ export function render(root) {
         '<a class="more" href="#/rooms">호실 전체 →</a></div>' +
       '<div class="stage">' +
         '<div class="stage-head"><h3><span class="live"></span> 지금 한의학관</h3>' +
-          '<span class="stat"><span>오늘 예약 <b>' + todayRes.length + '</b></span><span>라운지 글 <b>' + s.posts.length + '</b></span><span>Gem <b>' + s.gems.length + '</b></span></span></div>' +
+          '<span class="stat"><span>오늘 예약 <b>' + todayRes.length + '</b></span><span>라운지 글 <b>' + loungePosts.length + '</b></span><span>Gem <b>' + s.gems.length + '</b></span></span></div>' +
         '<div class="stage-map">' +
           '<div class="corridor"></div>' +
           roomBlock('room-202', '202 · 사무실', '', 'r1') +

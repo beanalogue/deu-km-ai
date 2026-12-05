@@ -475,7 +475,7 @@ export function publicStats() {
   const s = state;
   const today = new Date().toISOString().slice(0, 10);
   const todayRes = s.reservations.filter((r) => r.date === today && r.status !== 'rejected').length;
-  const weekPosts = s.posts.filter((p) => (Date.now() - new Date(p.createdAt).getTime()) < 7 * 864e5).length;
+  const weekPosts = s.posts.filter((p) => String(p.grade || '').indexOf('동아리:') !== 0 && (Date.now() - new Date(p.createdAt).getTime()) < 7 * 864e5).length;
   const likes = s.gems.reduce((a, g) => a + (g.likes || 0), 0);
   const runs = s.gems.reduce((a, g) => a + (g.runs || 0), 0);
   return { gems: s.gems.length, todayRes, weekPosts, likes, runs, rooms: s.rooms.filter((r) => r.active).length };
