@@ -8,7 +8,7 @@ const M = { room: '전체' };
 let loungeGrade = '';
 
 /* 내 정보에서 구분을 바꾸면 라운지를 그 구분의 기본 게시판으로 다시 엽니다. */
-document.addEventListener('deu:role', () => { loungeGrade = ''; });
+window.addEventListener('deu:role', () => { loungeGrade = ''; });
 
 export function render(root, params) {
   const tab = (params && params.tab) || 'materials';
