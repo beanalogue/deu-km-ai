@@ -676,6 +676,37 @@ a.mat{color:inherit;text-decoration:none}
   .gem-card .runs{display:none}
 }
 
+/* ---------- D-day banner ---------- */
+.dday-banner{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:11px 16px;border-radius:14px;background:linear-gradient(90deg,#0d3f36,#14584c);color:#e0f4ee;font-size:13px;flex-wrap:wrap}
+.dday-label{font-weight:700;font-size:12px;letter-spacing:.04em;background:rgba(255,255,255,.12);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.dday-d{font-size:16px;font-weight:800;color:#ffe0a8;letter-spacing:-.02em;white-space:nowrap}
+.dday-msg{flex:1;min-width:0;font-size:12.5px;color:#b8e0d2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dday-ethics-btn{margin-left:auto;height:32px;padding:0 12px;border-radius:9px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);color:#fff;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.dday-ethics-btn:hover{background:rgba(255,255,255,.28)}
+@media(max-width:600px){.dday-msg{display:none}.dday-ethics-btn{margin-left:0}}
+
+/* ---------- TOP 3 rank enhancements ---------- */
+.rank.top3 .rank-no{font-size:18px;width:28px}
+.rank-score{font-size:11.5px;color:var(--accent);font-weight:700;flex:none;white-space:nowrap}
+.rank-main span{display:flex;align-items:center;gap:4px}
+.rank-main span svg{width:13px;height:13px}
+
+/* ---------- gem NEW badge ---------- */
+.gem-new-badge{position:absolute;top:12px;right:12px;font-size:9.5px;font-weight:800;letter-spacing:.06em;color:#fff;background:var(--accent);padding:2px 6px;border-radius:5px;line-height:1.5}
+.gem-card .official-ribbon + .gem-new-badge{top:30px}
+
+/* ---------- KPI / stats dashboard ---------- */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:18px}
+.kpi-card{background:var(--brand-tint);border:1px solid #d4e9e1;border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.kpi-icon{width:38px;height:38px;border-radius:11px;background:var(--brand-soft);display:grid;place-items:center;flex:none;color:var(--brand)}
+.kpi-icon svg{width:18px;height:18px}
+.kpi-body{min-width:0}
+.kpi-body b{display:block;font-size:22px;font-weight:700;letter-spacing:-.03em;color:var(--brand);line-height:1.1}
+.kpi-body span{font-size:11.5px;color:var(--muted)}
+.stats-charts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:16px}
+.stat-chart-box{background:#fff;border:1px solid var(--line-soft);border-radius:14px;padding:14px}
+.stat-chart-box h4{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--ink-2)}
+
 </style>
 <style>
 /* ── S&R Lab 시그니처 스플래시 (첫 접속 진입 애니메이션) ──────────────────
@@ -1835,9 +1866,18 @@ return {esc, attr, icon, toast, refresh, openSheet, closeSheet, copyText, fmtDat
 __mods['cards'] = (function(){
 const {esc, icon, fmtDate, fmtRel, aiBadge, roleBadge, catIcon, initials} = __mods['ui'];
 const {googleServiceUrl} = __mods['auth'];
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+function isNewGem(g) {
+  if (!g.createdAt) return false;
+  return Date.now() - new Date(g.createdAt).getTime() < SEVEN_DAYS_MS;
+}
+
 function gemCard(g) {
+  const newBadge = isNewGem(g) ? '<span class="gem-new-badge">NEW</span>' : '';
   return '<article class="gem-card" data-open-gem="' + esc(g.id) + '">' +
     (g.official ? '<span class="official-ribbon">공식</span>' : '') +
+    newBadge +
     '<div class="gem-top"><span class="gem-ico" aria-hidden="true">' + catIcon(g.category) + '</span>' +
     '<div class="meta"><h3>' + esc(g.title) + '</h3></div></div>' +
     '<p>' + esc(g.tagline || g.usage || '') + '</p>' +
@@ -1851,12 +1891,17 @@ function gemCard(g) {
     '</article>';
 }
 
+const MEDALS = ['🥇', '🥈', '🥉'];
+
 function rankRow(g, i) {
+  const medal = i < 3 ? MEDALS[i] : (i + 1);
+  const score = (g.runs || 0) + (g.likes || 0) * 2;
   return '<button class="rank-row" data-open-gem="' + esc(g.id) + '">' +
-    '<span class="rank-no">' + (i + 1) + '</span>' +
+    '<span class="rank-no">' + medal + '</span>' +
     '<span class="rank-ico" aria-hidden="true">' + catIcon(g.category) + '</span>' +
-    '<span class="rank-main"><strong>' + esc(g.title) + '</strong><span>' + esc(g.tagline || '') + '</span></span>' +
-    '<span class="rank-like">' + icon('heart') + esc(g.likes || 0) + '</span>' +
+    '<span class="rank-main"><strong>' + esc(g.title) + '</strong>' +
+    '<span>' + icon('play') + esc(g.runs || 0) + ' 실행 · ' + icon('heart') + esc(g.likes || 0) + ' 좋아요</span></span>' +
+    '<span class="rank-score" title="인기 점수(실행수 + 좋아요×2)">' + score + 'pt</span>' +
     '</button>';
 }
 
@@ -1943,7 +1988,7 @@ function reservedChip(status) {
   return '<span class="badge ochre">승인 대기</span>';
 }
 
-return {gemCard, rankRow, materialRow, postRow, placeLabel, clubCard, noticeRow, statusBadge, reservedChip};
+return {isNewGem, gemCard, rankRow, materialRow, postRow, placeLabel, clubCard, noticeRow, statusBadge, reservedChip};
 })();
 __mods['store'] = (function(){
 const {SEED, DEMO_GEM_IDS, NOTICES_SEED} = __mods['seed'];
@@ -2756,10 +2801,77 @@ __mods['views_home'] = (function(){
 const {getState, publicStats, getMode} = __mods['store'];
 const {rankRow, gemCard, materialRow, postRow, statusBadge} = __mods['cards'];
 const {esc, icon, fmtDate, todayStr, dowOf, catIcon, refresh} = __mods['ui'];
+/* ── 학사일정 설정 — 날짜/문구를 여기서 수정하면 배너가 자동 갱신됩니다 ── */
+const SCHEDULES = [
+  {
+    label: 'AI 윤리 캠페인',
+    start: '2026-12-03', end: '2026-12-16',
+    msg: '#AIOFFCampusWeekDongeui 시험기간 AI 윤리 셀프체크',
+    ethicsGem: 'gem-ethics',
+    type: 'campaign',
+  },
+  {
+    label: '2학기 기말고사',
+    date: '2026-12-14',
+    msg: '2026학년도 2학기 기말고사',
+    type: 'exam',
+  },
+  {
+    label: '한의사 국가시험',
+    date: '2027-01-10',
+    msg: '제82회 한의사 국가시험',
+    type: 'exam',
+  },
+];
+
+function buildDdayBanner() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  let banner = null;
+
+  for (const ev of SCHEDULES) {
+    if (ev.start && ev.end) {
+      const s = new Date(ev.start); s.setHours(0, 0, 0, 0);
+      const e = new Date(ev.end); e.setHours(0, 0, 0, 0);
+      if (today >= s && today <= e) {
+        const diff = Math.round((e - today) / 864e5);
+        banner = { ev, diff, inProgress: true };
+        break;
+      }
+    }
+    if (ev.date) {
+      const d = new Date(ev.date); d.setHours(0, 0, 0, 0);
+      const diff = Math.round((d - today) / 864e5);
+      if (diff >= 0 && diff <= 30) {
+        if (!banner || diff < banner.diff) banner = { ev, diff, inProgress: false };
+      }
+    }
+  }
+
+  if (!banner) return '';
+
+  const { ev, diff, inProgress } = banner;
+  const dLabel = diff === 0 ? 'D-day' : 'D-' + diff;
+  const ethicsBtn = ev.ethicsGem
+    ? ' <button class="dday-ethics-btn" data-open-gem="' + esc(ev.ethicsGem) + '">AI 윤리 셀프체크 →</button>'
+    : '';
+
+  return '<div class="dday-banner">' +
+    '<span class="dday-label">' + esc(ev.label) + '</span>' +
+    '<span class="dday-d">' + dLabel + '</span>' +
+    '<span class="dday-msg">' + esc(ev.msg) + '</span>' +
+    ethicsBtn +
+    '</div>';
+}
+
 function render(root) {
   const s = getState();
   const st = publicStats();
   const today = todayStr();
+  const top3 = s.gems.slice()
+    .sort((a, b) => ((b.runs || 0) + (b.likes || 0) * 2) - ((a.runs || 0) + (a.likes || 0) * 2))
+    .slice(0, 3);
   const top = s.gems.slice().sort((a, b) => (b.likes || 0) - (a.likes || 0)).slice(0, 5);
   const fresh = s.gems.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 6);
   const official = s.gems.filter((g) => g.official).slice(0, 3);
@@ -2777,6 +2889,8 @@ function render(root) {
   };
 
   root.innerHTML =
+    buildDdayBanner() +
+
     '<section class="hero">' +
       '<div class="hero-in"><div>' +
         '<span class="hero-kicker">' + icon('spark') + ' DEU KM AI HUB · 2단계</span>' +
@@ -2822,8 +2936,8 @@ function render(root) {
     '</section>' +
 
     '<section class="section">' +
-      '<div class="section-head"><h2>🏆 인기 TOP 5</h2><a class="more" href="#/store">전체 보기 →</a></div>' +
-      '<div class="rank">' + top.map(rankRow).join('') + '</div>' +
+      '<div class="section-head"><h2>🔥 인기 Gem TOP 3</h2><a class="more" href="#/store">전체 보기 →</a></div>' +
+      '<div class="rank top3">' + top3.map(rankRow).join('') + '</div>' +
     '</section>' +
 
     '<section class="section">' +
@@ -3909,6 +4023,7 @@ const {esc, attr, icon, toast, openSheet, closeSheet, refresh, profileChips, gra
 const {ROLES} = __mods['seed'];
 const {getUser, signOut, authConfigured, renderSignInButton, authBadge, initAuth} = __mods['auth'];
 const {GOOGLE_CLIENT_ID} = __mods['config'];
+const {openAdminStats} = __mods['views_admin-stats'];
 function openMe() {
   const me = getMe();
   const s = getState();
@@ -3944,6 +4059,11 @@ function openMe() {
       '<button class="btn sm" id="resetBtn">' + icon('refresh') + '체험 데이터 초기화</button>' +
       (isAdmin() ? '<button class="btn sm" id="pinOut">조교 모드 끄기</button>' : '') +
     '</div>' +
+
+    (isAdmin() ?
+      '<h4 class="sec">📊 이용 통계</h4>' +
+      '<p class="desc" style="font-size:13px;margin:0 0 10px">Gem 실행·좋아요·카테고리·신분별 현황과 CSV 다운로드를 확인합니다.</p>' +
+      '<button class="btn primary" id="statsBtn">통계 대시보드 열기</button>' : '') +
 
     '<h4 class="sec">이 허브에 대하여</h4>' +
     '<p class="desc" style="font-size:13px">동의대학교 한의과대학 AI 앱스토어입니다. Gem 공유와 랭킹, 교실 자료실, 학년 라운지, 동아리 신청, 호실 예약·조교 승인, 기능 제안을 한 곳에서 다룹니다.<br /><br />' +
@@ -3993,6 +4113,9 @@ function openMe() {
   });
   const po = sheet.querySelector('#pinOut');
   if (po) po.addEventListener('click', () => { setPin(''); closeSheet(); toast('조교 모드를 껐습니다'); refresh(); });
+
+  const sb = sheet.querySelector('#statsBtn');
+  if (sb) sb.addEventListener('click', () => { closeSheet(); setTimeout(openAdminStats, 60); });
 }
 
 /* 구분별 안내 — 학년을 물을지, 어디에 쓰이는지 한 줄로 알려 줍니다. */
@@ -4136,6 +4259,160 @@ function mountAccount(sheet) {
 }
 
 return {openMe};
+})();
+__mods['views_admin-stats'] = (function(){
+const {getState} = __mods['store'];
+const {esc, icon, openSheet} = __mods['ui'];
+/* Chart.js를 첫 호출 시에만 동적으로 로드합니다 */
+let _chartJsReady = null;
+function loadChartJs() {
+  if (_chartJsReady) return _chartJsReady;
+  _chartJsReady = new Promise((resolve) => {
+    if (window.Chart) { resolve(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js';
+    s.onload = resolve;
+    s.onerror = resolve; // 오류여도 진행 (차트가 없어도 KPI 카드는 보임)
+    document.head.appendChild(s);
+  });
+  return _chartJsReady;
+}
+
+async function openAdminStats() {
+  const s = getState();
+
+  /* ── KPI 집계 ── */
+  const totalGems = s.gems.length;
+  const totalRuns = s.gems.reduce((a, g) => a + (g.runs || 0), 0);
+  const totalLikes = s.gems.reduce((a, g) => a + (g.likes || 0), 0);
+  const loungePosts = (s.posts || []).filter((p) => String(p.grade || '').indexOf('동아리:') !== 0).length;
+  const clubPosts = (s.posts || []).filter((p) => String(p.grade || '').indexOf('동아리:') === 0).length;
+
+  /* ── TOP 5 Gem (실행수 + 좋아요×2 기준) ── */
+  const top5 = s.gems.slice()
+    .sort((a, b) => ((b.runs || 0) + (b.likes || 0) * 2) - ((a.runs || 0) + (a.likes || 0) * 2))
+    .slice(0, 5);
+
+  /* ── 카테고리별 집계 ── */
+  const catMap = {};
+  s.gems.forEach((g) => { catMap[g.category] = (catMap[g.category] || 0) + 1; });
+  const catLabels = Object.keys(catMap);
+  const catData = catLabels.map((k) => catMap[k]);
+
+  /* ── 신분별 집계 ── */
+  const roleMap = { '학부생': 0, '대학원생': 0, '교원': 0, '운영·조교': 0, '기타': 0 };
+  const roleKey = { student: '학부생', grad: '대학원생', faculty: '교원', staff: '운영·조교' };
+  s.gems.forEach((g) => { const k = roleKey[g.role] || '기타'; roleMap[k]++; });
+  const roleLabels = Object.keys(roleMap).filter((k) => roleMap[k] > 0);
+  const roleData = roleLabels.map((k) => roleMap[k]);
+
+  const kpiHtml =
+    '<div class="kpi-grid">' +
+      kpiCard('등록된 Gem', totalGems, icon('layers')) +
+      kpiCard('누적 실행', totalRuns, icon('play')) +
+      kpiCard('누적 좋아요', totalLikes, icon('heart')) +
+      kpiCard('라운지 글', loungePosts + clubPosts, icon('message')) +
+    '</div>';
+
+  const chartsHtml =
+    '<div class="stats-charts">' +
+      '<div class="stat-chart-box"><h4>인기 Gem TOP 5 (인기점수순)</h4><canvas id="barChart" height="200"></canvas></div>' +
+      '<div class="stat-chart-box"><h4>카테고리별 Gem 비중</h4><canvas id="catChart" height="200"></canvas></div>' +
+      '<div class="stat-chart-box"><h4>신분별 Gem 등록 비중</h4><canvas id="roleChart" height="200"></canvas></div>' +
+    '</div>';
+
+  const csvHtml =
+    '<div style="margin-top:18px">' +
+      '<button class="btn primary" id="csvDownBtn">' + icon('download') + '성과 보고용 CSV 다운로드</button>' +
+      '<p class="small-note" style="margin-top:6px">Gem별 제목·카테고리·공식여부·실행수·좋아요·작성자 — UTF-8 BOM 포함</p>' +
+    '</div>';
+
+  const body = kpiHtml + chartsHtml + csvHtml;
+
+  const sheet = openSheet({ title: '📊 이용 통계', sub: 'Gem·라운지·동아리 현황', body, wide: true });
+
+  /* CSV 다운로드 */
+  sheet.querySelector('#csvDownBtn').addEventListener('click', () => downloadCsv(s.gems));
+
+  /* Chart.js 로드 후 차트 렌더 */
+  await loadChartJs();
+  if (!window.Chart) return;
+
+  const COLORS = ['#14584c','#1e7263','#2a9d8f','#a96f22','#b0453a','#6c7d85','#5d9e7a','#c88a2f'];
+
+  /* TOP 5 Bar */
+  const barCtx = sheet.querySelector('#barChart');
+  if (barCtx) {
+    new window.Chart(barCtx, {
+      type: 'bar',
+      data: {
+        labels: top5.map((g) => g.title.length > 14 ? g.title.slice(0, 13) + '…' : g.title),
+        datasets: [{
+          label: '인기 점수',
+          data: top5.map((g) => (g.runs || 0) + (g.likes || 0) * 2),
+          backgroundColor: COLORS.slice(0, 5),
+          borderRadius: 6,
+        }],
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+      },
+    });
+  }
+
+  /* Category Donut */
+  const catCtx = sheet.querySelector('#catChart');
+  if (catCtx) {
+    new window.Chart(catCtx, {
+      type: 'doughnut',
+      data: { labels: catLabels, datasets: [{ data: catData, backgroundColor: COLORS }] },
+      options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } } },
+    });
+  }
+
+  /* Role Donut */
+  const roleCtx = sheet.querySelector('#roleChart');
+  if (roleCtx) {
+    new window.Chart(roleCtx, {
+      type: 'doughnut',
+      data: { labels: roleLabels, datasets: [{ data: roleData, backgroundColor: COLORS }] },
+      options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } } },
+    });
+  }
+}
+
+function kpiCard(label, value, iconHtml) {
+  return '<div class="kpi-card"><div class="kpi-icon">' + iconHtml + '</div>' +
+    '<div class="kpi-body"><b>' + esc(value) + '</b><span>' + esc(label) + '</span></div></div>';
+}
+
+function downloadCsv(gems) {
+  const header = ['ID', '제목', '카테고리', '공식여부', '실행수', '좋아요', '작성자', '등록일'];
+  const rows = gems.map((g) => [
+    g.id,
+    g.title,
+    g.category,
+    g.official ? 'Y' : 'N',
+    g.runs || 0,
+    g.likes || 0,
+    g.author,
+    (g.createdAt || '').slice(0, 10),
+  ]);
+  const csvContent = [header, ...rows]
+    .map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(','))
+    .join('\r\n');
+  const BOM = '\uFEFF';
+  const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'deu-km-ai-gems-' + new Date().toISOString().slice(0, 10) + '.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+return {openAdminStats};
 })();
 __mods['views_welcome'] = (function(){
 /* 첫 접속 사용 설명서(온보딩) — 로그인 후 처음 들어온 사람에게 한 번 보여 줍니다.

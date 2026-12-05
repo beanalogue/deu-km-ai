@@ -3,6 +3,7 @@ import { esc, attr, icon, toast, openSheet, closeSheet, refresh, profileChips, g
 import { ROLES } from '../seed.js';
 import { getUser, signOut, authConfigured, renderSignInButton, authBadge, initAuth } from '../auth.js';
 import { GOOGLE_CLIENT_ID } from '../config.js';
+import { openAdminStats } from './admin-stats.js';
 
 export function openMe() {
   const me = getMe();
@@ -39,6 +40,11 @@ export function openMe() {
       '<button class="btn sm" id="resetBtn">' + icon('refresh') + '체험 데이터 초기화</button>' +
       (isAdmin() ? '<button class="btn sm" id="pinOut">조교 모드 끄기</button>' : '') +
     '</div>' +
+
+    (isAdmin() ?
+      '<h4 class="sec">📊 이용 통계</h4>' +
+      '<p class="desc" style="font-size:13px;margin:0 0 10px">Gem 실행·좋아요·카테고리·신분별 현황과 CSV 다운로드를 확인합니다.</p>' +
+      '<button class="btn primary" id="statsBtn">통계 대시보드 열기</button>' : '') +
 
     '<h4 class="sec">이 허브에 대하여</h4>' +
     '<p class="desc" style="font-size:13px">동의대학교 한의과대학 AI 앱스토어입니다. Gem 공유와 랭킹, 교실 자료실, 학년 라운지, 동아리 신청, 호실 예약·조교 승인, 기능 제안을 한 곳에서 다룹니다.<br /><br />' +
@@ -88,6 +94,9 @@ export function openMe() {
   });
   const po = sheet.querySelector('#pinOut');
   if (po) po.addEventListener('click', () => { setPin(''); closeSheet(); toast('조교 모드를 껐습니다'); refresh(); });
+
+  const sb = sheet.querySelector('#statsBtn');
+  if (sb) sb.addEventListener('click', () => { closeSheet(); setTimeout(openAdminStats, 60); });
 }
 
 /* 구분별 안내 — 학년을 물을지, 어디에 쓰이는지 한 줄로 알려 줍니다. */

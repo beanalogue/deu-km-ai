@@ -2,10 +2,77 @@ import { getState, publicStats, getMode } from '../store.js';
 import { rankRow, gemCard, materialRow, postRow, statusBadge } from '../cards.js';
 import { esc, icon, fmtDate, todayStr, dowOf, catIcon, refresh } from '../ui.js';
 
+/* ── 학사일정 설정 — 날짜/문구를 여기서 수정하면 배너가 자동 갱신됩니다 ── */
+const SCHEDULES = [
+  {
+    label: 'AI 윤리 캠페인',
+    start: '2026-12-03', end: '2026-12-16',
+    msg: '#AIOFFCampusWeekDongeui 시험기간 AI 윤리 셀프체크',
+    ethicsGem: 'gem-ethics',
+    type: 'campaign',
+  },
+  {
+    label: '2학기 기말고사',
+    date: '2026-12-14',
+    msg: '2026학년도 2학기 기말고사',
+    type: 'exam',
+  },
+  {
+    label: '한의사 국가시험',
+    date: '2027-01-10',
+    msg: '제82회 한의사 국가시험',
+    type: 'exam',
+  },
+];
+
+function buildDdayBanner() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  let banner = null;
+
+  for (const ev of SCHEDULES) {
+    if (ev.start && ev.end) {
+      const s = new Date(ev.start); s.setHours(0, 0, 0, 0);
+      const e = new Date(ev.end); e.setHours(0, 0, 0, 0);
+      if (today >= s && today <= e) {
+        const diff = Math.round((e - today) / 864e5);
+        banner = { ev, diff, inProgress: true };
+        break;
+      }
+    }
+    if (ev.date) {
+      const d = new Date(ev.date); d.setHours(0, 0, 0, 0);
+      const diff = Math.round((d - today) / 864e5);
+      if (diff >= 0 && diff <= 30) {
+        if (!banner || diff < banner.diff) banner = { ev, diff, inProgress: false };
+      }
+    }
+  }
+
+  if (!banner) return '';
+
+  const { ev, diff, inProgress } = banner;
+  const dLabel = diff === 0 ? 'D-day' : 'D-' + diff;
+  const ethicsBtn = ev.ethicsGem
+    ? ' <button class="dday-ethics-btn" data-open-gem="' + esc(ev.ethicsGem) + '">AI 윤리 셀프체크 →</button>'
+    : '';
+
+  return '<div class="dday-banner">' +
+    '<span class="dday-label">' + esc(ev.label) + '</span>' +
+    '<span class="dday-d">' + dLabel + '</span>' +
+    '<span class="dday-msg">' + esc(ev.msg) + '</span>' +
+    ethicsBtn +
+    '</div>';
+}
+
 export function render(root) {
   const s = getState();
   const st = publicStats();
   const today = todayStr();
+  const top3 = s.gems.slice()
+    .sort((a, b) => ((b.runs || 0) + (b.likes || 0) * 2) - ((a.runs || 0) + (a.likes || 0) * 2))
+    .slice(0, 3);
   const top = s.gems.slice().sort((a, b) => (b.likes || 0) - (a.likes || 0)).slice(0, 5);
   const fresh = s.gems.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 6);
   const official = s.gems.filter((g) => g.official).slice(0, 3);
@@ -23,6 +90,8 @@ export function render(root) {
   };
 
   root.innerHTML =
+    buildDdayBanner() +
+
     '<section class="hero">' +
       '<div class="hero-in"><div>' +
         '<span class="hero-kicker">' + icon('spark') + ' DEU KM AI HUB · 2단계</span>' +
@@ -68,8 +137,8 @@ export function render(root) {
     '</section>' +
 
     '<section class="section">' +
-      '<div class="section-head"><h2>🏆 인기 TOP 5</h2><a class="more" href="#/store">전체 보기 →</a></div>' +
-      '<div class="rank">' + top.map(rankRow).join('') + '</div>' +
+      '<div class="section-head"><h2>🔥 인기 Gem TOP 3</h2><a class="more" href="#/store">전체 보기 →</a></div>' +
+      '<div class="rank top3">' + top3.map(rankRow).join('') + '</div>' +
     '</section>' +
 
     '<section class="section">' +

@@ -1,9 +1,18 @@
 import { esc, icon, fmtDate, fmtRel, aiBadge, roleBadge, catIcon, initials } from './ui.js';
 import { googleServiceUrl } from './auth.js';
 
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+export function isNewGem(g) {
+  if (!g.createdAt) return false;
+  return Date.now() - new Date(g.createdAt).getTime() < SEVEN_DAYS_MS;
+}
+
 export function gemCard(g) {
+  const newBadge = isNewGem(g) ? '<span class="gem-new-badge">NEW</span>' : '';
   return '<article class="gem-card" data-open-gem="' + esc(g.id) + '">' +
     (g.official ? '<span class="official-ribbon">공식</span>' : '') +
+    newBadge +
     '<div class="gem-top"><span class="gem-ico" aria-hidden="true">' + catIcon(g.category) + '</span>' +
     '<div class="meta"><h3>' + esc(g.title) + '</h3></div></div>' +
     '<p>' + esc(g.tagline || g.usage || '') + '</p>' +
@@ -17,12 +26,17 @@ export function gemCard(g) {
     '</article>';
 }
 
+const MEDALS = ['🥇', '🥈', '🥉'];
+
 export function rankRow(g, i) {
+  const medal = i < 3 ? MEDALS[i] : (i + 1);
+  const score = (g.runs || 0) + (g.likes || 0) * 2;
   return '<button class="rank-row" data-open-gem="' + esc(g.id) + '">' +
-    '<span class="rank-no">' + (i + 1) + '</span>' +
+    '<span class="rank-no">' + medal + '</span>' +
     '<span class="rank-ico" aria-hidden="true">' + catIcon(g.category) + '</span>' +
-    '<span class="rank-main"><strong>' + esc(g.title) + '</strong><span>' + esc(g.tagline || '') + '</span></span>' +
-    '<span class="rank-like">' + icon('heart') + esc(g.likes || 0) + '</span>' +
+    '<span class="rank-main"><strong>' + esc(g.title) + '</strong>' +
+    '<span>' + icon('play') + esc(g.runs || 0) + ' 실행 · ' + icon('heart') + esc(g.likes || 0) + ' 좋아요</span></span>' +
+    '<span class="rank-score" title="인기 점수(실행수 + 좋아요×2)">' + score + 'pt</span>' +
     '</button>';
 }
 

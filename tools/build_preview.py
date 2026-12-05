@@ -4,7 +4,7 @@ ROOT = os.getcwd()
 MODULES = [
     'js/config.js', 'js/seed.js', 'js/auth.js', 'js/ui.js', 'js/cards.js', 'js/store.js', 'js/qr.js', 'js/launcher.js',
     'js/views/home.js', 'js/views/gems.js', 'js/views/notices.js', 'js/views/campus.js', 'js/views/rooms.js',
-    'js/views/ideas.js', 'js/views/guide.js', 'js/views/me.js', 'js/views/welcome.js', 'js/app.js',
+    'js/views/ideas.js', 'js/views/guide.js', 'js/views/me.js', 'js/views/admin-stats.js', 'js/views/welcome.js', 'js/app.js',
 ]
 
 def modname(path):
