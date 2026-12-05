@@ -68,6 +68,7 @@ function normalizeClubs(s) {
   const dev = deviceId();
   const overlay = readOverlay();
   if (!Array.isArray(s.clubApps)) s.clubApps = [];
+  mergeClubs(s.clubs);
   s.clubApps.forEach((a) => { if (a.status === 'received') a.status = 'pending'; });
 
   // 오버레이(이 브라우저에 먼저 저장한 신청)를 서버 값 위에 올립니다.
@@ -183,6 +184,18 @@ function mergeQuestions(gems) {
     if (g.questions) return;
     const seed = SEED.gems.find((x) => x.id === g.id);
     if (seed && seed.questions) g.questions = seed.questions;
+  });
+}
+
+/* 동아리 소개·활동 안내 칸이 비어 있으면 앱 내장 문구로 채웁니다.
+   (시트 Clubs에 intro·activity·meet·leaderName 값이 있으면 그 값이 우선합니다.) */
+function mergeClubs(clubs) {
+  (clubs || []).forEach((c) => {
+    const seed = SEED.clubs.find((x) => String(x.id) === String(c.id));
+    if (!seed) return;
+    ['intro', 'activity', 'meet', 'leaderName', 'description', 'contact'].forEach((k) => {
+      if (!c[k]) c[k] = seed[k] || '';
+    });
   });
 }
 
