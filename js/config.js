@@ -5,16 +5,14 @@ export const API_URL = 'https://script.google.com/macros/s/AKfycbwY8b4wsyv2ZX1Pv
 export const DEMO_ADMIN_PIN = '3305';
 
 /* ── 학교 계정 로그인(2단계) ─────────────────────────────────────────────
-   Google Cloud에서 OAuth 클라이언트 ID(웹 애플리케이션)를 만들고 아래에 넣으면
-   상단 '내 정보'에서 @g.deu.ac.kr 계정으로 로그인할 수 있습니다.
-   비어 있으면 로그인 버튼은 '준비 중'으로 표시되고, 앱은 지금처럼
-   기기 토큰(브라우저 저장) 방식으로 그대로 동작합니다.
-
-   클라이언트 ID를 만들 때 넣을 값
+   2026-12-05 발급 — Google Cloud 프로젝트 `DEU-KM-AI`(소유 beanalogue.snrlab@gmail.com),
+   OAuth 클라이언트 `DEU KM AI Hub (GitHub Pages)` (웹 애플리케이션).
      승인된 JavaScript 원본: https://beanalogue.github.io
      승인된 리디렉션 URI:    https://beanalogue.github.io/deu-km-ai/
-   자세한 절차는 docs/운영가이드.md 「학교 계정 로그인 켜기」를 보세요. */
-export const GOOGLE_CLIENT_ID = '';
+     동의 화면: 외부(External)·프로덕션 게시 → @g.deu.ac.kr·@deu.ac.kr 계정이 로그인
+   클라이언트 ID는 비밀이 아닙니다(브라우저 코드에 그대로 들어갑니다).
+   클라이언트 보안 비밀은 쓰지 않습니다. 절차는 docs/배포가이드.md 참고. */
+export const GOOGLE_CLIENT_ID = '964513865978-qc781c0s4d46p9puc18aa0oil0vjh7kr.apps.googleusercontent.com';
 
 // 로그인 허용 도메인 (이 목록에 없는 계정은 '외부 계정'으로 표시됩니다)
 export const ALLOWED_DOMAINS = ['g.deu.ac.kr', 'deu.ac.kr'];
