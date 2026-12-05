@@ -707,6 +707,30 @@ a.mat{color:inherit;text-decoration:none}
 .stat-chart-box{background:#fff;border:1px solid var(--line-soft);border-radius:14px;padding:14px}
 .stat-chart-box h4{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--ink-2)}
 
+/* ---------- 원터치 로그인 게이트 ---------- */
+.login-gate-overlay{position:fixed;inset:0;z-index:70;background:rgba(15,29,36,.62);backdrop-filter:blur(6px);display:grid;place-items:center;padding:20px;animation:fade .22s ease}
+.login-gate-card{background:var(--paper);border:1px solid var(--line-soft);border-radius:24px;padding:30px 26px;max-width:400px;width:100%;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.gate-brand{display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--line-soft);width:100%}
+.gate-brand-text{text-align:left}
+.gate-brand-text strong{display:block;font-size:15.5px;font-weight:700;letter-spacing:-.025em;color:var(--ink)}
+.gate-brand-text small{display:block;font-size:10.5px;letter-spacing:.12em;color:var(--brand);font-weight:600;opacity:.82;margin-top:1px}
+.gate-body{width:100%;display:flex;flex-direction:column;align-items:center;gap:0}
+.gate-body h2{margin:0 0 7px;font-size:17px;font-weight:700;letter-spacing:-.03em;color:var(--ink)}
+.gate-body p{margin:0 0 14px;font-size:12.8px;color:var(--muted);line-height:1.65}
+.gate-gsi{display:flex;justify-content:center;min-height:46px;width:100%}
+.gate-domain-hint{margin:12px 0 0;font-size:11.5px;color:var(--faint);line-height:1.6}
+.gate-skip{width:100%;margin-top:2px;color:var(--faint);font-size:13px}
+
+/* ---------- 학생 문의 행 ---------- */
+.inq-row{display:flex;gap:12px;align-items:center;padding:13px 15px;border-bottom:1px solid var(--line-soft);text-align:left;width:100%;background:none;transition:.12s}
+.inq-row:last-child{border-bottom:0}
+.inq-row:hover{background:#fbfaf7}
+.inq-main{min-width:0;flex:1}
+.inq-main strong{display:block;font-size:13.8px;font-weight:600;letter-spacing:-.02em;margin-bottom:3px}
+.inq-main p{margin:0 0 4px;font-size:12.3px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.inq-meta{display:flex;gap:6px;font-size:11.5px;color:var(--faint);align-items:center;flex-wrap:wrap}
+.inq-row svg{width:15px;height:15px;color:var(--faint);flex:none}
+
 </style>
 <style>
 /* ── S&R Lab 시그니처 스플래시 (첫 접속 진입 애니메이션) ──────────────────
@@ -1450,6 +1474,7 @@ const {GOOGLE_CLIENT_ID, ALLOWED_DOMAINS} = __mods['config'];
 const LS_AUTH = 'deu.km.hub.auth.v1';
 let gsiLoading = null;
 let callbackFn = null;
+let gsiInitialized = false;
 
 function authConfigured() {
   return !!GOOGLE_CLIENT_ID;
@@ -1511,22 +1536,26 @@ async function initAuth(onUser) {
   } catch (e) {
     return 'error';
   }
-  window.google.accounts.id.initialize({
-    client_id: GOOGLE_CLIENT_ID,
-    callback: (res) => {
-      const p = decodeJwt(res.credential);
-      if (!p) return;
-      const user = {
-        email: p.email, name: p.name || '', picture: p.picture || '',
-        hd: p.hd || '', exp: p.exp, verified: domainAllowed(p.email),
-        at: new Date().toISOString(),
-      };
-      saveUser(user);
-      if (callbackFn) callbackFn(user);
-    },
-    auto_select: false,
-    cancel_on_tap_outside: true,
-  });
+  if (!gsiInitialized) {
+    gsiInitialized = true;
+    window.google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: (res) => {
+        const p = decodeJwt(res.credential);
+        if (!p) return;
+        const user = {
+          email: p.email, name: p.name || '', picture: p.picture || '',
+          hd: p.hd || '', exp: p.exp, verified: domainAllowed(p.email),
+          at: new Date().toISOString(),
+        };
+        saveUser(user);
+        if (callbackFn) callbackFn(user);
+        window.dispatchEvent(new Event('deu:auth'));
+      },
+      auto_select: true,
+      cancel_on_tap_outside: true,
+    });
+  }
   return 'ready';
 }
 
@@ -1633,13 +1662,20 @@ function googleAccountNote() {
   };
 }
 
+/* One Tap을 명시적으로 띄웁니다. initAuth 완료 후 호출하세요. */
+function promptOneTap() {
+  if (window.google && window.google.accounts && window.google.accounts.id) {
+    try { window.google.accounts.id.prompt(); } catch (e) { /* ignore */ }
+  }
+}
+
 function esc(v) {
   return String(v == null ? '' : v)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-return {authConfigured, domainAllowed, getUser, signOut, initAuth, renderSignInButton, authBadge, isGoogleServiceUrl, schoolEmail, withGoogleAuth, googleChooserUrl, googleServiceUrl, googleAccountNote};
+return {authConfigured, domainAllowed, getUser, signOut, initAuth, renderSignInButton, authBadge, isGoogleServiceUrl, schoolEmail, withGoogleAuth, googleChooserUrl, googleServiceUrl, googleAccountNote, promptOneTap};
 })();
 __mods['ui'] = (function(){
 const {ROLES} = __mods['seed'];
@@ -2972,7 +3008,8 @@ function render(root) {
 
     '<p class="small-note" style="text-align:center;margin-top:26px">' +
       (getMode() === 'local' ? '체험 모드 — 지금 남긴 내용은 이 브라우저에만 저장됩니다. ' : '') +
-      '동의대 한의대 AI 허브 · 문의 학과사무실 051-890-3305 · 3306</p>';
+      '동의대 한의대 AI 허브 · 학과사무실 051-890-3305 · 3306 · ' +
+      '<a href="#/admin?tab=inquiries" style="color:var(--brand);font-weight:600">온라인 문의하기</a></p>';
 
   root.querySelectorAll('[data-stage-room]').forEach((b) => {
     b.addEventListener('click', () => {
@@ -3862,7 +3899,7 @@ function openRoomEdit(id) {
   });
 }
 
-return {render, openRoomEdit};
+return {render, openRoomManage, openRoomEdit};
 })();
 __mods['views_ideas'] = (function(){
 const {act, getState, getMe} = __mods['store'];
@@ -4414,6 +4451,376 @@ function downloadCsv(gems) {
 
 return {openAdminStats};
 })();
+__mods['views_admin-dashboard'] = (function(){
+/* 📋 조교 관리 대시보드
+   - 호실 예약 승인·반려 + 호실 추가·수정·숨김
+   - 학생 문의 접수·상태 관리(접수됨/확인중/답변완료)
+   - 이용 통계 대시보드 연결
+   인증: 조교 PIN (기존 rooms 흐름과 동일) */
+const {act, getState, getMe, isAdmin, adminLogin, setPin, getPin} = __mods['store'];
+const {esc, attr, icon, toast, openSheet, closeSheet, refresh, fmtDate} = __mods['ui'];
+const {openRoomManage} = __mods['views_rooms'];
+const {openAdminStats} = __mods['views_admin-stats'];
+/* ── 학생 문의 로컬 저장소 ──────────────────────────────────────────────── */
+const LS_INQ = 'deu.km.hub.inquiries.v1';
+const INQ_CATS = ['학사', '호실', '시스템', '기타'];
+const INQ_STATUS = { received: '접수됨', checking: '확인중', answered: '답변완료' };
+const INQ_BADGE = { received: 'badge ochre', checking: 'badge', answered: 'badge green' };
+
+function getInqs() {
+  try { return JSON.parse(localStorage.getItem(LS_INQ) || '[]'); } catch (e) { return []; }
+}
+function saveInqs(arr) {
+  try { localStorage.setItem(LS_INQ, JSON.stringify(arr)); } catch (e) { /* ignore */ }
+}
+function createInq(p) {
+  const inq = {
+    id: 'inq-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    category: p.category || '학사',
+    title: p.title.trim(), body: p.body.trim(),
+    name: p.name.trim(), contact: (p.contact || '').trim(),
+    status: 'received', adminMemo: '',
+    createdAt: new Date().toISOString(), answeredAt: '',
+  };
+  const arr = getInqs();
+  arr.unshift(inq);
+  saveInqs(arr);
+  return inq;
+}
+function updateInq(id, updates) {
+  const arr = getInqs();
+  const i = arr.findIndex((x) => x.id === id);
+  if (i < 0) return null;
+  Object.assign(arr[i], updates);
+  if (updates.status === 'answered' && !arr[i].answeredAt) arr[i].answeredAt = new Date().toISOString();
+  saveInqs(arr);
+  return arr[i];
+}
+
+/* ── 메인 렌더 ──────────────────────────────────────────────────────────── */
+function render(root, params) {
+  const admin = isAdmin();
+  const tab = (params && params.tab) || 'reservations';
+  const s = getState();
+  const pending = s.reservations.filter((r) => r.status === 'pending');
+  const inqs = getInqs();
+  const unread = inqs.filter((x) => x.status === 'received').length;
+
+  root.innerHTML =
+    '<div class="page-head">' +
+      '<div><h1>📋 조교 관리 대시보드</h1><p>예약 승인·호실 관리 · 학생 문의 처리 · 이용 통계</p></div>' +
+      (admin ? '<button class="btn" id="dashOut">' + icon('lock') + '조교 모드 종료</button>' : '') +
+    '</div>' +
+
+    (!admin
+      ? adminLoginBlock() +
+        '<hr class="rule" style="margin:20px 0" />' +
+        '<section class="section">' +
+          '<div class="section-head"><h2>' + icon('message') + ' 학생 문의하기</h2>' +
+            '<span class="more">학사·호실·시스템 문의를 남겨 주세요</span></div>' +
+          inquiryFormHtml() +
+        '</section>'
+      :
+        dashTabsHtml(tab, pending.length, unread) +
+        (tab === 'reservations' ? reservationsTabHtml(s, pending) : '') +
+        (tab === 'inquiries' ? inquiriesAdminTabHtml(inqs) : '') +
+        (tab === 'stats' ? statsTabHtml() : '')
+    );
+
+  /* ── 이벤트 연결 ── */
+  if (admin) {
+    const ao = root.querySelector('#dashOut');
+    if (ao) ao.addEventListener('click', () => { setPin(''); toast('조교 모드를 종료했습니다'); refresh(); });
+
+    if (tab === 'reservations') {
+      const mr = root.querySelector('#dashManageRooms');
+      if (mr) mr.addEventListener('click', openRoomManage);
+      root.querySelectorAll('[data-approve]').forEach((b) => b.addEventListener('click', () => approveRes(b.dataset.approve)));
+      root.querySelectorAll('[data-reject]').forEach((b) => b.addEventListener('click', () => openRejectSheet(b.dataset.reject)));
+    }
+    if (tab === 'inquiries') {
+      root.querySelectorAll('[data-inq-id]').forEach((b) => b.addEventListener('click', () => {
+        const inq = getInqs().find((x) => x.id === b.dataset.inqId);
+        if (inq) openInqManage(inq);
+      }));
+      root.querySelectorAll('.inq-filter-btn').forEach((b) => b.addEventListener('click', () => {
+        const status = b.dataset.status;
+        root.querySelectorAll('.inq-filter-btn').forEach((x) => x.classList.toggle('on', x === b));
+        root.querySelectorAll('[data-inq-id]').forEach((row) => {
+          const inq = getInqs().find((x) => x.id === row.dataset.inqId);
+          row.style.display = (!status || status === 'all' || (inq && inq.status === status)) ? '' : 'none';
+        });
+      }));
+      const nib = root.querySelector('#dashNewInqBtn');
+      if (nib) nib.addEventListener('click', () => openInqFormSheet());
+    }
+    if (tab === 'stats') {
+      const sb = root.querySelector('#dashStatsBtn');
+      if (sb) sb.addEventListener('click', openAdminStats);
+    }
+  } else {
+    const pf = root.querySelector('#dashPinForm');
+    if (pf) pf.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pin = root.querySelector('#dashPin').value.trim();
+      const ok = await adminLogin(pin);
+      if (!ok) return toast('PIN이 맞지 않습니다');
+      toast('조교 모드로 들어왔습니다'); refresh();
+    });
+    const iqf = root.querySelector('#inqForm');
+    if (iqf) mountInquiryForm(root);
+  }
+}
+
+/* ── 탭 스트립 ── */
+function dashTabsHtml(tab, pendingCnt, unreadCnt) {
+  const tabs = [
+    { key: 'reservations', label: '예약·호실 승인', badge: pendingCnt },
+    { key: 'inquiries', label: '학생 문의', badge: unreadCnt },
+    { key: 'stats', label: '📊 통계', badge: 0 },
+  ];
+  return '<div class="subtabs">' +
+    tabs.map((t) =>
+      '<a href="#/admin?tab=' + t.key + '" class="' + (tab === t.key ? 'on' : '') + '">' +
+      esc(t.label) +
+      (t.badge ? ' <span class="badge ochre" style="font-size:10px;padding:0 5px">' + t.badge + '</span>' : '') +
+      '</a>'
+    ).join('') +
+  '</div>';
+}
+
+/* ── 예약·호실 탭 ── */
+function reservationsTabHtml(s, pending) {
+  return '<div class="admin-bar">' + icon('shield') +
+    '<div><b>학사 조교 모드</b> · 승인 대기 ' + pending.length + '건</div>' +
+    '<button class="btn sm" id="dashManageRooms" style="margin-left:auto">호실 관리</button></div>' +
+    (pending.length
+      ? '<div class="rows" style="margin-bottom:16px">' +
+        pending.map((r) => {
+          const room = s.rooms.find((x) => x.id === r.roomId) || { no: '?', name: '' };
+          return '<div class="res-row">' +
+            '<span class="res-time">' + fmtDate(r.date) + '<b>' + esc(r.start) + '–' + esc(r.end) + '</b></span>' +
+            '<span class="res-main"><strong>' + esc(room.no) + '호 · ' + esc(r.purpose) + '</strong>' +
+            '<span>' + esc(r.applicant) + (r.dept ? ' · ' + esc(r.dept) : '') + (r.phone ? ' · ' + esc(r.phone) : '') + '</span></span>' +
+            '<span style="display:flex;gap:6px;flex:none">' +
+            '<button class="btn sm primary" data-approve="' + esc(r.id) + '">승인</button>' +
+            '<button class="btn sm danger" data-reject="' + esc(r.id) + '">반려</button>' +
+            '</span></div>';
+        }).join('') + '</div>'
+      : '<p class="small-note" style="margin:-4px 0 14px">승인 대기 중인 신청이 없습니다.</p>') +
+    '<p class="small-note">호실 추가·수정·숨김은 오른쪽 상단 「호실 관리」에서 할 수 있습니다.</p>';
+}
+
+/* ── 학생 문의 관리 탭 (admin) ── */
+function inquiriesAdminTabHtml(inqs) {
+  const statusCount = (s) => inqs.filter((x) => x.status === s).length;
+  const filterHtml = '<div class="chips" style="margin-bottom:12px">' +
+    [['all', '전체 ' + inqs.length], ['received', '접수됨 ' + statusCount('received')], ['checking', '확인중 ' + statusCount('checking')], ['answered', '답변완료 ' + statusCount('answered')]].map(([v, l]) =>
+      '<button class="chip inq-filter-btn' + (v === 'all' ? ' on' : '') + '" data-status="' + v + '">' + esc(l) + '</button>'
+    ).join('') + '</div>';
+
+  const listHtml = inqs.length
+    ? '<div class="rows">' + inqs.map((inq) => inqRowHtml(inq)).join('') + '</div>'
+    : '<div class="empty"><strong>접수된 문의가 없습니다</strong>학생들이 「문의하기」 버튼으로 접수할 수 있습니다.</div>';
+
+  return filterHtml + listHtml +
+    '<div style="margin-top:14px"><button class="btn" id="dashNewInqBtn">' + icon('plus') + '문의 직접 접수</button></div>';
+}
+
+function inqRowHtml(inq) {
+  return '<button class="inq-row" data-inq-id="' + esc(inq.id) + '">' +
+    '<div class="inq-main">' +
+      '<div style="display:flex;gap:5px;align-items:center;margin-bottom:5px">' +
+        '<span class="badge gray">' + esc(inq.category) + '</span>' +
+        '<span class="' + (INQ_BADGE[inq.status] || 'badge') + '">' + esc(INQ_STATUS[inq.status] || inq.status) + '</span>' +
+      '</div>' +
+      '<strong>' + esc(inq.title) + '</strong>' +
+      '<p>' + esc(inq.body) + '</p>' +
+      '<div class="inq-meta">' +
+        '<span>' + esc(inq.name) + '</span>' +
+        (inq.contact ? '<span> · ' + esc(inq.contact) + '</span>' : '') +
+        '<span> · ' + (inq.createdAt ? new Date(inq.createdAt).toLocaleDateString('ko-KR') : '') + '</span>' +
+        (inq.adminMemo ? '<span class="badge line" style="font-size:10px;margin-left:4px">메모 있음</span>' : '') +
+      '</div>' +
+    '</div>' +
+    icon('right') +
+  '</button>';
+}
+
+/* ── 통계 탭 ── */
+function statsTabHtml() {
+  return '<div class="guide-hero">' +
+    '<h2>📊 이용 통계</h2>' +
+    '<p>Gem 실행·좋아요·카테고리·신분별 현황과 CSV 다운로드를 확인합니다.</p>' +
+  '</div>' +
+  '<button class="btn primary" id="dashStatsBtn">' + icon('layers') + '통계 대시보드 열기</button>';
+}
+
+/* ── 조교 PIN 로그인 블록 (미인증 시) ── */
+function adminLoginBlock() {
+  return '<div class="auth-box">' +
+    '<div class="auth-top">' +
+      '<span class="auth-pic ph">' + icon('lock') + '</span>' +
+      '<div class="auth-main"><strong>학사 조교 전용 · 조교 PIN 로그인</strong><span>예약 승인·반려·호실 관리·문의 처리</span></div>' +
+    '</div>' +
+    '<form class="form" id="dashPinForm" style="margin-top:14px">' +
+      '<div class="field"><label for="dashPin">조교 PIN</label>' +
+        '<input class="input" id="dashPin" type="password" inputmode="numeric" autocomplete="off" placeholder="4자리" /></div>' +
+      '<p class="small-note">PIN은 학과사무실에서 받습니다. 2단계에서 학교 계정 인증으로 전환 예정입니다.</p>' +
+      '<div class="form-foot"><button class="btn primary">' + icon('right') + '조교 모드 진입</button></div>' +
+    '</form>' +
+  '</div>';
+}
+
+/* ── 학생 문의 접수 폼 HTML ── */
+function inquiryFormHtml() {
+  const me = getMe();
+  return '<form class="form" id="inqForm">' +
+    '<div class="field"><label for="inqCat">문의 유형</label>' +
+      '<select class="input" id="inqCat">' + INQ_CATS.map((c) => '<option>' + esc(c) + '</option>').join('') + '</select>' +
+    '</div>' +
+    '<div class="field"><label for="inqTitle">제목</label>' +
+      '<input class="input" id="inqTitle" required maxlength="80" placeholder="예: 졸업 학점 계산 문의" /></div>' +
+    '<div class="field"><label for="inqBody">내용</label>' +
+      '<textarea class="input" id="inqBody" required maxlength="1000" rows="4" placeholder="궁금하신 내용을 자세히 적어 주세요"></textarea></div>' +
+    '<div class="grid-2">' +
+      '<div class="field"><label for="inqName">이름</label>' +
+        '<input class="input" id="inqName" required value="' + attr(me.name || '') + '" placeholder="홍길동" /></div>' +
+      '<div class="field"><label for="inqContact">연락처 <span class="hint">선택</span></label>' +
+        '<input class="input" id="inqContact" placeholder="010-0000-0000" /></div>' +
+    '</div>' +
+    '<p class="small-note">문의 내용은 조교에게 전달되며 접수·확인·답변 상태로 관리됩니다. 개인정보는 처리 목적 외에 쓰이지 않습니다.</p>' +
+    '<div class="form-foot"><button class="btn primary block">' + icon('check') + '문의 접수하기</button></div>' +
+  '</form>';
+}
+
+function mountInquiryForm(root) {
+  const form = root.querySelector('#inqForm');
+  if (!form) return;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const title = form.querySelector('#inqTitle').value.trim();
+    const body = form.querySelector('#inqBody').value.trim();
+    const name = form.querySelector('#inqName').value.trim();
+    if (!title || !body || !name) return toast('제목·내용·이름을 모두 입력해 주세요');
+    createInq({
+      category: form.querySelector('#inqCat').value,
+      title, body, name,
+      contact: form.querySelector('#inqContact').value.trim(),
+    });
+    toast('문의가 접수됐습니다. 조교가 확인 후 처리합니다.');
+    form.reset();
+  });
+}
+
+/* ── 문의 접수 시트 (조교용 직접 접수) ── */
+function openInqFormSheet() {
+  const me = getMe();
+  const body =
+    '<form class="form" id="inqSheetForm">' +
+    '<div class="field"><label for="isqCat">문의 유형</label>' +
+      '<select class="input" id="isqCat">' + INQ_CATS.map((c) => '<option>' + esc(c) + '</option>').join('') + '</select></div>' +
+    '<div class="field"><label for="isqTitle">제목</label>' +
+      '<input class="input" id="isqTitle" required maxlength="80" placeholder="제목" /></div>' +
+    '<div class="field"><label for="isqBody">내용</label>' +
+      '<textarea class="input" id="isqBody" required rows="4"></textarea></div>' +
+    '<div class="grid-2">' +
+      '<div class="field"><label for="isqName">이름</label>' +
+        '<input class="input" id="isqName" required value="' + attr(me.name || '') + '" /></div>' +
+      '<div class="field"><label for="isqContact">연락처</label>' +
+        '<input class="input" id="isqContact" /></div>' +
+    '</div>' +
+    '<div class="form-foot"><button type="button" class="btn" data-close>취소</button><button class="btn primary">접수</button></div>' +
+    '</form>';
+  const sheet = openSheet({ title: '문의 직접 접수', sub: '조교 대신 접수', body });
+  sheet.querySelector('#inqSheetForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    createInq({
+      category: sheet.querySelector('#isqCat').value,
+      title: sheet.querySelector('#isqTitle').value.trim(),
+      body: sheet.querySelector('#isqBody').value.trim(),
+      name: sheet.querySelector('#isqName').value.trim(),
+      contact: sheet.querySelector('#isqContact').value.trim(),
+    });
+    closeSheet();
+    toast('접수됐습니다');
+    refresh();
+  });
+}
+
+/* ── 문의 처리 시트 (조교용) ── */
+function openInqManage(inq) {
+  let selectedStatus = inq.status;
+  const body =
+    '<div class="gd-meta">' +
+      '<span class="badge gray">' + esc(inq.category) + '</span>' +
+      '<span class="' + (INQ_BADGE[inq.status] || 'badge') + '">' + esc(INQ_STATUS[inq.status] || inq.status) + '</span>' +
+    '</div>' +
+    '<p class="desc" style="font-size:13.5px;white-space:pre-wrap">' + esc(inq.body) + '</p>' +
+    '<div class="kv"><span>이름</span><b>' + esc(inq.name) + '</b></div>' +
+    (inq.contact ? '<div class="kv"><span>연락처</span><b>' + esc(inq.contact) + '</b></div>' : '') +
+    '<div class="kv"><span>접수일</span><b>' + (inq.createdAt ? new Date(inq.createdAt).toLocaleString('ko-KR') : '-') + '</b></div>' +
+    (inq.answeredAt ? '<div class="kv"><span>처리일</span><b>' + new Date(inq.answeredAt).toLocaleString('ko-KR') + '</b></div>' : '') +
+    '<form class="form" id="inqManageForm" style="margin-top:16px">' +
+      '<div class="field"><label>상태 변경</label>' +
+        '<div class="chips">' +
+        Object.entries(INQ_STATUS).map(([v, l]) =>
+          '<button type="button" class="chip' + (inq.status === v ? ' on' : '') + '" data-inq-status="' + v + '">' + esc(l) + '</button>'
+        ).join('') +
+        '</div></div>' +
+      '<div class="field"><label for="inqMemo">조교 메모 <span class="hint">학생에게는 보이지 않습니다</span></label>' +
+        '<textarea class="input" id="inqMemo" rows="3" placeholder="처리 내용, 답변 메모...">' + attr(inq.adminMemo || '') + '</textarea></div>' +
+      '<div class="form-foot"><button type="button" class="btn" data-close>취소</button><button class="btn primary">저장</button></div>' +
+    '</form>';
+
+  const sheet = openSheet({ title: esc(inq.title), sub: esc(inq.name) + ' · ' + esc(inq.category), body });
+
+  sheet.querySelectorAll('[data-inq-status]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sheet.querySelectorAll('[data-inq-status]').forEach((b) => b.classList.toggle('on', b === btn));
+      selectedStatus = btn.dataset.inqStatus;
+    });
+  });
+
+  sheet.querySelector('#inqManageForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    updateInq(inq.id, { status: selectedStatus, adminMemo: sheet.querySelector('#inqMemo').value.trim() });
+    closeSheet();
+    toast('저장했습니다');
+    refresh();
+  });
+}
+
+/* ── 예약 승인 ── */
+async function approveRes(id) {
+  try {
+    await act('admin.decide', { id, status: 'approved', memo: '', pin: getPin() });
+    toast('승인했습니다');
+    refresh();
+  } catch (e) { toast(e.message); }
+}
+
+/* ── 예약 반려 시트 ── */
+function openRejectSheet(id) {
+  const body =
+    '<form class="form" id="rjForm"><div class="field"><label for="rjMemo">반려 사유</label>' +
+    '<input class="input" id="rjMemo" placeholder="예: 같은 시간 교실 회의가 있습니다" /></div>' +
+    '<div class="form-foot"><button type="button" class="btn" data-close>취소</button><button class="btn danger">반려</button></div></form>';
+  const sheet = openSheet({ title: '예약 반려', sub: '신청자에게 사유가 표시됩니다', body });
+  sheet.querySelector('#rjForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const memo = sheet.querySelector('#rjMemo').value.trim();
+    closeSheet();
+    try {
+      await act('admin.decide', { id, status: 'rejected', memo, pin: getPin() });
+      toast('반려했습니다');
+      refresh();
+    } catch (err) { toast(err.message); }
+  });
+}
+
+return {render};
+})();
 __mods['views_welcome'] = (function(){
 /* 첫 접속 사용 설명서(온보딩) — 로그인 후 처음 들어온 사람에게 한 번 보여 줍니다.
    헤더의 `? 사용법` 버튼으로 언제든 다시 열 수 있습니다.
@@ -4522,18 +4929,19 @@ function maybeShowWelcome() {
 return {welcomeSeen, markWelcomeSeen, openWelcome, maybeShowWelcome};
 })();
 __mods['app'] = (function(){
-const {load, getState} = __mods['store'];
-const {$, closeSheet, toast} = __mods['ui'];
+const {load, getState, getMe, setMe} = __mods['store'];
+const {$, closeSheet, toast, icon, esc, attr} = __mods['ui'];
 const home = __mods['views_home'];
 const gems = __mods['views_gems'];
 const campus = __mods['views_campus'];
 const rooms = __mods['views_rooms'];
 const ideas = __mods['views_ideas'];
 const guide = __mods['views_guide'];
+const adminDashboard = __mods['views_admin-dashboard'];
 const {openMe} = __mods['views_me'];
 const {openWelcome, maybeShowWelcome} = __mods['views_welcome'];
 const {openShare} = __mods['qr'];
-const {getUser} = __mods['auth'];
+const {getUser, authConfigured, domainAllowed, renderSignInButton, signOut} = __mods['auth'];
 const view = () => document.getElementById('view');
 
 function parseHash() {
@@ -4571,6 +4979,7 @@ function renderRoute(resetScroll) {
     else if (tab === 'rooms') rooms.render(root, params);
     else if (tab === 'ideas') ideas.render(root, params);
     else if (tab === 'guide') guide.render(root, params);
+    else if (tab === 'admin') adminDashboard.render(root, params);
     else { location.hash = '#/home'; return; }
   } catch (e) {
     console.error(e);
@@ -4608,11 +5017,7 @@ $('#meBtn').addEventListener('click', openMe);
 const helpBtn = $('#helpBtn');
 if (helpBtn) helpBtn.addEventListener('click', () => openWelcome({}));
 $('#adminBtn').addEventListener('click', () => {
-  if (!location.hash.startsWith('#/rooms')) location.hash = '#/rooms';
-  setTimeout(() => {
-    const btn = document.querySelector('#adminIn');
-    if (btn) btn.click();
-  }, 220);
+  location.hash = '#/admin';
 });
 $('#searchBtn').addEventListener('click', () => {
   if (!location.hash.startsWith('#/store')) location.hash = '#/store';
@@ -4649,6 +5054,9 @@ async function boot() {
   } else {
     localStorage.setItem('deu.km.hub.seen', '1');
   }
+
+  // 미로그인 시 원터치 로그인 게이트 표시
+  setTimeout(showLoginGate, 400);
 }
 
 function renderWho() {
@@ -4660,10 +5068,91 @@ function renderWho() {
   el.textContent = (u.name || u.email || '').replace(/\s/g, '').slice(0, 1) || '?'.slice(0, 1);
   el.title = u.name ? u.name + ' (' + u.email + ')' : u.email;
 }
-window.addEventListener('deu:auth', renderWho);
 
-/* 로그인하면 첫 접속이면 사용 설명서를 띄웁니다. */
-window.addEventListener('deu:auth', () => { maybeShowWelcome(); });
+window.addEventListener('deu:auth', () => {
+  renderWho();
+  maybeShowWelcome();
+
+  /* 로그인 게이트: 학교 계정이면 닫고, 아니면 오류 표시 후 로그아웃 */
+  const gate = document.getElementById('loginGate');
+  if (!gate) return;
+  const u = getUser();
+  if (!u) return;
+  if (domainAllowed(u.email)) {
+    if (u.name) {
+      const me = getMe();
+      if (!me.name) setMe(Object.assign({}, me, { name: u.name }));
+    }
+    gate.remove();
+    toast((u.name || u.email) + '님 환영합니다! 학교 계정으로 연동됐습니다.');
+  } else {
+    const msg = gate.querySelector('#gateMsgArea');
+    if (msg) {
+      msg.innerHTML = '<div class="alert warn" style="text-align:left;margin:0 0 4px">' +
+        icon('info') + '<div><b>' + esc(u.email) + '</b>은 학교 계정이 아닙니다.<br />' +
+        '@g.deu.ac.kr 또는 @deu.ac.kr 계정으로 다시 로그인해 주세요.</div></div>';
+    }
+    signOut();
+  }
+});
+
+/* ── 원터치 로그인 게이트 ───────────────────────────────────────────────── */
+async function showLoginGate() {
+  if (!authConfigured()) return;
+  if (getUser()) return;
+  if (sessionStorage.getItem('deu.km.hub.gate.skip')) return;
+
+  const overlay = document.createElement('div');
+  overlay.id = 'loginGate';
+  overlay.className = 'login-gate-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', '학교 계정 로그인');
+  overlay.innerHTML =
+    '<div class="login-gate-card">' +
+      '<div class="gate-brand">' +
+        '<svg width="54" height="54" viewBox="0 0 100 100" fill="none" stroke="#0F766E" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">' +
+          '<defs><clipPath id="gw"><circle cx="50" cy="50" r="32.8"/></clipPath></defs>' +
+          '<g clip-path="url(#gw)" stroke-width="2.9">' +
+            '<path d="M14 60q9-7.2 18 0t18 0t18 0t18 0"/>' +
+            '<path d="M14 69q9-8.2 18 0t18 0t18 0t18 0"/>' +
+            '<path d="M14 78q9-6.8 18 0t18 0t18 0t18 0"/>' +
+          '</g>' +
+          '<path d="M50 62c-.6-6-.6-13 0-20" stroke-width="3"/>' +
+          '<path d="M49 44.4c-5.4-2-15.5-8-19.6-16.4 8.2 2.4 17 8.4 19.6 16.4z" fill="#1B4332" stroke="#1B4332" stroke-width="1.2"/>' +
+          '<path d="M50.7 43c4.9-2.4 12.7-8.4 15.8-16.4-6.9 3-14.1 8.8-15.8 16.4z" fill="#1B4332" stroke="#1B4332" stroke-width="1.2"/>' +
+          '<circle cx="50" cy="50" r="34.6"/>' +
+        '</svg>' +
+        '<div class="gate-brand-text">' +
+          '<strong>동의대학교 한의과대학</strong>' +
+          '<small>DEU KM AI HUB &nbsp;·&nbsp; S&amp;R Lab</small>' +
+        '</div>' +
+      '</div>' +
+      '<div class="gate-body">' +
+        '<h2>@g.deu.ac.kr 원터치 로그인</h2>' +
+        '<p>동의대 계정 한 번으로 이름·예약·학교 계정 인증이 자동 연동됩니다.</p>' +
+        '<div id="gateMsgArea"></div>' +
+        '<div id="gsiGateArea" class="gsi-wrap gate-gsi"></div>' +
+        '<p class="gate-domain-hint">@g.deu.ac.kr · @deu.ac.kr 계정 전용입니다.</p>' +
+      '</div>' +
+      '<button id="gateSkipBtn" class="btn ghost gate-skip">먼저 둘러보기 →</button>' +
+    '</div>';
+
+  document.body.appendChild(overlay);
+
+  overlay.querySelector('#gateSkipBtn').addEventListener('click', () => {
+    sessionStorage.setItem('deu.km.hub.gate.skip', '1');
+    overlay.remove();
+  });
+
+  const st = await renderSignInButton(overlay.querySelector('#gsiGateArea'));
+  if (st === 'ready') {
+    try { window.google.accounts.id.prompt(); } catch (e) { /* ignore */ }
+  } else {
+    const area = overlay.querySelector('#gsiGateArea');
+    if (area) area.innerHTML = '<p class="small-note" style="margin:0">로그인 모듈을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>';
+  }
+}
 
 boot();
 

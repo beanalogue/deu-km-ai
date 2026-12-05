@@ -1,15 +1,16 @@
-import { load, getState } from './store.js';
-import { $, closeSheet, toast } from './ui.js';
+import { load, getState, getMe, setMe } from './store.js';
+import { $, closeSheet, toast, icon, esc, attr } from './ui.js';
 import * as home from './views/home.js';
 import * as gems from './views/gems.js';
 import * as campus from './views/campus.js';
 import * as rooms from './views/rooms.js';
 import * as ideas from './views/ideas.js';
 import * as guide from './views/guide.js';
+import * as adminDashboard from './views/admin-dashboard.js';
 import { openMe } from './views/me.js';
 import { openWelcome, maybeShowWelcome } from './views/welcome.js';
 import { openShare } from './qr.js';
-import { getUser } from './auth.js';
+import { getUser, authConfigured, domainAllowed, renderSignInButton, signOut } from './auth.js';
 
 const view = () => document.getElementById('view');
 
@@ -48,6 +49,7 @@ function renderRoute(resetScroll) {
     else if (tab === 'rooms') rooms.render(root, params);
     else if (tab === 'ideas') ideas.render(root, params);
     else if (tab === 'guide') guide.render(root, params);
+    else if (tab === 'admin') adminDashboard.render(root, params);
     else { location.hash = '#/home'; return; }
   } catch (e) {
     console.error(e);
@@ -85,11 +87,7 @@ $('#meBtn').addEventListener('click', openMe);
 const helpBtn = $('#helpBtn');
 if (helpBtn) helpBtn.addEventListener('click', () => openWelcome({}));
 $('#adminBtn').addEventListener('click', () => {
-  if (!location.hash.startsWith('#/rooms')) location.hash = '#/rooms';
-  setTimeout(() => {
-    const btn = document.querySelector('#adminIn');
-    if (btn) btn.click();
-  }, 220);
+  location.hash = '#/admin';
 });
 $('#searchBtn').addEventListener('click', () => {
   if (!location.hash.startsWith('#/store')) location.hash = '#/store';
@@ -126,6 +124,9 @@ async function boot() {
   } else {
     localStorage.setItem('deu.km.hub.seen', '1');
   }
+
+  // 미로그인 시 원터치 로그인 게이트 표시
+  setTimeout(showLoginGate, 400);
 }
 
 function renderWho() {
@@ -137,9 +138,90 @@ function renderWho() {
   el.textContent = (u.name || u.email || '').replace(/\s/g, '').slice(0, 1) || '?'.slice(0, 1);
   el.title = u.name ? u.name + ' (' + u.email + ')' : u.email;
 }
-window.addEventListener('deu:auth', renderWho);
 
-/* 로그인하면 첫 접속이면 사용 설명서를 띄웁니다. */
-window.addEventListener('deu:auth', () => { maybeShowWelcome(); });
+window.addEventListener('deu:auth', () => {
+  renderWho();
+  maybeShowWelcome();
+
+  /* 로그인 게이트: 학교 계정이면 닫고, 아니면 오류 표시 후 로그아웃 */
+  const gate = document.getElementById('loginGate');
+  if (!gate) return;
+  const u = getUser();
+  if (!u) return;
+  if (domainAllowed(u.email)) {
+    if (u.name) {
+      const me = getMe();
+      if (!me.name) setMe(Object.assign({}, me, { name: u.name }));
+    }
+    gate.remove();
+    toast((u.name || u.email) + '님 환영합니다! 학교 계정으로 연동됐습니다.');
+  } else {
+    const msg = gate.querySelector('#gateMsgArea');
+    if (msg) {
+      msg.innerHTML = '<div class="alert warn" style="text-align:left;margin:0 0 4px">' +
+        icon('info') + '<div><b>' + esc(u.email) + '</b>은 학교 계정이 아닙니다.<br />' +
+        '@g.deu.ac.kr 또는 @deu.ac.kr 계정으로 다시 로그인해 주세요.</div></div>';
+    }
+    signOut();
+  }
+});
+
+/* ── 원터치 로그인 게이트 ───────────────────────────────────────────────── */
+async function showLoginGate() {
+  if (!authConfigured()) return;
+  if (getUser()) return;
+  if (sessionStorage.getItem('deu.km.hub.gate.skip')) return;
+
+  const overlay = document.createElement('div');
+  overlay.id = 'loginGate';
+  overlay.className = 'login-gate-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', '학교 계정 로그인');
+  overlay.innerHTML =
+    '<div class="login-gate-card">' +
+      '<div class="gate-brand">' +
+        '<svg width="54" height="54" viewBox="0 0 100 100" fill="none" stroke="#0F766E" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">' +
+          '<defs><clipPath id="gw"><circle cx="50" cy="50" r="32.8"/></clipPath></defs>' +
+          '<g clip-path="url(#gw)" stroke-width="2.9">' +
+            '<path d="M14 60q9-7.2 18 0t18 0t18 0t18 0"/>' +
+            '<path d="M14 69q9-8.2 18 0t18 0t18 0t18 0"/>' +
+            '<path d="M14 78q9-6.8 18 0t18 0t18 0t18 0"/>' +
+          '</g>' +
+          '<path d="M50 62c-.6-6-.6-13 0-20" stroke-width="3"/>' +
+          '<path d="M49 44.4c-5.4-2-15.5-8-19.6-16.4 8.2 2.4 17 8.4 19.6 16.4z" fill="#1B4332" stroke="#1B4332" stroke-width="1.2"/>' +
+          '<path d="M50.7 43c4.9-2.4 12.7-8.4 15.8-16.4-6.9 3-14.1 8.8-15.8 16.4z" fill="#1B4332" stroke="#1B4332" stroke-width="1.2"/>' +
+          '<circle cx="50" cy="50" r="34.6"/>' +
+        '</svg>' +
+        '<div class="gate-brand-text">' +
+          '<strong>동의대학교 한의과대학</strong>' +
+          '<small>DEU KM AI HUB &nbsp;·&nbsp; S&amp;R Lab</small>' +
+        '</div>' +
+      '</div>' +
+      '<div class="gate-body">' +
+        '<h2>@g.deu.ac.kr 원터치 로그인</h2>' +
+        '<p>동의대 계정 한 번으로 이름·예약·학교 계정 인증이 자동 연동됩니다.</p>' +
+        '<div id="gateMsgArea"></div>' +
+        '<div id="gsiGateArea" class="gsi-wrap gate-gsi"></div>' +
+        '<p class="gate-domain-hint">@g.deu.ac.kr · @deu.ac.kr 계정 전용입니다.</p>' +
+      '</div>' +
+      '<button id="gateSkipBtn" class="btn ghost gate-skip">먼저 둘러보기 →</button>' +
+    '</div>';
+
+  document.body.appendChild(overlay);
+
+  overlay.querySelector('#gateSkipBtn').addEventListener('click', () => {
+    sessionStorage.setItem('deu.km.hub.gate.skip', '1');
+    overlay.remove();
+  });
+
+  const st = await renderSignInButton(overlay.querySelector('#gsiGateArea'));
+  if (st === 'ready') {
+    try { window.google.accounts.id.prompt(); } catch (e) { /* ignore */ }
+  } else {
+    const area = overlay.querySelector('#gsiGateArea');
+    if (area) area.innerHTML = '<p class="small-note" style="margin:0">로그인 모듈을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>';
+  }
+}
 
 boot();

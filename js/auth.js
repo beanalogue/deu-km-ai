@@ -7,6 +7,7 @@ import { GOOGLE_CLIENT_ID, ALLOWED_DOMAINS } from './config.js';
 const LS_AUTH = 'deu.km.hub.auth.v1';
 let gsiLoading = null;
 let callbackFn = null;
+let gsiInitialized = false;
 
 export function authConfigured() {
   return !!GOOGLE_CLIENT_ID;
@@ -68,22 +69,26 @@ export async function initAuth(onUser) {
   } catch (e) {
     return 'error';
   }
-  window.google.accounts.id.initialize({
-    client_id: GOOGLE_CLIENT_ID,
-    callback: (res) => {
-      const p = decodeJwt(res.credential);
-      if (!p) return;
-      const user = {
-        email: p.email, name: p.name || '', picture: p.picture || '',
-        hd: p.hd || '', exp: p.exp, verified: domainAllowed(p.email),
-        at: new Date().toISOString(),
-      };
-      saveUser(user);
-      if (callbackFn) callbackFn(user);
-    },
-    auto_select: false,
-    cancel_on_tap_outside: true,
-  });
+  if (!gsiInitialized) {
+    gsiInitialized = true;
+    window.google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: (res) => {
+        const p = decodeJwt(res.credential);
+        if (!p) return;
+        const user = {
+          email: p.email, name: p.name || '', picture: p.picture || '',
+          hd: p.hd || '', exp: p.exp, verified: domainAllowed(p.email),
+          at: new Date().toISOString(),
+        };
+        saveUser(user);
+        if (callbackFn) callbackFn(user);
+        window.dispatchEvent(new Event('deu:auth'));
+      },
+      auto_select: true,
+      cancel_on_tap_outside: true,
+    });
+  }
   return 'ready';
 }
 
@@ -188,6 +193,13 @@ export function googleAccountNote() {
     tone: 'warn',
     html: '아직 학교 계정으로 로그인하지 않았습니다. 링크를 열면 Google 계정 선택창이 뜨니 <b>@g.deu.ac.kr</b>을 고르세요. 오른쪽 위 사람 아이콘에서 로그인해 두면 다음부터는 바로 열립니다.',
   };
+}
+
+/* One Tap을 명시적으로 띄웁니다. initAuth 완료 후 호출하세요. */
+export function promptOneTap() {
+  if (window.google && window.google.accounts && window.google.accounts.id) {
+    try { window.google.accounts.id.prompt(); } catch (e) { /* ignore */ }
+  }
 }
 
 function esc(v) {

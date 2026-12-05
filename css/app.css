@@ -685,3 +685,27 @@ a.mat{color:inherit;text-decoration:none}
 .stats-charts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:16px}
 .stat-chart-box{background:#fff;border:1px solid var(--line-soft);border-radius:14px;padding:14px}
 .stat-chart-box h4{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--ink-2)}
+
+/* ---------- 원터치 로그인 게이트 ---------- */
+.login-gate-overlay{position:fixed;inset:0;z-index:70;background:rgba(15,29,36,.62);backdrop-filter:blur(6px);display:grid;place-items:center;padding:20px;animation:fade .22s ease}
+.login-gate-card{background:var(--paper);border:1px solid var(--line-soft);border-radius:24px;padding:30px 26px;max-width:400px;width:100%;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.gate-brand{display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--line-soft);width:100%}
+.gate-brand-text{text-align:left}
+.gate-brand-text strong{display:block;font-size:15.5px;font-weight:700;letter-spacing:-.025em;color:var(--ink)}
+.gate-brand-text small{display:block;font-size:10.5px;letter-spacing:.12em;color:var(--brand);font-weight:600;opacity:.82;margin-top:1px}
+.gate-body{width:100%;display:flex;flex-direction:column;align-items:center;gap:0}
+.gate-body h2{margin:0 0 7px;font-size:17px;font-weight:700;letter-spacing:-.03em;color:var(--ink)}
+.gate-body p{margin:0 0 14px;font-size:12.8px;color:var(--muted);line-height:1.65}
+.gate-gsi{display:flex;justify-content:center;min-height:46px;width:100%}
+.gate-domain-hint{margin:12px 0 0;font-size:11.5px;color:var(--faint);line-height:1.6}
+.gate-skip{width:100%;margin-top:2px;color:var(--faint);font-size:13px}
+
+/* ---------- 학생 문의 행 ---------- */
+.inq-row{display:flex;gap:12px;align-items:center;padding:13px 15px;border-bottom:1px solid var(--line-soft);text-align:left;width:100%;background:none;transition:.12s}
+.inq-row:last-child{border-bottom:0}
+.inq-row:hover{background:#fbfaf7}
+.inq-main{min-width:0;flex:1}
+.inq-main strong{display:block;font-size:13.8px;font-weight:600;letter-spacing:-.02em;margin-bottom:3px}
+.inq-main p{margin:0 0 4px;font-size:12.3px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.inq-meta{display:flex;gap:6px;font-size:11.5px;color:var(--faint);align-items:center;flex-wrap:wrap}
+.inq-row svg{width:15px;height:15px;color:var(--faint);flex:none}

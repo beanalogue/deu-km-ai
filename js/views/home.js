@@ -173,7 +173,8 @@ export function render(root) {
 
     '<p class="small-note" style="text-align:center;margin-top:26px">' +
       (getMode() === 'local' ? '체험 모드 — 지금 남긴 내용은 이 브라우저에만 저장됩니다. ' : '') +
-      '동의대 한의대 AI 허브 · 문의 학과사무실 051-890-3305 · 3306</p>';
+      '동의대 한의대 AI 허브 · 학과사무실 051-890-3305 · 3306 · ' +
+      '<a href="#/admin?tab=inquiries" style="color:var(--brand);font-weight:600">온라인 문의하기</a></p>';
 
   root.querySelectorAll('[data-stage-room]').forEach((b) => {
     b.addEventListener('click', () => {

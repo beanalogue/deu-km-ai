@@ -196,7 +196,7 @@ function setMeLocal(me) {
   try { localStorage.setItem('deu.km.hub.me.v1', JSON.stringify(me)); } catch (e) {}
 }
 
-function openRoomManage() {
+export function openRoomManage() {
   const s = getState();
   const body =
     '<div class="rows">' + s.rooms.map((r) =>
