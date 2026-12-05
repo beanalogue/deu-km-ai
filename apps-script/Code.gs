@@ -346,7 +346,7 @@ function bootstrap_(p) {
   }).filter(function (p2) {
     var g = String(p2.grade || '');
     if (g.indexOf('동아리:') !== 0) return true;
-    var cid = g.slice(5);
+    var cid = g.slice('동아리:'.length);  /* '동아리:'는 4자 — 예전 slice(5)는 첫 글자를 잘라 동아리 글이 늘 가려졌습니다 */
     // 동아리 공지는 공개, 동아리 게시글은 승인된 동아리원·동아리장·관리자만 봅니다.
     if (p2.kind === 'notice') return true;
     return !!memberOf[cid] || !!leaderOf[cid] || isAdmin;
